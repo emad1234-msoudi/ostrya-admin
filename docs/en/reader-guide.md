@@ -9,7 +9,7 @@ Ostrya-bootup, and their shared contracts around the Ostrya repository library
 and Composefs-based operating-system images.
 
 For the repository introduction and contribution process, start with the
-[README](../../README.md) and [Contributing Guide](../../CONTRIBUTING.md).
+[README](https://github.com/emad1234-msoudi/ostrya-admin/blob/main/README.md) and [Contributing Guide](https://github.com/emad1234-msoudi/ostrya-admin/blob/main/CONTRIBUTING.md).
 This guide focuses on the architecture documents rather than repeating
 repository policy.
 
@@ -84,4 +84,4 @@ local terms where necessary, but must not redefine shared concepts.
 When proposing a correction, identify the affected requirement or decision,
 provide authoritative evidence, and update the canonical document rather than
 adding a parallel explanation. Follow the repository's
-[Contributing Guide](../../CONTRIBUTING.md) and [agent instructions](../../AGENTS.md).
+[Contributing Guide](https://github.com/emad1234-msoudi/ostrya-admin/blob/main/CONTRIBUTING.md).
