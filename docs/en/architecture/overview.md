@@ -78,7 +78,10 @@ transition.
 The image's `/usr/etc` is the lower source for the `/etc` OverlayFS view.
 Each Deployment owns its own upper state. A new Deployment receives a copy
 of the selected source Deployment's upper state during Deployment creation.
-The OverlayFS work directory is runtime state under `/run/etc-work`.
+The OverlayFS work directory is a State-level `.etc-work/` directory in
+Physical Storage. It is reserved for the active Deployment's `/etc` overlay
+for that State and must be on the same filesystem as the Deployment's
+`etc/` upper. It is not a `/run` runtime directory.
 Copy fidelity and crash safety require a dedicated specification.
 
 ## Administrative lifecycle

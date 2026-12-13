@@ -65,8 +65,10 @@ is not sufficient if a Deployment's etc upper resides on another
 filesystem. The Storage Layout contract must guarantee same-filesystem
 placement for every supported State/Deployment arrangement.
 
-The workdir must also be suitable for OverlayFS and must not be concurrently
-assigned to multiple overlay mounts. The baseline model has one active
+The workdir must also be a real, empty directory when the OverlayFS mount is
+created, must be suitable for OverlayFS, and must not be concurrently
+assigned to multiple overlay mounts. The kernel may use it for internal
+working state while the overlay is mounted; bootup must not modify it then. The baseline model has one active
 Deployment root per running State, so that State's .etc-work is reserved
 for its active etc overlay. Offline tools must not mount a second overlay
 using the same workdir. A future requirement for concurrent mounts needs
