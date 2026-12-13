@@ -39,7 +39,7 @@ ownership:
 
 - State-level persistent `var/` is shared among Deployments in that State.
 - Deployment-level `etc/` upper state is private to one Deployment.
-- Runtime-only overlay work data is created under `/run/etc-work`.
+- Each State has a `.etc-work/` directory reserved as the OverlayFS work directory for that State's active `/etc` overlay. It must reside on the same filesystem as the selected Deployment's `etc/` upper.
 - Administrative metadata and repository data remain in Physical Storage.
 
 The precise mapping of conventional filesystem paths such as `/home`,

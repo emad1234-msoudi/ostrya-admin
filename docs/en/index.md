@@ -1,6 +1,6 @@
 ---
 title: Ostrya System Management Architecture
-subtitle: Architecture foundation and administrative subsystem design
+subtitle: Core architecture, administrative subsystem, and bootup design
 author: Ostrya Project
 version: 0.3.0-draft
 lang: en-US
@@ -35,4 +35,13 @@ and reference projects.
 # [Administrative Operations and Deployment Lifecycle](architecture/admin-operations.md)
 # [Garbage Collection and Resource Protection](architecture/garbage-collection.md)
 # [Runtime Status and Booted Deployment Detection](architecture/runtime-status.md)
+# [Ostrya-bootup Architecture](ostrya-bootup/overview.md)
+## [Ostrya-bootup Boot Flow](ostrya-bootup/boot-flow.md)
+## [Physical Storage Discovery](ostrya-bootup/storage-discovery.md)
+## [Deployment and State Resolution](ostrya-bootup/deployment-resolution.md)
+## [Commit and Composefs Image Resolution](ostrya-bootup/commit-and-image-resolution.md)
+## [Composefs Root Assembly](ostrya-bootup/composefs-root-assembly.md)
+## [etc and var Preparation](ostrya-bootup/etc-and-var.md)
+## [Final Root Transition](ostrya-bootup/switch-root.md)
+## [Boot Result, Success Boundary, and Errors](ostrya-bootup/boot-result-and-errors.md)
 :::

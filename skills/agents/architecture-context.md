@@ -162,9 +162,12 @@ information, and other explicitly justified fields.
 A Deployment's /etc state is independent of other Deployments. Each Deployment
 has its own /etc upper data. The lower view is the image's `/usr/etc`. A new
 Deployment receives a copy of the prior Deployment's /etc upper data during
-Deployment creation, not during boot. The overlay work directory is runtime
-state at `/run/etc-work` (the exact final path and overlay lifecycle must be
-documented consistently). The user chose copying rather than OSTree's
+Deployment creation, not during boot. The OverlayFS work directory is a State-level `.etc-work/` directory in
+Physical Storage. The owner confirmed this placement to avoid using `/run`
+as the workdir. It must be on the same filesystem as the selected Deployment's
+`etc/` upper, and one State workdir must not be used by concurrent OverlayFS
+mounts. Exact lifecycle, concurrency protection, and stale-work recovery
+remain to be specified. The user chose copying rather than OSTree's
 three-way etc merge. Copy correctness for overlay whiteouts, opaque directories,
 xattrs, ACLs, ownership, labels, atomicity, and crash recovery must be analyzed;
 do not assume ordinary file copying is sufficient.

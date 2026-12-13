@@ -65,9 +65,12 @@ attributes, ACLs, and relevant security labels. A plain recursive file
 copy must not be assumed sufficient. Atomic publication, interruption
 recovery, and source selection must be specified before implementation.
 
-The OverlayFS work directory is runtime state under `/run/etc-work`.
-It is not a persistent Deployment directory. The exact setup and cleanup
-protocol belongs to the Bootup specification.
+The OverlayFS work directory is the State-level `.etc-work/` directory in
+Physical Storage. It is shared by Deployments of that State only for the
+active `/etc` overlay mount, and must be on the same filesystem as the selected
+Deployment's `etc/` upper. It is not user configuration data. Its lifecycle,
+concurrency protection, and stale-work recovery are specified in the
+Ostrya-bootup documents.
 
 ## State-level persistent data
 
