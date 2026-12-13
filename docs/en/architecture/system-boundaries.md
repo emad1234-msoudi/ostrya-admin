@@ -115,7 +115,7 @@ name or from partial standards support.
 
 ## Responsibility allocation
 
-Table: Primary responsibility allocation {#responsibility-allocation}
+Table: Primary responsibility allocation {#responsibility-allocation-table}
 
 | Concern | Ostrya | Ostrya-admin | Ostrya-bootup | External |
 | ------- | ------- | ------------ | ------------- | -------- |
