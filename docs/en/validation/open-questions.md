@@ -1,4 +1,4 @@
-# Open Questions and Decision Register {#open-questions}
+# Open Questions and Decision Register {#validation-open-questions-register}
 
 ## Purpose
 
@@ -13,7 +13,7 @@ explicit owner decision and an update to the relevant specification or ADR.
 
 ## Open-question register
 
-Table: Open questions {#open-question-register}
+Table: Open questions {#validation-open-question-register-table}
 
 | ID | Question | Impact | Priority | Required evidence / closure |
 | --- | --- | --- | --- | --- |
