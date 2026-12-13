@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -36,18 +36,6 @@ jobs:
           base: docs
           input: docs/en/index.md
           output: _site
-
-      - name: Apply canonical DocBake formatting (one-time)
-        if: "github.event_name == 'push' && startsWith(github.event.head_commit.message, 'chore(docbake): apply canonical formatting')"
-        run: |
-          docbake fmt docs/en
-          if ! git diff --quiet -- docs/en; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add docs/en
-            git commit -m "docs: format ADS with DocBake 0.5.0"
-            git push origin HEAD:main
-          fi
 
       - name: Check Markdown formatting
         run: docbake fmt --check docs/en
