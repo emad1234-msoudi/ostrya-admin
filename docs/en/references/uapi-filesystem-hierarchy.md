@@ -2,7 +2,8 @@
 
 ## Source and scope
 
-Primary source: [UAPI.9 Linux File System Hierarchy](https://uapi-group.org/specifications/specs/linux_file_system_hierarchy/).
+Primary source: [UAPI.9 Linux File System
+Hierarchy](https://uapi-group.org/specifications/specs/linux_file_system_hierarchy/).
 
 This document describes the portions relevant to Ostrya's storage and root
 assembly design. UAPI.9 is a modern hierarchy specification, not a complete
@@ -12,9 +13,9 @@ deployment-specific mount table.
 
 - /boot contains kernels and other assets used to bring up the system. On EFI
   systems it may be the ESP, but this is not universally required.
-- /efi is the preferred mount point when the ESP is maintained separately
-  from the boot partition; tooling should look there first and fall back to
-  /boot only under the conditions stated by UAPI.9.
+- /efi is the preferred mount point when the ESP is maintained separately from
+  the boot partition; tooling should look there first and fall back to /boot
+  only under the conditions stated by UAPI.9.
 - /run is runtime data, normally tmpfs, flushed on boot and always writable.
 - /var is persistent, variable system data, generally writable during normal
   operation; some installations may make it ephemeral.
@@ -25,15 +26,14 @@ deployment-specific mount table.
 
 ## Consequences for Ostrya
 
-The architecture must not equate Physical Storage's boot/ directory with
-the ESP or UAPI $BOOT without an explicit mount/partition design. The
-independent State var model must define how the final root exposes /var.
-The placement of /home, /root, /opt, and other persistent paths requires
-an explicit policy; it must not be guessed by placing all of them below
-State var.
+The architecture must not equate Physical Storage's boot/ directory with the ESP
+or UAPI $BOOT without an explicit mount/partition design. The independent State
+var model must define how the final root exposes /var. The placement of /home,
+/root, /opt, and other persistent paths requires an explicit policy; it must not
+be guessed by placing all of them below State var.
 
-The State-level .etc-work directory is persistent management storage for
-an OverlayFS workdir, not a replacement for /run. The kernel's OverlayFS
+The State-level .etc-work directory is persistent management storage for an
+OverlayFS workdir, not a replacement for /run. The kernel's OverlayFS
 requirements independently constrain its placement relative to upperdir.
 
 ## What this source does not decide

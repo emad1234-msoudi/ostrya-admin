@@ -3,12 +3,12 @@
 ## Purpose
 
 This directory records owner-confirmed decisions that constrain multiple
-components or specifications. ADRs preserve context and alternatives; they
-do not replace normative documents defining exact formats and runtime behavior.
+components or specifications. ADRs preserve context and alternatives; they do
+not replace normative documents defining exact formats and runtime behavior.
 
-An Accepted ADR means the architectural choice was explicitly confirmed by
-the owner. It does not mean every implementation detail is settled or that
-the architecture has been implemented.
+An Accepted ADR means the architectural choice was explicitly confirmed by the
+owner. It does not mean every implementation detail is settled or that the
+architecture has been implemented.
 
 ## Accepted decisions
 

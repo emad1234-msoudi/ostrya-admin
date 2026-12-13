@@ -6,22 +6,22 @@
 
 ## Context
 
-Each Deployment needs independent local configuration while vendor
-configuration is supplied by the immutable image. A new Deployment needs
-a defined starting point for local configuration.
+Each Deployment needs independent local configuration while vendor configuration
+is supplied by the immutable image. A new Deployment needs a defined starting
+point for local configuration.
 
 ## Decision
 
-Each Deployment owns its own etc upper data. The lower layer is /usr/etc
-from the Composefs image. When a new Deployment is created, Admin copies
-the etc upper data from the selected source Deployment. The copy occurs
-during Deployment creation/preparation, not during boot.
+Each Deployment owns its own etc upper data. The lower layer is /usr/etc from
+the Composefs image. When a new Deployment is created, Admin copies the etc
+upper data from the selected source Deployment. The copy occurs during
+Deployment creation/preparation, not during boot.
 
 The project does not adopt OSTree's three-way /etc merge workflow.
 
 The State owns a .etc-work directory used as the OverlayFS workdir for its
-active /etc overlay. It must be on the same filesystem as the Deployment
-etc upper and be exclusively owned by one active overlay at a time.
+active /etc overlay. It must be on the same filesystem as the Deployment etc
+upper and be exclusively owned by one active overlay at a time.
 
 ## Alternatives considered
 
@@ -30,8 +30,8 @@ etc upper and be exclusively owned by one active overlay at a time.
 - Use a transient /run workdir with a persistent upper.
 - Copy ordinary file contents without preserving OverlayFS metadata.
 
-These were rejected because they undermine Deployment isolation, conflict
-with the chosen copy model, or fail OverlayFS constraints.
+These were rejected because they undermine Deployment isolation, conflict with
+the chosen copy model, or fail OverlayFS constraints.
 
 ## Consequences
 

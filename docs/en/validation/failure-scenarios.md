@@ -2,40 +2,40 @@
 
 ## Purpose
 
-This catalogue defines failures the implementation and recovery protocol
-must tolerate. A failure is safely handled only when protected boot paths
-and referenced data remain intact and the resulting Sysroot is inspectable.
+This catalogue defines failures the implementation and recovery protocol must
+tolerate. A failure is safely handled only when protected boot paths and
+referenced data remain intact and the resulting Sysroot is inspectable.
 
 ## Failure catalogue
 
 Table: Failure injection matrix {#failure-matrix}
 
-| ID | Injection point | Required safety outcome | Recovery expectation |
-| --- | --- | --- | --- |
-| FAIL-001 | Power loss during Sysroot initialization | No falsely valid initialized marker | Reopen and classify partial layout; explicit repair or safe resume |
-| FAIL-002 | Process exits during State creation | Partial State is not treated as complete | Detect staged State; resume or remove only after reference checks |
-| FAIL-003 | Repository pull fails | Existing Booted and next-boot Deployments unchanged | Report transfer phase; leave content to Ostrya maintenance |
-| FAIL-004 | Commit verification fails | Untrusted Commit is not used | Preserve previous selection; report trust failure |
-| FAIL-005 | Composefs image resolution fails | Candidate is not marked Prepared | Keep existing valid boot path |
-| FAIL-006 | etc upper copy fails mid-tree | Partial upper is not published as complete | Reconcile staging tree; source remains unchanged |
-| FAIL-007 | Copy omits whiteout, opaque, xattr, ACL, or label metadata | Candidate fails validation | Fix copy implementation; never silently accept semantic loss |
-| FAIL-008 | UKI or Addon build/signing fails | No final artifact reference to incomplete bytes | Remove staging output only when unreferenced |
-| FAIL-009 | Artifact publication interrupted | BLS cannot reference incomplete artifact | Reconcile names and durable transaction record |
-| FAIL-010 | BLS entry write fails | Existing valid selection remains usable | Recover old/new entry publication deterministically |
-| FAIL-011 | Activation interrupted before selection publication | Previous next-boot target remains authoritative | Abort or resume without changing Booted identity |
-| FAIL-012 | Activation interrupted after publication | Neither target's required resources are collected | Journal determines authoritative selection; reconcile idempotently |
-| FAIL-013 | GC races with Deployment preparation | Candidate resources remain protected | Transaction roots or lock prevent reclamation |
-| FAIL-014 | GC races with bootup | Selected Deployment remains available through root assembly | Boot lease or equivalent protection handoff |
-| FAIL-015 | State .etc-work is already mounted | Second overlay cannot use or clear it | Exclusive State-level mount ownership; report busy |
-| FAIL-016 | Physical Storage becomes read-only or returns I/O error | No false success or unsafe partial publication | Preserve journal and report durability failure |
-| FAIL-017 | Lock holder process crashes | Lock release does not imply transaction completion | Inspect durable journal before mutation or GC |
-| FAIL-018 | Unknown deploy.toml schema version | Metadata is not guessed or partially interpreted | Reject with unsupported-schema diagnostic |
-| FAIL-019 | BLS entry references missing artifact | Entry is not silently treated as valid | Preserve evidence; classify and repair under explicit policy |
-| FAIL-020 | Bootup cannot resolve selected Deployment | No implicit fallback to another Deployment | Boot failure includes phase and cause |
-| FAIL-021 | Bootup fails before root transition | Candidate is not recorded as Booted | Preserve prior selection; external recovery policy applies |
-| FAIL-022 | Power loss during Deployment/State deletion | Protected shared resources are not deleted | Resume from durable state after revalidation |
-| FAIL-023 | Ostrya prune begins without Admin roots | Required repository data survives | Establish roots before prune; otherwise do not prune |
-| FAIL-024 | Corrupt transaction journal | Uncertain resources are conservatively retained | Require repair/operator intervention; no speculative cleanup |
+| ID       | Injection point                                            | Required safety outcome                                     | Recovery expectation                                               |
+| -------- | ---------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------ |
+| FAIL-001 | Power loss during Sysroot initialization                   | No falsely valid initialized marker                         | Reopen and classify partial layout; explicit repair or safe resume |
+| FAIL-002 | Process exits during State creation                        | Partial State is not treated as complete                    | Detect staged State; resume or remove only after reference checks  |
+| FAIL-003 | Repository pull fails                                      | Existing Booted and next-boot Deployments unchanged         | Report transfer phase; leave content to Ostrya maintenance         |
+| FAIL-004 | Commit verification fails                                  | Untrusted Commit is not used                                | Preserve previous selection; report trust failure                  |
+| FAIL-005 | Composefs image resolution fails                           | Candidate is not marked Prepared                            | Keep existing valid boot path                                      |
+| FAIL-006 | etc upper copy fails mid-tree                              | Partial upper is not published as complete                  | Reconcile staging tree; source remains unchanged                   |
+| FAIL-007 | Copy omits whiteout, opaque, xattr, ACL, or label metadata | Candidate fails validation                                  | Fix copy implementation; never silently accept semantic loss       |
+| FAIL-008 | UKI or Addon build/signing fails                           | No final artifact reference to incomplete bytes             | Remove staging output only when unreferenced                       |
+| FAIL-009 | Artifact publication interrupted                           | BLS cannot reference incomplete artifact                    | Reconcile names and durable transaction record                     |
+| FAIL-010 | BLS entry write fails                                      | Existing valid selection remains usable                     | Recover old/new entry publication deterministically                |
+| FAIL-011 | Activation interrupted before selection publication        | Previous next-boot target remains authoritative             | Abort or resume without changing Booted identity                   |
+| FAIL-012 | Activation interrupted after publication                   | Neither target's required resources are collected           | Journal determines authoritative selection; reconcile idempotently |
+| FAIL-013 | GC races with Deployment preparation                       | Candidate resources remain protected                        | Transaction roots or lock prevent reclamation                      |
+| FAIL-014 | GC races with bootup                                       | Selected Deployment remains available through root assembly | Boot lease or equivalent protection handoff                        |
+| FAIL-015 | State .etc-work is already mounted                         | Second overlay cannot use or clear it                       | Exclusive State-level mount ownership; report busy                 |
+| FAIL-016 | Physical Storage becomes read-only or returns I/O error    | No false success or unsafe partial publication              | Preserve journal and report durability failure                     |
+| FAIL-017 | Lock holder process crashes                                | Lock release does not imply transaction completion          | Inspect durable journal before mutation or GC                      |
+| FAIL-018 | Unknown deploy.toml schema version                         | Metadata is not guessed or partially interpreted            | Reject with unsupported-schema diagnostic                          |
+| FAIL-019 | BLS entry references missing artifact                      | Entry is not silently treated as valid                      | Preserve evidence; classify and repair under explicit policy       |
+| FAIL-020 | Bootup cannot resolve selected Deployment                  | No implicit fallback to another Deployment                  | Boot failure includes phase and cause                              |
+| FAIL-021 | Bootup fails before root transition                        | Candidate is not recorded as Booted                         | Preserve prior selection; external recovery policy applies         |
+| FAIL-022 | Power loss during Deployment/State deletion                | Protected shared resources are not deleted                  | Resume from durable state after revalidation                       |
+| FAIL-023 | Ostrya prune begins without Admin roots                    | Required repository data survives                           | Establish roots before prune; otherwise do not prune               |
+| FAIL-024 | Corrupt transaction journal                                | Uncertain resources are conservatively retained             | Require repair/operator intervention; no speculative cleanup       |
 
 ## Mandatory failure properties
 
@@ -58,6 +58,5 @@ power cut after each durable mutation and before/after its publication point.
 Tests must include ext4 and Btrfs, with documented mount options and storage
 emulation. A process kill alone is not a substitute for power-loss testing.
 
-The exact crash matrix depends on the final transaction journal and
-publication protocol. Those mechanisms remain implementation blockers,
-not assumed features.
+The exact crash matrix depends on the final transaction journal and publication
+protocol. Those mechanisms remain implementation blockers, not assumed features.

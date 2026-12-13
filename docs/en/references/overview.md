@@ -3,23 +3,23 @@
 ## Purpose and authority
 
 This section records the external standards, upstream projects, and Linux
-facilities that inform the Ostrya architecture. It is an evidence library,
-not a source of project policy. Each reference must distinguish what the
-external source actually requires or implements from the choices Ostrya
-makes on top of it.
+facilities that inform the Ostrya architecture. It is an evidence library, not a
+source of project policy. Each reference must distinguish what the external
+source actually requires or implements from the choices Ostrya makes on top of
+it.
 
-Version-sensitive behavior must identify the examined version or commit.
-Mutable upstream links are useful research entry points, but claims that
-constrain implementation should use a versioned specification, manual,
-source file, or test where available.
+Version-sensitive behavior must identify the examined version or commit. Mutable
+upstream links are useful research entry points, but claims that constrain
+implementation should use a versioned specification, manual, source file, or
+test where available.
 
 ## Document map
 
 - [libostree](libostree.md) — behavioral comparison for immutable-system
   administration, Sysroot lifecycle, Deployments, activation, runtime status,
   retention, and early boot.
-- [Ostrya Repository Library](ostrya-library.md) — repository ownership and
-  API research for the pinned Ostrya baseline.
+- [Ostrya Repository Library](ostrya-library.md) — repository ownership and API
+  research for the pinned Ostrya baseline.
 - [UAPI Linux File System Hierarchy](uapi-filesystem-hierarchy.md) — standard
   filesystem hierarchy requirements relevant to Physical Storage and runtime.
 - [UAPI Boot Loader Specification](uapi-boot-loader-specification.md) —
@@ -28,17 +28,17 @@ source file, or test where available.
   considerations.
 - [Composefs](composefs.md) — image and filesystem behavior relevant to the
   immutable runtime root.
-- [Linux OverlayFS](overlayfs.md) — kernel constraints for the Deployment
-  /etc view, including upper/work directory requirements.
+- [Linux OverlayFS](overlayfs.md) — kernel constraints for the Deployment /etc
+  view, including upper/work directory requirements.
 - [Linux Early Boot and Root Transition](linux-boot-process.md) — kernel,
   initramfs, and root-transition context.
-- [Visor Boot Manager](visor.md) — research on a proposed external UEFI
-  Boot Manager; compatibility remains subject to conformance testing.
+- [Visor Boot Manager](visor.md) — research on a proposed external UEFI Boot
+  Manager; compatibility remains subject to conformance testing.
 
 ## Using the evidence
 
-A reference does not automatically make a feature mandatory for Ostrya.
-For each adopted behavior, the owning architecture or specification document
-must state the project decision and explain any adaptation. Do not infer
-compatibility from similar terminology, and do not treat one Boot Manager's
-behavior as a universal UAPI guarantee.
+A reference does not automatically make a feature mandatory for Ostrya. For each
+adopted behavior, the owning architecture or specification document must state
+the project decision and explain any adaptation. Do not infer compatibility from
+similar terminology, and do not treat one Boot Manager's behavior as a universal
+UAPI guarantee.

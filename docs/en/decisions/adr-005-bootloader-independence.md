@@ -6,22 +6,21 @@
 
 ## Context
 
-The project must manage bootable Deployments without taking ownership of
-the external UEFI Boot Manager installation or its private configuration.
+The project must manage bootable Deployments without taking ownership of the
+external UEFI Boot Manager installation or its private configuration.
 
 ## Decision
 
-Installing, building, updating, replacing, patching, or internally
-configuring the external Boot Manager is outside Ostrya-admin and
-Ostrya-bootup scope.
+Installing, building, updating, replacing, patching, or internally configuring
+the external Boot Manager is outside Ostrya-admin and Ostrya-bootup scope.
 
 Ostrya-admin owns management of project BLS Type #1 entries and associated
-UKI/PE Addon artifact lifecycle. This does not grant authority over Boot
-Manager binaries, private configuration, or firmware NVRAM BootOrder.
-A compatible external Boot Manager consumes the published project contract.
+UKI/PE Addon artifact lifecycle. This does not grant authority over Boot Manager
+binaries, private configuration, or firmware NVRAM BootOrder. A compatible
+external Boot Manager consumes the published project contract.
 
-Visor is a proposed preferred candidate, not a mandatory dependency.
-A candidate is compatible only after its actual behavior passes profile tests.
+Visor is a proposed preferred candidate, not a mandatory dependency. A candidate
+is compatible only after its actual behavior passes profile tests.
 
 ## Alternatives considered
 
@@ -35,8 +34,8 @@ bootloader-independent architecture.
 ## Consequences
 
 Next-boot selection and one-time boot integration require a documented,
-non-private interface. BLS entry creation alone is not proof that an entry
-is selected. Compatibility must be tested by Boot Manager version.
+non-private interface. BLS entry creation alone is not proof that an entry is
+selected. Compatibility must be tested by Boot Manager version.
 
 ## Related documents
 

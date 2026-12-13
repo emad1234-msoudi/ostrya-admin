@@ -2,10 +2,11 @@
 
 ## Source and scope
 
-Primary source: [UAPI.1 Boot Loader Specification](https://uapi-group.org/specifications/specs/boot_loader_specification/).
+Primary source: [UAPI.1 Boot Loader
+Specification](https://uapi-group.org/specifications/specs/boot_loader_specification/).
 
-The project uses the Type #1 entry model as its baseline. The project profile
-is stricter than the general standard and must be distinguished from UAPI
+The project uses the Type #1 entry model as its baseline. The project profile is
+stricter than the general standard and must be distinguished from UAPI
 requirements.
 
 ## Type #1 entries and locations
@@ -18,30 +19,29 @@ the ESP and XBOOTLDR from the operating system's ordinary /boot directory.
 ## UKI and PE Addon keys
 
 The Type #1 uki key refers to a Unified Kernel Image and informs the Boot
-Manager to apply UKI semantics even though the image is referenced through
-a Type #1 entry.
+Manager to apply UKI semantics even though the image is referenced through a
+Type #1 entry.
 
-The extra key refers to additional resources. A path ending in .addon.efi
-is recognized as a PE Addon reference, applicable when uki or uki-url is set.
-The key may appear more than once. This is part of UAPI.1, not an Ostrya
-invention.
+The extra key refers to additional resources. A path ending in .addon.efi is
+recognized as a PE Addon reference, applicable when uki or uki-url is set. The
+key may appear more than once. This is part of UAPI.1, not an Ostrya invention.
 
-Paths are relative to the root of the filesystem containing the entry.
-The project must still validate actual loader behavior.
+Paths are relative to the root of the filesystem containing the entry. The
+project must still validate actual loader behavior.
 
 ## Project profile versus standard
 
 The current Ostrya profile proposes one UKI reference through uki and one
-Initramfs PE Addon through extra for each Deployment. That cardinality and
-the chosen Deployment selector are project policy, not universal BLS rules.
+Initramfs PE Addon through extra for each Deployment. That cardinality and the
+chosen Deployment selector are project policy, not universal BLS rules.
 
-BLS does not provide a universal cross-bootloader API for changing
-persistent default selection. Entry creation and next-boot selection are
-separate operations in the Ostrya architecture.
+BLS does not provide a universal cross-bootloader API for changing persistent
+default selection. Entry creation and next-boot selection are separate
+operations in the Ostrya architecture.
 
 ## Compatibility boundary
 
 A Boot Manager is compatible only after testing the exact profile, including
-uki, extra .addon.efi, command-line composition, path resolution, and
-Secure Boot behavior. Support for ordinary linux/efi BLS entries or direct
-UKI launch does not prove support for this profile.
+uki, extra .addon.efi, command-line composition, path resolution, and Secure
+Boot behavior. Support for ordinary linux/efi BLS entries or direct UKI launch
+does not prove support for this profile.

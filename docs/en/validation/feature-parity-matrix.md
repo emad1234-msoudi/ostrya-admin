@@ -6,53 +6,53 @@ libostree is a behavioral reference, not an implementation dependency or a
 requirement to reproduce its storage internals. This matrix records the
 treatment of relevant capabilities in Ostrya-admin and Ostrya-bootup.
 
-The source baseline for detailed API comparison must be pinned to a release
-or commit before implementation. Upstream main links are mutable and are
-research entry points, not a compatibility promise.
+The source baseline for detailed API comparison must be pinned to a release or
+commit before implementation. Upstream main links are mutable and are research
+entry points, not a compatibility promise.
 
 ## Feature mapping
 
 Table: libostree concept mapping {#parity-matrix}
 
-| Capability | libostree reference | Ostrya treatment | Status |
-| --- | --- | --- | --- |
-| Sysroot context | OstreeSysroot accessor and lifecycle API | Adopt concept; one Sysroot per Admin instance; Composefs-specific layout | Adapt |
-| Sysroot initialization | ensure/initialize APIs | Explicit initialization; opening does not silently initialize | Adapt |
-| Online/offline management | Sysroot APIs and mount-namespace support | Adopt both contexts; define Composefs-native runtime evidence | Partial |
-| Cross-process locking | ostree_sysroot_lock() and concurrency warning | Adopt requirement; lock primitive and hierarchy TBD | Adapt |
-| State/stateroot | Deployment guide describes stateroot | Adapt as State with independent identity and State-owned var | Adapt |
-| Shared /var | One var per stateroot | Adopt one independent var per State | Adopt |
-| Deployment identity | Commit checksum plus deployment serial/path | Independent Deployment ID; several Deployments may share one Commit | Replace |
-| Deployment filesystem | OSTree checkout/hardlink deployment | Composefs image root; no checkout assumption | Exclude |
-| Deployment preparation | deploy_tree and deployment-writing workflow | Prepare and publish; do not activate implicitly | Adapt |
-| Upgrade | OstreeSysrootUpgrader and admin upgrade | Admin orchestrates; Ostrya owns repository transfer | Adapt |
-| Origin/ref policy | OSTree origin and refspec model | Update-source schema and ownership remain open | Open |
-| /etc migration | OSTree three-way merge behavior | Copy selected source Deployment's OverlayFS upper at creation | Replace |
-| Booted deployment detection | Sysroot booted state and deployment metadata | Composefs-native runtime evidence and Bootup handoff | Adapt |
-| Next-boot selection | Deployment ordering and bootloader integration | Separate activation contract; BLS alone is not a universal default API | Adapt |
-| Rollback | Select older retained deployment | Select retained Deployment for subsequent reboot | Adopt concept |
-| Pinning | deployment_set_pinned() | Explicit pin/retention roots in Admin reference graph | Adapt |
-| Cleanup | ostree_sysroot_cleanup() and repository prune | Admin collects system graph; Ostrya collects repository graph | Adapt |
-| Kernel/initramfs | OSTree boot checksum and entry generation | Separate UKI and PE Addon artifact layers | Replace |
-| BLS entries | OSTree bootloader integration | Admin owns project Type #1 entries, not Boot Manager installation/private config | Adapt |
-| Boot-time root setup | ostree-prepare-root | Separate Ostrya-bootup assembles Composefs root | Replace |
-| Recovery | Sysroot transaction and boot metadata behavior | Explicit cross-resource journal/recovery contract | Extend |
+| Capability                  | libostree reference                            | Ostrya treatment                                                                 | Status        |
+| --------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------- | ------------- |
+| Sysroot context             | OstreeSysroot accessor and lifecycle API       | Adopt concept; one Sysroot per Admin instance; Composefs-specific layout         | Adapt         |
+| Sysroot initialization      | ensure/initialize APIs                         | Explicit initialization; opening does not silently initialize                    | Adapt         |
+| Online/offline management   | Sysroot APIs and mount-namespace support       | Adopt both contexts; define Composefs-native runtime evidence                    | Partial       |
+| Cross-process locking       | ostree_sysroot_lock() and concurrency warning  | Adopt requirement; lock primitive and hierarchy TBD                              | Adapt         |
+| State/stateroot             | Deployment guide describes stateroot           | Adapt as State with independent identity and State-owned var                     | Adapt         |
+| Shared /var                 | One var per stateroot                          | Adopt one independent var per State                                              | Adopt         |
+| Deployment identity         | Commit checksum plus deployment serial/path    | Independent Deployment ID; several Deployments may share one Commit              | Replace       |
+| Deployment filesystem       | OSTree checkout/hardlink deployment            | Composefs image root; no checkout assumption                                     | Exclude       |
+| Deployment preparation      | deploy_tree and deployment-writing workflow    | Prepare and publish; do not activate implicitly                                  | Adapt         |
+| Upgrade                     | OstreeSysrootUpgrader and admin upgrade        | Admin orchestrates; Ostrya owns repository transfer                              | Adapt         |
+| Origin/ref policy           | OSTree origin and refspec model                | Update-source schema and ownership remain open                                   | Open          |
+| /etc migration              | OSTree three-way merge behavior                | Copy selected source Deployment's OverlayFS upper at creation                    | Replace       |
+| Booted deployment detection | Sysroot booted state and deployment metadata   | Composefs-native runtime evidence and Bootup handoff                             | Adapt         |
+| Next-boot selection         | Deployment ordering and bootloader integration | Separate activation contract; BLS alone is not a universal default API           | Adapt         |
+| Rollback                    | Select older retained deployment               | Select retained Deployment for subsequent reboot                                 | Adopt concept |
+| Pinning                     | deployment_set_pinned()                        | Explicit pin/retention roots in Admin reference graph                            | Adapt         |
+| Cleanup                     | ostree_sysroot_cleanup() and repository prune  | Admin collects system graph; Ostrya collects repository graph                    | Adapt         |
+| Kernel/initramfs            | OSTree boot checksum and entry generation      | Separate UKI and PE Addon artifact layers                                        | Replace       |
+| BLS entries                 | OSTree bootloader integration                  | Admin owns project Type #1 entries, not Boot Manager installation/private config | Adapt         |
+| Boot-time root setup        | ostree-prepare-root                            | Separate Ostrya-bootup assembles Composefs root                                  | Replace       |
+| Recovery                    | Sysroot transaction and boot metadata behavior | Explicit cross-resource journal/recovery contract                                | Extend        |
 
 ## Verified upstream observations
 
-The upstream deployment guide describes Deployments grouped by stateroot,
-one shared /var per stateroot, and per-Deployment /etc configuration with
-three-way merge behavior. Ostrya adopts the State-scoped var concept but
-does not adopt OSTree's checkout layout or three-way etc merge.
+The upstream deployment guide describes Deployments grouped by stateroot, one
+shared /var per stateroot, and per-Deployment /etc configuration with three-way
+merge behavior. Ostrya adopts the State-scoped var concept but does not adopt
+OSTree's checkout layout or three-way etc merge.
 
 The libostree Sysroot source warns that an OstreeSysroot object is not
-automatically safe against concurrent threads or external processes and
-points callers to an explicit lock API. This supports the need for
-cross-process coordination; it does not select Ostrya's lock primitive.
+automatically safe against concurrent threads or external processes and points
+callers to an explicit lock API. This supports the need for cross-process
+coordination; it does not select Ostrya's lock primitive.
 
 The public API reference exposes deployment pinning, cleanup, and deployment
-writing operations. The existence of a matching upstream API does not prove
-that Ostrya should expose an identical Rust API or use the same persistence
+writing operations. The existence of a matching upstream API does not prove that
+Ostrya should expose an identical Rust API or use the same persistence
 mechanism.
 
 ## Ostrya-specific differences
@@ -70,16 +70,21 @@ The following are architectural constraints, not missing parity:
 
 ## Required next research
 
-Before the Rust API is frozen, pin the libostree release/commit used for
-each comparison and inspect source and tests for Sysroot lifecycle, lock
-behavior, Deployment publication, staged Deployment semantics, booted
-Deployment detection, pinning, cleanup, and recovery. Also pin the exact
-Ostrya dependency revision and review the public API surface used by Admin.
+Before the Rust API is frozen, pin the libostree release/commit used for each
+comparison and inspect source and tests for Sysroot lifecycle, lock behavior,
+Deployment publication, staged Deployment semantics, booted Deployment
+detection, pinning, cleanup, and recovery. Also pin the exact Ostrya dependency
+revision and review the public API surface used by Admin.
 
 ## Primary references
 
-- [libostree API reference](https://ostreedev.github.io/ostree/reference/reference.html)
-- [OstreeSysroot implementation](https://github.com/ostreedev/ostree/blob/main/src/libostree/ostree-sysroot.c)
-- [OSTree deployment guide](https://github.com/ostreedev/ostree/blob/main/docs/deployment.md)
-- [OSTree deployment API](https://ostreedev.github.io/ostree/reference/ostree-Root-partition-mount-point.html)
-- [Ostrya 0.20.0 reference commit](https://github.com/growler/ostrya/commit/43fe5f7960e47e66d665738fbd5e8c69dc701d0e)
+- [libostree API
+  reference](https://ostreedev.github.io/ostree/reference/reference.html)
+- [OstreeSysroot
+  implementation](https://github.com/ostreedev/ostree/blob/main/src/libostree/ostree-sysroot.c)
+- [OSTree deployment
+  guide](https://github.com/ostreedev/ostree/blob/main/docs/deployment.md)
+- [OSTree deployment
+  API](https://ostreedev.github.io/ostree/reference/ostree-Root-partition-mount-point.html)
+- [Ostrya 0.20.0 reference
+  commit](https://github.com/growler/ostrya/commit/43fe5f7960e47e66d665738fbd5e8c69dc701d0e)

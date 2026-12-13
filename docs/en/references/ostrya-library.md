@@ -6,51 +6,51 @@ The owner-selected baseline for initial Admin/Bootup integration research is
 Ostrya 0.20.0 at commit
 [43fe5f7960e47e66d665738fbd5e8c69dc701d0e](https://github.com/growler/ostrya/commit/43fe5f7960e47e66d665738fbd5e8c69dc701d0e).
 
-This records facts inspected in that exact source revision. It is not a
-promise that later releases preserve every API or behavior. Implementations
-must pin and review the actual dependency version.
+This records facts inspected in that exact source revision. It is not a promise
+that later releases preserve every API or behavior. Implementations must pin and
+review the actual dependency version.
 
 ## Crate model and runtime
 
-The crate README describes an asynchronous, pure-Rust library for reading
-and writing OSTree-format repositories. Entry points include Repo::open and
+The crate README describes an asynchronous, pure-Rust library for reading and
+writing OSTree-format repositories. Entry points include Repo::open and
 Repo::create, transactions, commit/tree APIs, pull and local-pull operations,
 verification, Composefs support, and maintenance modules.
 
 The crate uses the smol runtime backend by default and exposes a tokio feature.
-The README describes async I/O entry points, futures-io traits, optional
-Tokio trait integration, cancellation by dropping the future, and synchronous
+The README describes async I/O entry points, futures-io traits, optional Tokio
+trait integration, cancellation by dropping the future, and synchronous
 filesystem/syscall work grouped on the runtime's blocking pool.
 
-Admin must choose and document a runtime compatibility strategy. It must
-not assume Tokio is mandatory or silently create an incompatible runtime
-contract.
+Admin must choose and document a runtime compatibility strategy. It must not
+assume Tokio is mandatory or silently create an incompatible runtime contract.
 
 ## Composefs image resolution
 
 At the pinned revision, Repo::open_composefs_image resolves the image commit
-associated with a tree Commit. The implementation documents lookup through
-the COMPOSEFS_RELATION attachment first and a related-commit supplement in
-detached metadata as the alternative lookup path. The result is optional
-when no image commit is associated; malformed or inconsistent image
-references produce an error rather than an implicit fallback.
+associated with a tree Commit. The implementation documents lookup through the
+COMPOSEFS_RELATION attachment first and a related-commit supplement in detached
+metadata as the alternative lookup path. The result is optional when no image
+commit is associated; malformed or inconsistent image references produce an
+error rather than an implicit fallback.
 
-The Composefs module documents the image commit's root image file as
-/root.cfs and the repository object store as the backing content source.
-The exact image representation and checks must be consumed through Ostrya's
-supported API, not by duplicating internal parsing in Admin or Bootup.
+The Composefs module documents the image commit's root image file as /root.cfs
+and the repository object store as the backing content source. The exact image
+representation and checks must be consumed through Ostrya's supported API, not
+by duplicating internal parsing in Admin or Bootup.
 
 Relevant pinned source:
 - [image_commit.rs](https://github.com/growler/ostrya/blob/43fe5f7960e47e66d665738fbd5e8c69dc701d0e/crates/ostrya/src/image_commit.rs)
 - [composefs.rs](https://github.com/growler/ostrya/blob/43fe5f7960e47e66d665738fbd5e8c69dc701d0e/crates/ostrya/src/composefs.rs)
-- [Ostrya crate README](https://github.com/growler/ostrya/blob/43fe5f7960e47e66d665738fbd5e8c69dc701d0e/crates/ostrya/README.md)
+- [Ostrya crate
+  README](https://github.com/growler/ostrya/blob/43fe5f7960e47e66d665738fbd5e8c69dc701d0e/crates/ostrya/README.md)
 
 ## Repository pruning boundary
 
 The pinned prune module defines repository-level reachability rooted in
 repository refs and related Commit relationships, with configurable traversal
-and retention behavior. It does not know Admin's State, Deployment, BLS,
-UKI, Addon, or transaction references.
+and retention behavior. It does not know Admin's State, Deployment, BLS, UKI,
+Addon, or transaction references.
 
 Admin must make required Commit/image references visible to Ostrya's supported
 repository retention/prune mechanism before asking Ostrya to collect repository
@@ -74,6 +74,6 @@ Relevant pinned source:
 ## Limitations
 
 This reference does not define a stable Admin integration API, a persistent
-Admin-to-Ostrya reference scheme, or a guarantee that every repository
-feature is enabled in the eventual dependency build. Those require
-implementation-level dependency and API review.
+Admin-to-Ostrya reference scheme, or a guarantee that every repository feature
+is enabled in the eventual dependency build. Those require implementation-level
+dependency and API review.
