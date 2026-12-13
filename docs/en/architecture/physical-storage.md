@@ -46,7 +46,7 @@ system at its designated mount point. The design must distinguish:
 - the runtime mount points through which those filesystems are accessed.
 
 BLS Type #1 entries and EFI artifacts must be placed where the applicable
-UAPI specifications and the selected bootloader's verified capabilities
+UAPI specifications and the selected Boot Manager's verified capabilities
 require them. This architecture does not prematurely assign every artifact
 to the ESP or assume that the ESP is the Physical Storage filesystem.
 

@@ -49,7 +49,7 @@ Ostrya-bootup boots the deployment selected for the current boot. It does not
 own upgrade, rollback, retention, or deployment creation policy. Those
 decisions belong to Ostrya-admin.
 
-## 7. Bootloader ownership remains external
+## 7. External Boot Manager ownership remains outside project scope
 
 The project does not install, build, patch, or modify the bootloader itself.
 It manages standard boot entries and deployment-associated artifacts within

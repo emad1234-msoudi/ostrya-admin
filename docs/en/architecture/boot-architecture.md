@@ -5,9 +5,9 @@
 The current supported firmware architecture is UEFI. Legacy BIOS and CSM
 boot are not supported targets in this design.
 
-The external bootloader is an integration dependency, not a component
+The external UEFI Boot Manager is an integration dependency, not a component
 owned by Ostrya-admin or Ostrya-bootup. The project does not install, build,
-patch, replace, or modify the bootloader binary or its private configuration.
+patch, replace, or modify the Boot Manager binary or its private configuration.
 
 Ostrya-admin does manage the project's BLS entries and Deployment-associated
 boot artifacts using the applicable UAPI specifications.

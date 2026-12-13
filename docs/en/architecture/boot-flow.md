@@ -2,145 +2,99 @@
 
 ## Purpose
 
-Ostrya-bootup performs the project-controlled boot-time procedure for the
-Deployment selected by the external UEFI boot chain. It does not decide
-whether that Deployment is an upgrade, rollback, or initial installation.
-
-## Preconditions
-
-Before Ostrya-bootup begins root assembly:
-
-- UEFI firmware and an external bootloader have loaded the selected kernel
-  and Initramfs PE Addon.
-- The kernel has entered the initramfs environment.
-- The kernel command line contains the selected Deployment ID.
-- Required storage and filesystem drivers are available.
-
-The current command-line example is
-`rd.ostrya.deployment=<id>`; the final key remains unresolved.
-
-## High-level sequence
-
-```mermaid
-flowchart TD
-    A["UEFI firmware"] --> B["External bootloader"]
-    B --> C["UAPI Type #1 entry"]
-    C --> D["Kernel UKI + PE Addon"]
-    D --> E["Initramfs"]
-    E --> F["Read Deployment ID"]
-    F --> G["Discover and mount Physical Storage"]
-    G --> H["Open Sysroot and Ostrya repository"]
-    H --> I["Validate deploy.toml and State"]
-    I --> J["Resolve Commit and Composefs image"]
-    J --> K["Mount Composefs root"]
-    K --> L["Attach State var"]
-    L --> M["Assemble OverlayFS /etc"]
-    M --> N["Prepare root mount tree"]
-    N --> O["switch_root"]
-    O --> P["Runtime system"]
-```
-
-The exact ordering may be refined to meet kernel and initramfs constraints,
-but the ownership and validation requirements remain.
-
-## Resolve the Deployment
-
-Ostrya-bootup reads the Deployment ID from the agreed command-line
-parameter. It must not infer the target from directory order, newest Commit,
-or an unrelated administrative default.
-
-It validates that the Deployment exists, its `deploy.toml` schema is
-supported, its State exists, its Commit reference is valid, and the required
-Composefs image can be resolved and verified.
-
-Booted status must not be trusted from a persisted mutable flag.
-
-## Discover Physical Storage
-
-The initramfs discovers and mounts the installation's Physical Storage using
-a mechanism defined by the storage contract. Discovery must be robust against
-device renaming and must verify that the mounted filesystem belongs to the
-expected installation.
-
-The exact UUID, label, partition identifier, or other discovery mechanism
-remains unresolved. Mount permissions must support the operations required
-for boot; the final runtime write policy is a separate decision.
-
-## Resolve and mount Composefs
-
-Ostrya-bootup uses supported Ostrya APIs to resolve the Deployment's Commit
-and the Composefs image associated with it. It must follow the actual
-representation of the pinned Ostrya version and must not assume a fixed
-`root.cfs` path or that the image is always a regular file in the Commit
-tree.
-
-The image reference and required integrity/verification properties must be
-validated before mounting. Exact API calls, object lifetimes, file-descriptor
-handling, mount options, and integrity policy require implementation-level
+This document presents the system-wide boot path and the responsibility
+handoff between the external UEFI Boot Manager and Ostrya-bootup. It is an
+architectural overview, not the detailed Bootup procedure or a mount-table
 specification.
 
-## Attach State /var
+## Boot chain
 
-The State's persistent `var/` is attached to the final root's `/var`.
-Deployments in one State share it; Deployments in different States do not.
-Ownership, mount flags, and mapping of paths such as `/home` and
-`/root` require the filesystem hierarchy and OS integration policy.
+The external UEFI Boot Manager selects a project boot entry and loads the
+associated Kernel UKI and Initramfs PE Addon. The kernel enters the initramfs
+environment, where Ostrya-bootup resolves the selected Deployment and
+assembles its runtime root.
 
-## Assemble /etc
+Ostrya-admin manages the project's BLS Type #1 entries and associated boot
+artifacts. It does not install, build, patch, configure, or modify the
+external Boot Manager or its private configuration.
 
-The selected Deployment's `etc/` upper is combined with `/usr/etc` from its
-Composefs image to construct the `/etc` OverlayFS view. The owning State's
-persistent `.etc-work/` directory is the workdir for that State's active
-`/etc` overlay. It is Physical Storage management data, not runtime storage.
+## System sequence
 
-Ostrya-admin prepares the Deployment-specific upper when creating the
-Deployment; Ostrya-bootup mounts the prepared view and does not copy or merge
-configuration during boot. The complete placement, filesystem, concurrency,
-lifecycle, and recovery requirements are defined in
-[etc and var Preparation](../ostrya-bootup/etc-and-var.md), the canonical
-reference for this behavior.
+Figure: System boot and root assembly {#system-boot-sequence}
 
-## Root transition
+~~~mermaid
+flowchart TD
+    A["UEFI firmware"] --> B["External UEFI Boot Manager"]
+    B --> C["BLS Type #1 entry"]
+    C --> D["Kernel UKI and PE Addon"]
+    D --> E["Kernel and initramfs"]
+    E --> F["Ostrya-bootup"]
+    F --> G["Resolve selected Deployment and State"]
+    G --> H["Resolve Commit and Composefs image through Ostrya"]
+    H --> I["Assemble Composefs root and persistent data"]
+    I --> J["Prepare runtime mounts and /sysroot"]
+    J --> K["Root transition"]
+    K --> L["Running system"]
+~~~
 
-Before root transition, all required mounts must be present at their final
-paths and the target root must be self-consistent. Ostrya-bootup performs
-the initramfs-supported `switch_root` operation.
+The diagram shows the architectural handoff. The detailed phase ordering,
+validation, dependencies, and failure behavior are defined by
+[Ostrya-bootup Boot Flow](../ostrya-bootup/boot-flow.md).
 
-Mount namespaces may be used where needed, but do not replace the root
-transition. The transition must preserve the intended Physical Storage
-access at `/sysroot`.
+## Root assembly responsibilities
 
-## Success and failure
+Ostrya-bootup consumes the Deployment identity supplied by the boot chain.
+It validates the Deployment and its owning State, resolves the referenced
+Commit and Composefs image through Ostrya, and assembles the final root.
 
-The Ostrya-bootup operation is successful only when its complete required
-boot procedure and root assembly have succeeded, including root transition.
-Later service and application health is outside this definition.
+The assembled system includes the Composefs root, the owning State's
+persistent data, the Deployment-specific /etc view, required runtime and
+kernel API filesystems, and the intended runtime visibility of Physical
+Storage through /sysroot.
 
-A success marker must not be written before that boundary. Its durable
-location and protocol must allow Ostrya-admin to identify the booted
-Deployment and protect its resources.
+The persistent-data ownership model is defined in
+[State and Deployment Model](state-and-deployment-model.md). The precise
+/etc and /var preparation rules, including the State-level .etc-work/
+workdir, are defined in
+[etc and var Preparation](../ostrya-bootup/etc-and-var.md). This document
+does not repeat their storage or OverlayFS requirements.
 
-Failure classes include missing or malformed metadata, unknown Deployment
-ID, invalid State, missing Commit/image, verification failure, mount failure,
-OverlayFS assembly failure, and root-transition failure. The boot path must
-not silently select a different Deployment unless a separately specified
-fallback contract authorizes it.
+## Success boundary
 
-## OSTree prepare-root reference
+Bootup succeeds only after the required Deployment and content have been
+validated, the Composefs root and required data have been assembled, runtime
+mounts are ready, Physical Storage is preserved as specified, and the root
+transition completes.
 
-OSTree's prepare-root is a reference for early-boot deployment resolution,
-mount preparation, and root transition. Ostrya adopts the general pattern
-but uses a Composefs image as the runtime root and has its own Physical
-Storage visibility requirements. See
-[ostree-prepare-root](https://ostreedev.github.io/ostree/man/ostree-prepare-root.html)
-and [OSTree deployment documentation](https://github.com/ostreedev/ostree/blob/main/docs/deployment.md).
+Successful root transition does not certify the health of every later
+userspace service or application. The durable evidence and runtime identity
+contract are defined separately by the Admin/Bootup specifications.
 
-## Open items
+## Failure behavior
 
-- Command-line key and parsing rules.
-- Physical Storage discovery and identity validation.
-- Initramfs integration and service ordering.
-- Ostrya API mapping and Composefs mount requirements.
-- Exact runtime `/sysroot` mount topology.
-- OverlayFS requirements and workdir lifecycle.
-- Durable success marker, failure reporting, and recovery behavior.
+If the selected Deployment cannot be resolved or root assembly cannot be
+completed, Ostrya-bootup reports a classified failure and does not silently
+select another Deployment or Commit. Retry, menu selection, and any automatic
+fallback policy belong to the external Boot Manager integration or a
+separately approved project policy.
+
+## Detailed documents
+
+- [Ostrya-bootup Boot Flow](../ostrya-bootup/boot-flow.md) — ordered phases,
+  inputs, dependencies, success boundary, and failure handling.
+- [Deployment and State Resolution](../ostrya-bootup/deployment-resolution.md)
+  — selected identity and metadata validation.
+- [Commit and Image Resolution](../ostrya-bootup/commit-and-image-resolution.md)
+  — repository resolution through Ostrya.
+- [Composefs Root Assembly](../ostrya-bootup/composefs-root-assembly.md)
+  — image mounting and runtime root construction.
+- [etc and var Preparation](../ostrya-bootup/etc-and-var.md)
+  — persistent data and Deployment-specific configuration.
+- [Final Root Transition](../ostrya-bootup/switch-root.md) — handoff to the
+  final root and init process.
+
+## Open questions
+
+The final Deployment selector grammar, Physical Storage locator, mount
+topology, runtime /sysroot policy, and durable boot-success evidence remain
+open in their owning specifications and validation records.

@@ -16,7 +16,7 @@ configuration state, and the boot artifacts required to enter it.
 The principal trust boundaries include:
 
 - UEFI firmware and Secure Boot policy;
-- the external bootloader and its selection mechanism;
+- the external UEFI Boot Manager and its selection mechanism;
 - BLS entry files and their options;
 - Kernel UKI and Initramfs PE Addon artifacts;
 - initramfs and Ostrya-bootup;

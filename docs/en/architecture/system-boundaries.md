@@ -4,7 +4,7 @@
 
 Ostrya's system-management architecture separates repository operations,
 installation administration, boot-time root assembly, and external firmware
-and bootloader responsibilities.
+and external UEFI Boot Manager responsibilities.
 
 Figure: Primary component relationships {#primary-component-relationships}
 
