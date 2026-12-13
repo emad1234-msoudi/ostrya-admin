@@ -38,7 +38,7 @@ jobs:
           output: _site
 
       - name: Apply canonical DocBake formatting (one-time)
-        if: github.event_name == 'push' && startsWith(github.event.head_commit.message, 'chore(docbake): apply canonical formatting')
+        if: "github.event_name == 'push' && startsWith(github.event.head_commit.message, 'chore(docbake): apply canonical formatting')"
         run: |
           docbake fmt docs/en
           if ! git diff --quiet -- docs/en; then
