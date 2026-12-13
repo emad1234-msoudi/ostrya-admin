@@ -13,30 +13,25 @@ This document set defines the intended architecture of the system-management
 layer built around the Ostrya repository library and a Composefs-based
 operating-system root.
 
-It is a living Architecture Design Specification. Package 5 adds traceability,
-parity analysis, scenarios, acceptance criteria, and an explicit register of
-unresolved decisions. It does not claim implementation validation.
+It is a living Architecture Design Specification. Its document packages are
+developed incrementally. Traceability, scenarios, acceptance criteria, and
+open questions describe the state of the design; they do not claim that the
+architecture has been implemented or runtime-validated.
 
 :::include
-# [Architecture Overview](architecture/overview.md)
-# [Project Scope and Goals](architecture/scope.md)
-# [System Components and Responsibility Boundaries](architecture/system-boundaries.md)
-# [Architecture Principles](architecture/principles.md)
-# [Terminology and Status Model](architecture/terminology.md)
-# [System Model](architecture/system-model.md)
-# [Physical Storage and Sysroot](architecture/physical-storage.md)
-# [State and Deployment Model](architecture/state-and-deployment-model.md)
-# [Boot Architecture](architecture/boot-architecture.md)
-# [Boot Flow and Root Assembly](architecture/boot-flow.md)
-# [Security Architecture](architecture/security-model.md)
-# [Reliability and Recovery Principles](architecture/reliability-and-recovery.md)
-# [libostree Reference Model](architecture/ostree-reference-model.md)
-# [Ostrya-admin Library Model](architecture/admin-library-model.md)
-## [Sysroot Context and Lifecycle](architecture/sysroot-lifecycle.md)
-## [Architecture-Level Locking and Transactions](architecture/locking-and-transactions.md)
-## [Administrative Operations and Deployment Lifecycle](architecture/admin-operations.md)
-## [System Garbage Collection and Resource Protection](architecture/garbage-collection.md)
-## [Runtime Status and Booted Deployment Detection](architecture/runtime-status.md)
+# [Reader Guide](reader-guide.md)
+# [System Architecture](architecture/overview.md)
+## [Project Scope and Goals](architecture/scope.md)
+## [System Components and Responsibility Boundaries](architecture/system-boundaries.md)
+## [Architecture Principles](architecture/principles.md)
+## [Terminology and Status Model](architecture/terminology.md)
+## [System Model](architecture/system-model.md)
+## [Physical Storage and Sysroot](architecture/physical-storage.md)
+## [State and Deployment Model](architecture/state-and-deployment-model.md)
+## [Boot Architecture](architecture/boot-architecture.md)
+## [Boot Flow and Root Assembly](architecture/boot-flow.md)
+## [Security Architecture](architecture/security-model.md)
+## [Reliability and Recovery Principles](architecture/reliability-and-recovery.md)
 # [Ostrya-admin Architecture](ostrya-admin/overview.md)
 ## [Sysroot Management](ostrya-admin/sysroot-management.md)
 ## [State Management](ostrya-admin/state-management.md)
@@ -59,7 +54,8 @@ unresolved decisions. It does not claim implementation validation.
 ## [etc and var Preparation](ostrya-bootup/etc-and-var.md)
 ## [Final Root Transition](ostrya-bootup/switch-root.md)
 ## [Boot Result, Success Boundary, and Errors](ostrya-bootup/boot-result-and-errors.md)
-# [Cross-Component Specifications](specifications/storage-layout.md)
+# [Cross-Component Specifications](specifications/overview.md)
+## [Storage Layout](specifications/storage-layout.md)
 ## [Deployment Metadata Format](specifications/deploy-toml.md)
 ## [State and Deployment Identity](specifications/deployment-identity.md)
 ## [Boot Artifact Format](specifications/boot-artifact-format.md)
@@ -67,7 +63,8 @@ unresolved decisions. It does not claim implementation validation.
 ## [Admin/Bootup Contract](specifications/admin-bootup-contract.md)
 ## [GC Reference Model](specifications/gc-reference-model.md)
 ## [Sysroot Lock Protocol](specifications/lock-protocol.md)
-# [External References](references/libostree.md)
+# [External References](references/overview.md)
+## [libostree](references/libostree.md)
 ## [Ostrya Repository Library](references/ostrya-library.md)
 ## [UAPI Linux File System Hierarchy](references/uapi-filesystem-hierarchy.md)
 ## [UAPI Boot Loader Specification](references/uapi-boot-loader-specification.md)
@@ -83,7 +80,8 @@ unresolved decisions. It does not claim implementation validation.
 ## [ADR-004: Boot Artifact Architecture](decisions/adr-004-boot-artifact-architecture.md)
 ## [ADR-005: External Bootloader Independence](decisions/adr-005-bootloader-independence.md)
 ## [ADR-006: Deployment etc Management](decisions/adr-006-etc-management.md)
-# [Validation and ADS Finalization](validation/requirements-matrix.md)
+# [Validation](validation/overview.md)
+## [Requirements Matrix](validation/requirements-matrix.md)
 ## [libostree Feature Parity](validation/feature-parity-matrix.md)
 ## [Boot and Lifecycle Scenarios](validation/boot-scenarios.md)
 ## [Failure Injection and Recovery Scenarios](validation/failure-scenarios.md)
