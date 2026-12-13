@@ -82,7 +82,7 @@ Ostrya-bootup is responsible for:
 
 Ostrya-bootup does not install or modify the Boot Manager, manage UEFI
 NVRAM BootOrder, create/delete/upgrade/activate/rollback Deployments,
-download remote Commits during normal boot, choose Default/Pending/rollback
+download remote Commits during normal boot, choose Default Deployment or Pending Deployment policy, or apply rollback
 policy, copy etc data between Deployments, perform GC, or redefine
 Ostrya's repository format.
 

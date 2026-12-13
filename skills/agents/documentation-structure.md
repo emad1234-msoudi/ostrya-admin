@@ -200,9 +200,11 @@ Apply these rules when reviewing overlap:
 
 Before removing an overlapping document, compare it section by section, preserve
 unique requirements and rationale in the proper destination, update every inbound
-link, and verify that no unique content is lost. In particular, review the
-architecture-level Admin summaries against their component documents and the
-architecture-level OSTree summary against `references/libostree.md`.
+link, and verify that no unique content is lost. The former parallel architecture
+summaries for Admin lifecycle, Sysroot, locking, GC, runtime status, and libostree
+have been consolidated into their canonical component or reference documents.
+Do not recreate those parallel summaries. Add new material to the canonical
+source and link to it from the system overview when needed.
 
 ## 6. Overview documents
 

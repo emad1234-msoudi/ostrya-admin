@@ -2,111 +2,109 @@
 
 ## Purpose
 
-Ostrya System Management Architecture defines how an installation is
-initialized, represented, updated, prepared for a future boot, entered at
-runtime, maintained, and recovered.
+Ostrya System Management Architecture defines how an installed system is
+represented, prepared for a future boot, entered at runtime, maintained,
+and recovered. It combines the Ostrya repository library with two distinct
+system-management components and an external UEFI boot chain.
 
-The architecture is built around three distinct software responsibilities:
+The runtime root is assembled from a Composefs image associated with an
+Ostrya Commit. This architecture adopts useful immutable-system management
+concepts without assuming OSTree repository, checkout, or path semantics.
 
-1. **Ostrya** provides repository and content-management capabilities,
-   including commits, objects, and Composefs-related image data.
-2. **Ostrya-admin** is a Rust library that manages the lifecycle and
-   administrative state of an installed system and its Sysroot.
-3. **Ostrya-bootup** performs the project-controlled boot-time procedure,
-   resolves the selected Deployment, assembles its final root, and completes
-   the transition into that root.
+## Component model
 
-An external UEFI bootloader loads the boot artifacts and selects a boot
-entry. Installing or modifying that bootloader is outside the ownership of
-Ostrya-admin and Ostrya-bootup.
+The system has four distinct responsibilities:
 
-## Design goal
+- **Ostrya** owns repository commits, objects, repository transactions,
+  verification, image-related content, and repository-level collection.
+- **Ostrya-admin** is a Rust library that manages one installation's Sysroot,
+  States, Deployments, upgrade preparation, activation, runtime protection,
+  boot entries and artifacts, transactions, recovery, and system-level GC.
+- **Ostrya-bootup** performs the project-controlled early-boot procedure.
+  It resolves the selected Deployment, assembles the Composefs root, attaches
+  persistent data, and completes the root transition.
+- **External UEFI Boot Manager** selects and loads the kernel and associated
+  boot artifacts. Ostrya-admin manages project BLS entries and artifacts but
+  does not install, build, configure, or modify the Boot Manager itself.
 
-The goal is a robust, immutable or image-based Linux system-management model
-whose runtime root is assembled from a Composefs image associated with an
-Ostrya Commit.
+The component boundaries are intentional. Admin prepares and protects the
+resources consumed by Bootup; Bootup does not perform administrative upgrade
+or rollback policy; neither component reimplements Ostrya repository internals.
 
-The architecture takes useful system-administration concepts from libostree
-as a behavioral reference. It does not reproduce OSTree's repository format,
-mutable checkout tree, hardlink deployment layout, or APIs by assumption.
-Every inherited behavior must be researched and consciously adopted, adapted,
-replaced, or excluded.
+## Installation and runtime model
 
-## Installation at rest
+The installation's Physical Storage is a persistent on-disk filesystem
+containing management data, State and Deployment data, boot-related resources,
+and the Ostrya repository. Its conceptual top-level layout and relationship
+to the ESP and optional XBOOTLDR are defined in
+[Physical Storage](physical-storage.md).
 
-The installation's Physical Storage is a real on-disk filesystem containing
-the management state, State and Deployment data, and Ostrya repository. At
-the top level, the agreed conceptual layout is:
+A **State** is an independent installation context. It owns one persistent
+var area shared by its Deployments and one State-level .etc-work/ directory
+for the active /etc OverlayFS mount.
 
-```text
-Physical Storage
-├── boot/
-├── state/
-└── ostrya/
-    └── repo/
-```
+A **Deployment** has an identity independent of its Commit. Multiple
+Deployments may reference the same Commit. Each Deployment owns its own
+configuration upper and metadata, while the final runtime root is assembled
+from the referenced Composefs image rather than an OSTree-style mutable
+checkout.
 
-The EFI System Partition is a separate UEFI filesystem mounted into the
-running system at its designated mount point. The `boot/` directory in
-Physical Storage is not itself the ESP. The final relationship between
-Physical Storage, `$BOOT`, ESP, and optional XBOOTLDR must follow the UAPI
-filesystem hierarchy and boot-loader specifications.
+The full ownership and lifecycle rules are defined in
+[State and Deployment Model](state-and-deployment-model.md) and the
+component documents. This overview does not define the storage ABI or
+metadata schema.
 
-## State and Deployment
+## Administrative and boot lifecycle
 
-A **State** is an independent operating-system installation context. It owns
-one persistent `var/` area shared by all Deployments belonging to that
-State. Different States do not share that data.
+The normal lifecycle separates preparation from activation:
 
-A **Deployment** is an independently identified managed instance that
-references an Ostrya Commit. Multiple Deployments may reference the same
-Commit. A Deployment has its own metadata and its own configuration state.
+1. Ostrya resolves or obtains the requested Commit and its required content.
+2. Ostrya-admin prepares and validates a new Deployment and its boot resources.
+3. The Deployment remains prepared but inactive unless activation is explicitly
+   requested.
+4. Ostrya-admin performs the supported next-boot selection operation.
+5. After reboot, the external Boot Manager starts the selected boot artifacts.
+6. Ostrya-bootup resolves the Deployment and Commit, assembles the Composefs
+   root, attaches State data, constructs the Deployment-specific /etc view,
+   and completes the root transition.
+7. Ostrya-admin uses runtime evidence to identify and protect the Booted
+   Deployment and resources required by the running system.
 
-Creating and preparing a Deployment is distinct from selecting it for the
-next boot. A prepared Deployment may remain inactive. Switching to another
-Deployment requires a reboot and selection of the intended boot entry.
+Preparation does not replace the running root. Switching Deployments requires
+a reboot. Rollback selects a retained Deployment for a later boot; it does not
+rewrite repository history or replace the running root in place.
 
-## Runtime root
+See [Boot Architecture](boot-architecture.md) for the boot chain and
+[Boot Flow and Root Assembly](boot-flow.md) for the ordered Bootup sequence.
 
-The final runtime root is mounted from a Composefs image; it is not an
-OSTree-style writable checkout. During boot, Ostrya-bootup resolves the
-selected Deployment and Commit, resolves the associated image through
-Ostrya's supported interfaces, attaches the State's persistent data,
-constructs the Deployment-specific `/etc` view, and performs the root
-transition.
+## Security and reliability
 
-The image's `/usr/etc` is the lower source for the `/etc` OverlayFS view.
-Each Deployment owns its own upper state. A new Deployment receives a copy
-of the selected source Deployment's upper state during Deployment creation.
-The OverlayFS work directory is a State-level `.etc-work/` directory in
-Physical Storage. It is reserved for the active Deployment's `/etc` overlay
-for that State and must be on the same filesystem as the Deployment's
-`etc/` upper. It is not a `/run` runtime directory.
-Copy fidelity and crash safety require a dedicated specification.
+The architecture must preserve the integrity and availability of the selected
+Deployment, repository content, Composefs image, configuration state, and
+boot artifacts. It must also protect live and next-boot resources against
+conflicting administrative operations and garbage collection.
 
-## Administrative lifecycle
+[Security Architecture](security-model.md) defines cross-component trust
+boundaries and unresolved security work. [Reliability and Recovery](reliability-and-recovery.md)
+defines failure handling, transaction safety, and recovery principles.
 
-Ostrya-admin is a library, not a CLI and not inherently a daemon. It must
-support management of an unbooted installation and management of the
-currently booted installation, with safety rules appropriate to each mode.
+## Document map
 
-Its architectural responsibilities include Sysroot management, State and
-Deployment lifecycle, upgrade orchestration through Ostrya, next-boot
-activation, rollback selection, booted Deployment detection, runtime
-management, locking, transactions, BLS and boot-artifact management, and
-garbage collection.
+- [Project Scope and Goals](scope.md)
+- [System Components and Responsibility Boundaries](system-boundaries.md)
+- [Architecture Principles](principles.md)
+- [Terminology and Status Model](terminology.md)
+- [System Model](system-model.md)
+- [Physical Storage and Sysroot](physical-storage.md)
+- [State and Deployment Model](state-and-deployment-model.md)
+- [Boot Architecture](boot-architecture.md)
+- [Boot Flow and Root Assembly](boot-flow.md)
+- [Security Architecture](security-model.md)
+- [Reliability and Recovery Principles](reliability-and-recovery.md)
 
-Ostrya-bootup owns the complete project-controlled boot and root-assembly
-procedure. It does not implement administrative upgrade, rollback policy,
-Deployment creation, or Deployment garbage collection.
+## Maturity
 
-## Scope of this foundation
-
-This document set establishes the system-wide model and shared vocabulary.
-Detailed Admin behavior, Bootup algorithms, on-disk schemas, metadata formats,
-cross-component protocols, and acceptance tests are developed in later
-documentation packages.
-
-A statement in this foundation must not be mistaken for a finalized storage
-ABI, public Rust API, transaction algorithm, or implementation claim unless
-the relevant specification explicitly says so.
+This is an architectural overview, not a finalized storage ABI, public API,
+transaction algorithm, or implementation claim. Exact shared formats and
+cross-component requirements belong to the Specifications section. Unresolved
+details remain recorded in their owning documents and the Validation section.

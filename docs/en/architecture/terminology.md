@@ -36,7 +36,7 @@ and configuration state. Multiple Deployments may refer to the same Commit.
 **Commit**
 
 An immutable repository-level object managed by Ostrya. A Deployment refers
-to a commit; it is not itself a repository commit.
+to a Commit; it is not itself a repository commit.
 
 **Composefs image**
 
@@ -166,6 +166,8 @@ documentation coverage, not implementation status.
 The component names are written as **Ostrya-admin** and **Ostrya-bootup**.
 The repository/content library is written as **Ostrya**.
 
-The term **bootloader** refers to the external software that consumes the
-boot configuration and loads the required boot artifacts. Ostrya-admin
-manages project boot entries; it does not own or install the bootloader.
+Use **external UEFI Boot Manager** for the software that consumes the
+project's boot entries and loads the required boot artifacts. A specific
+implementation may describe itself as a bootloader. Ostrya-admin manages
+project BLS entries and associated artifacts; it does not install, build,
+configure, or modify the Boot Manager or its private configuration.

@@ -14,16 +14,17 @@ Storage visibility through the intended runtime path, and root transition.
 It excludes successful startup of every service, graphical login, network
 connectivity, application health, and general post-boot system health.
 
-## Booted, Default, and Pending
+## Deployment selection terms
 
 | Term | Meaning | Owner |
 | ---- | ------- | ----- |
-| Booted | Deployment from which the current system was assembled. | Runtime detection / Ostrya-admin contract |
-| Default | Deployment selected by ordinary next-boot policy. | Boot-selection integration / Ostrya-admin |
-| Pending | Prepared Deployment subject to pending/test activation policy. | Ostrya-admin lifecycle policy |
+| Booted Deployment | Deployment from which the current system was assembled. | Runtime detection / Ostrya-admin contract |
+| Default Deployment | Deployment selected by ordinary next-boot policy. | Boot-selection integration / Ostrya-admin |
+| Pending Deployment | Deployment designated by a pending/test-activation policy; exact semantics remain unresolved. | Ostrya-admin lifecycle policy |
 
 Bootup consumes the identity selected for this attempt. It does not decide
-Default/Pending policy or implement rollback.
+Default or Pending policy or implement rollback. See the shared
+[Terminology and Status Model](../architecture/terminology.md#terminology-status).
 
 ## Error principles and domains
 

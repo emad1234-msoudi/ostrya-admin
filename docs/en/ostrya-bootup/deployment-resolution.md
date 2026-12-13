@@ -74,7 +74,10 @@ checksum as a Deployment ID. Choosing another entry is a separate attempt.
 
 - **Booted** — Deployment from which the current system was assembled.
 - **Default** — Deployment selected by ordinary next-boot policy.
-- **Pending** — prepared Deployment subject to pending/test activation policy.
+- **Pending Deployment** — a Deployment designated by a pending or
+  test-activation policy. Its exact semantics remain unresolved; Bootup
+  consumes the selected identity and does not implement that policy. See
+  [Terminology](../architecture/terminology.md#terminology-status).
 
 Bootup resolves the selected identity; it does not decide these policies.
 Persistence and success/failure semantics belong to Ostrya-admin and the

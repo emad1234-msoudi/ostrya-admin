@@ -35,7 +35,8 @@ Ordinary GC must protect resources reachable from every applicable root:
 
 - the currently Booted Deployment;
 - the Default Deployment selected for ordinary next boot;
-- a Pending Deployment protected by activation/test policy;
+- a Pending Deployment when the approved activation/test policy designates
+  it as a protection root; the exact policy semantics remain unresolved;
 - explicitly Pinned Deployments;
 - Deployments retained by rollback or recovery policy;
 - Deployments referenced by active or recoverable transactions;

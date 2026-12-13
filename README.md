@@ -24,10 +24,11 @@ material. It is not, by itself, evidence that the documented system has been
 implemented. The Architecture Design Specification (ADS) is developed
 incrementally and remains subject to review.
 
-The documents distinguish owner-confirmed architectural decisions, project
-requirements, externally specified behavior, verified upstream behavior,
-proposals, and unresolved questions. A proposal or open question must not
-be treated as an accepted requirement.
+The documents distinguish confirmed project decisions, normative project
+requirements, external requirements, upstream behavior, proposed designs,
+and open questions. Decision status, evidence status, and implementation
+status are separate; a proposal or open question must not be treated as an
+accepted requirement.
 
 ## Documentation
 
