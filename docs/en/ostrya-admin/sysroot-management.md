@@ -86,6 +86,14 @@ The ESP is a separate EFI filesystem mounted at its designated location. The exa
 
 Sysroot opening must not assume that `boot/` is the ESP or that all boot artifacts reside on the same filesystem as State and repository data. It must represent the required filesystems as explicit storage resources.
 
+## Filesystem compatibility
+
+The design must not depend on Btrfs-only features; ext4 and Btrfs are
+explicit compatibility targets. Atomic rename, file and directory
+synchronization, mount boundaries, permissions, extended attributes,
+ACLs, security labels, and OverlayFS constraints must be handled explicitly.
+Atomicity across different filesystems must never be assumed.
+
 ## Reload and stale state
 
 A Sysroot handle may cache directory descriptors and parsed metadata. It must define when that cache becomes invalid, how an external change is detected, and how a caller explicitly reloads state.

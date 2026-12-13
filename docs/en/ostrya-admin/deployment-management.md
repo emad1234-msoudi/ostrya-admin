@@ -80,7 +80,19 @@ Inspection must distinguish at least:
 
 These are conceptual states. Their durable representation and transition rules must be defined by the metadata, activation, and recovery specifications.
 
-A Deployment may be both retained and selected for next boot. The currently booted Deployment is identified at runtime, not by a persisted status flag.
+The lifecycle vocabulary also distinguishes Created, Preparing, Prepared,
+Selected for next boot, Booted, Pinned, Retained, Removal pending, and
+Removed. These labels describe different lifecycle and protection facts and
+are not one mutually exclusive enum; for example, a Deployment can be both
+Booted and Pinned. Booted identity is established from runtime evidence, not
+from a persisted metadata flag.
+
+Some existing design material uses Pending Deployment for a pending or
+test-activation policy. Its relationship to next-boot selection, boot
+attempts, success/failure handling, and retention is unresolved. It must
+not be inferred from Prepared or Selected; see the
+[terminology definition](../architecture/terminology.md#terminology-status)
+and the [open activation-policy question](../validation/open-questions.md).
 
 ## Deletion
 

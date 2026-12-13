@@ -53,6 +53,22 @@ A transaction is a logical administrative operation that may involve several fil
 
 A transaction must not be considered committed merely because one directory or metadata file was written. The success boundary is the point at which all required resources are durable, validated, and published according to that operation's contract.
 
+## Conceptual transaction states
+
+| State | Meaning |
+| ----- | ------- |
+| Planned | Inputs and intended changes are recorded. |
+| Prepared | Required resources have been staged or reserved. |
+| Applying | Persistent changes are being published. |
+| Committed | The operation's defined commit point has been reached. |
+| Cleanup pending | The operation is committed, but temporary data remains. |
+| Recovery required | The outcome cannot safely be inferred without reconciliation. |
+| Aborted | The operation was safely cancelled before its commit point. |
+
+These are explanatory states, not a finalized journal schema or persistent
+enum. The exact transitions and recovery rules belong to the transaction
+specification.
+
 ## Publication and durability
 
 Persistent mutations should use staged construction followed by atomic publication where the filesystem supports the required operation. The implementation specification must state the exact synchronization protocol, including when file and directory metadata are synchronized and how supported filesystems provide the required guarantees.

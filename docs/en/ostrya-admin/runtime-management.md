@@ -45,6 +45,26 @@ When the current Sysroot is booted, Ostrya-admin must protect all resources requ
 
 The running Deployment remains protected even if it is not the next-boot selection. Conversely, a Deployment selected for next boot must be protected even if it is not currently booted.
 
+## Status reporting and reconciliation
+
+A structured read-only status result should report, when available, Sysroot
+identity and mode, booted Deployment and evidence validity, next-boot
+selection and its validation state, Deployment lifecycle and protection
+facts, active or incomplete transactions, lock/recovery state, and BLS or
+artifact consistency findings.
+
+The API must distinguish a definite negative from unavailable or
+inconsistent evidence. An unknown Booted Deployment is not equivalent to
+there being no Booted Deployment. Reconciliation may compare runtime
+evidence, persistent metadata, BLS entries, and next-boot selection, but
+must report disagreement rather than silently rewriting boot selection.
+
+For an offline Sysroot, the host process has no live Booted Deployment
+evidence for that target. This does not prove that the target machine is
+powered off or that another running instance is not using the mounted
+storage. Persistent metadata can support planning but must not be presented
+as live runtime evidence.
+
 ## Runtime operations
 
 Ostrya-admin may expose read-only status and controlled mutation operations in online mode. Examples include enumerating Deployments, reporting the booted and next-boot identities, preparing a future Deployment, changing retention, activating a Deployment for the next boot, and running safe cleanup.

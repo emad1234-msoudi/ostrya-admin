@@ -24,14 +24,14 @@ the powered-off storage layout.
 **State**
 
 An independent operating-system installation context. A State owns its
-deployment collection and one persistent `var/` directory shared by all
-deployments within that State.
+Deployment collection, one persistent `var/` shared by those Deployments,
+and one `.etc-work/` directory reserved for its active `/etc` OverlayFS mount.
 
 **Deployment**
 
-An independently identified installation record referring to an Ostrya
-commit and carrying deployment-specific metadata and state. Multiple
-deployments may refer to the same commit.
+An independently identified installation record belonging to one State,
+referring to an Ostrya Commit, and carrying deployment-specific metadata
+and configuration state. Multiple Deployments may refer to the same Commit.
 
 **Commit**
 
@@ -45,23 +45,33 @@ relationship between a commit and its Composefs image must be resolved using
 the supported Ostrya representation and APIs, not by assuming an unverified
 fixed path or attachment layout.
 
-**Booted deployment**
+**Booted Deployment**
 
 The deployment that actually backs the currently running system. It is a
 runtime fact and must not be inferred solely from which deployment is
 configured as the default for a future boot.
 
-**Default deployment**
+**Default Deployment**
 
 The deployment currently selected by the boot-entry selection mechanism for
 a normal subsequent boot. The exact selection contract is a separate
 specification and must not be assumed to be universally defined by BLS.
 
-**Prepared deployment**
+**Prepared Deployment**
 
-A deployment whose required deployment metadata and boot artifacts have
-been prepared. Preparation alone does not imply that it has been selected
-for the next boot.
+A Deployment whose required metadata and resources have reached the
+preparation contract's completion point. Preparation alone does not imply
+selection for the next boot.
+
+**Pending Deployment**
+
+A Deployment designated by a pending or test-activation policy. It is not
+synonymous with every Prepared Deployment or with the Deployment currently
+backing the running system. The exact relationship between Pending and
+Default/next-boot selection, its persistence, boot-attempt handling, success
+and failure behavior, fallback, and retention remains unresolved. Do not
+infer those semantics; see the activation-policy question in the
+[Open Questions Register](../validation/open-questions.md).
 
 **Activation**
 
@@ -107,24 +117,49 @@ unprotected under the architecture's reference and retention rules. GC must
 not remove resources required by the booted deployment or other protected
 deployments and operations.
 
-## Status labels used in this documentation
+## Decision, evidence, and implementation status
 
-The documents use explicit status labels where a reader could otherwise
-mistake a design proposal for an established fact.
+These are separate dimensions. A decision can be accepted while its
+implementation remains incomplete or its runtime behavior remains untested.
 
-| Label | Meaning |
-| ----- | ------- |
-| **Agreed** | Explicitly decided as part of the project's current architecture. |
-| **Specified** | Defined by an external standard or project's authoritative documentation. |
-| **Proposed** | A design recommendation awaiting review and acceptance. |
-| **Unresolved** | A decision or technical question that remains open. |
-| **Verified** | Checked against the cited source, implementation, or reproducible test. |
-| **Implemented** | Present in project code; requires a code reference or test evidence. |
-| **Deprecated** | Previously used or accepted, but superseded by a documented decision. |
+### Decision lifecycle
 
-A document may use more than one status for different aspects of a feature.
-For example, the requirement may be Agreed while its exact implementation
-remains Unresolved.
+| Status | Meaning |
+| ------ | ------- |
+| **Proposed** | Awaiting owner approval. |
+| **Accepted** | Explicitly approved by the project owner. |
+| **Superseded** | Replaced by a later accepted decision; its history is retained. |
+| **Deprecated** | No longer recommended or supported, with the reason recorded. |
+
+### Evidence status
+
+| Status | Meaning |
+| ------ | ------- |
+| **Unverified** | Not checked against the required source or test. |
+| **Source-verified** | Checked against the cited primary source at the stated version. |
+| **Test-verified** | Demonstrated by an identified test with recorded scope and result. |
+
+### Implementation status
+
+Use **Not implemented** or **Implemented** only when useful. An
+Implemented claim must identify the relevant implementation revision or
+other concrete evidence. Implementation does not imply test verification.
+
+### Content authority labels
+
+Use these labels when the authority of a statement needs to be explicit:
+
+- **Confirmed decision**
+- **Normative project requirement**
+- **Upstream requirement/behavior**
+- **Proposed design**
+- **Open question**
+- **TBD**
+
+These labels describe the authority or maturity of content, not the
+decision lifecycle or implementation state. Validation coverage labels
+such as **Open**, **Partial**, and **Covered** are a separate measure of
+documentation coverage, not implementation status.
 
 ## Naming conventions
 
