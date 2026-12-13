@@ -1,0 +1,47 @@
+# UAPI Unified Kernel Image Reference {#uapi-uki-reference}
+
+## Source and scope
+
+Primary source: [UAPI.5 Unified Kernel Images](https://uapi-group.org/specifications/specs/unified_kernel_image/).
+
+UAPI.5 defines UKIs and PE Addons as PE/COFF EFI application images with
+named sections. The section rules below are external requirements; Ostrya's
+stricter artifact profile is project policy.
+
+## UKI requirements
+
+A UKI contains a UEFI boot stub and the Linux kernel in the .linux section.
+UAPI.5 identifies .linux as the required section for an image to qualify
+as a UKI. Other sections include optional .osrel, .cmdline, .initrd,
+.ucode, .splash, .dtb, .dtbauto, .sbat, .pcrsig, and .pcrpkey resources.
+
+## PE Addon requirements
+
+A PE Addon is a separate PE UEFI application image used to extend a UKI
+with additional resources. It must not contain .linux. It must contain
+at least one recognized resource section, such as .cmdline, .dtb,
+.dtbauto, .ucode, or .initrd.
+
+The specification describes how Addon sections are applied. In particular,
+.initrd content is appended to the regular initrds passed to the kernel.
+If both the UKI and an Addon contain .uname sections, they must match
+exactly for the Addon to be accepted under the specified behavior.
+
+## Ostrya project profile
+
+The project baseline uses a Kernel UKI and a separate Initramfs PE Addon.
+The current profile requires .linux in the UKI, forbids .initrd and
+.cmdline in the UKI, requires .initrd in the Addon, and forbids .linux
+in the Addon. The project intends to use .uname as a compatibility constraint.
+
+These project-specific section rules must be validated against the actual
+EFI stub/Addon consumer and Secure Boot configuration. UAPI.5 alone does
+not prove every Boot Manager loads an Addon referenced by a Type #1 entry.
+
+## Security notes
+
+UAPI.5 describes PE authentication and optional SBAT/PCR-related sections.
+The project must separately define key trust, revocation, signing, PCR
+measurement, BLS text integrity, and command-line trust. A signed UKI or
+Addon does not automatically authenticate a mutable BLS entry or all
+external selection state.
