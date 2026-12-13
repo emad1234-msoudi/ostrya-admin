@@ -111,12 +111,12 @@ lower view. A new Deployment receives a copy of the selected source Deployment's
 `etc/` upper during creation, not during boot. The project does not adopt
 OSTree's three-way `/etc` merge.
 
-**Confirmed workdir decision:** each State contains one `.etc-work/` directory
-for the active OverlayFS `/etc` workdir. `/run/etc-work` is not the selected
-design. The State's `.etc-work/` and the selected Deployment's `etc/` upper
-must be on the same filesystem. A workdir must not be used by concurrent
-OverlayFS mounts. Detailed lifecycle and recovery rules belong in the canonical
-Bootup and storage documents.
+**Confirmed workdir decision:** each State contains one persistent
+`.etc-work/` directory for its active OverlayFS `/etc` workdir. It is
+Physical Storage management data, not runtime storage. The State's
+`.etc-work/` and the selected Deployment's `etc/` upper must be on the same
+filesystem. A workdir must not be used by concurrent overlay mounts. Detailed
+lifecycle and recovery rules belong in the canonical Bootup and storage documents.
 
 Exact persistent mount handling for paths such as `/home`, `/root`, and
 `/opt` must be specified rather than guessed.

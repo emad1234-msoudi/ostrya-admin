@@ -88,13 +88,17 @@ Ownership, mount flags, and mapping of paths such as `/home` and
 
 ## Assemble /etc
 
-The Composefs image's `/usr/etc` is the OverlayFS lower directory. The
-selected Deployment's `etc/` is the upper directory. Ostrya-bootup creates
-a runtime work directory at `/run/etc-work` and mounts the merged view at
-`/etc`.
+The selected Deployment's `etc/` upper is combined with `/usr/etc` from its
+Composefs image to construct the `/etc` OverlayFS view. The owning State's
+persistent `.etc-work/` directory is the workdir for that State's active
+`/etc` overlay. It is Physical Storage management data, not runtime storage.
 
-Boot does not copy or merge configuration from another Deployment. That
-copy is performed by Ostrya-admin when creating/preparing the Deployment.
+Ostrya-admin prepares the Deployment-specific upper when creating the
+Deployment; Ostrya-bootup mounts the prepared view and does not copy or merge
+configuration during boot. The complete placement, filesystem, concurrency,
+lifecycle, and recovery requirements are defined in
+[etc and var Preparation](../ostrya-bootup/etc-and-var.md), the canonical
+reference for this behavior.
 
 ## Root transition
 

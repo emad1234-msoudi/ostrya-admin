@@ -34,9 +34,10 @@ publication and crash recovery belong to Ostrya-admin specifications.
 
 ## Confirmed State-level .etc-work decision
 
-**Confirmed project decision:** each State contains a directory named
-.etc-work. Ostrya-bootup uses it as the OverlayFS workdir for that State's
-active etc overlay. This replaces the earlier /run/etc-work proposal.
+**Confirmed project decision:** each State contains exactly one persistent
+`.etc-work/` directory. Ostrya-bootup uses it as the OverlayFS workdir for
+that State's active `/etc` overlay. The directory is State-scoped management
+storage on Physical Storage; it is not part of the runtime filesystem.
 
 Illustrative structure:
 
@@ -92,11 +93,12 @@ Ostrya-admin GC must protect .etc-work while referenced by a booted or
 in-progress overlay mount. State removal must coordinate with mount and
 transaction protection.
 
-## Runtime /run
+## Runtime filesystem
 
-/run remains runtime-only storage for sockets, logs, and ephemeral data.
-It is no longer the etc OverlayFS workdir. UAPI describes /run as a
-tmpfs-backed runtime hierarchy and /var as persistent variable system data.
+`/run` is reserved for runtime state such as sockets, logs, and other
+ephemeral data. It is separate from the persistent State-level OverlayFS
+workdir. The UAPI filesystem hierarchy describes the distinct roles of
+`/run` and `/var`.
 
 Reference: [UAPI Linux File System Hierarchy](https://uapi-group.org/specifications/specs/linux_file_system_hierarchy/).
 

@@ -107,11 +107,11 @@ Deployment owns its own etc upper; the lower tree is usr/etc from its
 Composefs image. Ostrya-admin copies etc upper data when preparing a new
 Deployment; bootup only mounts the prepared data.
 
-Each State contains a .etc-work directory reserved as the OverlayFS
-workdir for that State's active etc overlay. It replaces the earlier
-/run/etc-work proposal. It must be on the same filesystem as the selected
-Deployment's etc upper and must not be shared by concurrent OverlayFS
-mounts. See [etc and var Preparation](etc-and-var.md).
+Each State contains one persistent `.etc-work/` directory reserved for its
+active `/etc` OverlayFS mount. It is State-scoped management data on Physical
+Storage. It must reside on the same filesystem as the selected Deployment's
+`etc/` upper and must not be shared by concurrent OverlayFS mounts. The full
+constraints and lifecycle are defined in [etc and var Preparation](etc-and-var.md).
 
 ## Invariants
 

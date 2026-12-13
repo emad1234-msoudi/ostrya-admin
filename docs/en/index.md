@@ -28,6 +28,7 @@ unresolved decisions. It does not claim implementation validation.
 # [State and Deployment Model](architecture/state-and-deployment-model.md)
 # [Boot Architecture](architecture/boot-architecture.md)
 # [Boot Flow and Root Assembly](architecture/boot-flow.md)
+# [Security Architecture](architecture/security-model.md)
 # [Reliability and Recovery Principles](architecture/reliability-and-recovery.md)
 # [libostree Reference Model](architecture/ostree-reference-model.md)
 # [Ostrya-admin Library Model](architecture/admin-library-model.md)
