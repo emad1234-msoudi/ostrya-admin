@@ -1,244 +1,254 @@
-# Approved Documentation Structure and Development Plan
+# ADS Documentation Structure and Reading Order
 
-This file records the owner's approved taxonomy for developing the architecture
-documentation. It describes how documentation is organized and authored; it is
-not itself the product's runtime architecture.
+This file defines the documentation hierarchy, each category's authority, and
+the intended human reading path. It describes the ADS organization, not runtime
+architecture.
 
-## 1. Purpose
+## 1. Purpose and audience
 
-The repository is intended to become the complete, coherent, maintainable
-Architecture Design Specification (ADS) for Ostrya-admin and Ostrya-bootup. The
-documents must be usable by human engineers and AI agents as a reliable basis for
-architecture review and eventual implementation.
+The repository is the maintained Architecture Design Specification (ADS) for
+Ostrya-admin, Ostrya-bootup, and their shared contracts. It must serve human
+engineers first while remaining precise enough for implementation and AI-assisted
+work.
 
-The hierarchy separates system architecture, component architecture, normative
-specifications, external references, decisions, and validation. Do not collapse
-these areas into one large architecture directory.
+The ADS should be concise without omitting necessary reasoning, invariants,
+interfaces, or unresolved decisions. Do not create documents merely to increase
+the document count.
 
-## 2. Approved top-level taxonomy
+## 2. Reader progression
 
-The target documentation tree is:
+The compiled ADS must follow this order:
+
+1. **Reader Guide** — what the ADS covers, who it serves, how mature it is, which
+   sources are authoritative, and how to navigate it.
+2. **System architecture** — project purpose, boundaries, system model, storage,
+   State/Deployment model, boot architecture, security, and reliability.
+3. **Ostrya-admin** — library identity, Sysroot and State management, Deployment
+   lifecycle, runtime, transactions, boot resources, GC, recovery, and API.
+4. **Ostrya-bootup** — the ordered path from initramfs through Deployment
+   resolution, root assembly, data preparation, and root transition.
+5. **Cross-component specifications** — normative storage, metadata, identity,
+   boot, GC, and locking contracts.
+6. **External references** — researched standards and upstream behavior that
+   support the architecture.
+7. **Architecture decisions** — ADRs explaining why material project decisions
+   were made.
+8. **Validation** — requirement coverage, feature mapping, scenarios, acceptance
+   criteria, and unresolved questions.
+
+This progression is intentional: explain the system before its components, explain
+component behavior before exact shared contracts, then show evidence, decisions,
+and validation.
+
+## 3. Target document tree
+
+The target compiled hierarchy is:
 
 ```text
-docs/
-└── en/
-    ├── index.md
-    ├── architecture/
-    │   ├── overview.md
-    │   ├── system-boundaries.md
-    │   ├── system-model.md
-    │   ├── physical-storage.md
-    │   ├── boot-architecture.md
-    │   ├── state-and-deployment-model.md
-    │   ├── security-model.md
-    │   └── reliability-and-recovery.md
-    ├── ostrya-admin/
-    │   ├── overview.md
-    │   ├── sysroot-management.md
-    │   ├── state-management.md
-    │   ├── deployment-management.md
-    │   ├── upgrade-management.md
-    │   ├── activation-and-rollback.md
-    │   ├── runtime-management.md
-    │   ├── locking-and-transactions.md
-    │   ├── boot-entry-management.md
-    │   ├── boot-artifact-management.md
-    │   ├── garbage-collection.md
-    │   ├── recovery.md
-    │   └── public-api.md
-    ├── ostrya-bootup/
-    │   ├── overview.md
-    │   ├── boot-flow.md
-    │   ├── storage-discovery.md
-    │   ├── deployment-resolution.md
-    │   ├── commit-and-image-resolution.md
-    │   ├── composefs-root-assembly.md
-    │   ├── etc-and-var.md
-    │   ├── switch-root.md
-    │   └── boot-result-and-errors.md
-    ├── specifications/
-    │   ├── storage-layout.md
-    │   ├── deploy-toml.md
-    │   ├── deployment-identity.md
-    │   ├── boot-artifact-format.md
-    │   ├── bls-entry-format.md
-    │   ├── admin-bootup-contract.md
-    │   ├── gc-reference-model.md
-    │   └── lock-protocol.md
-    ├── references/
-    │   ├── libostree.md
-    │   ├── ostrya-library.md
-    │   ├── uapi-filesystem-hierarchy.md
-    │   ├── uapi-boot-loader-specification.md
-    │   ├── uapi-uki.md
-    │   ├── composefs.md
-    │   ├── overlayfs.md
-    │   ├── linux-boot-process.md
-    │   └── visor.md
-    ├── decisions/
-    │   ├── index.md
-    │   ├── adr-001-physical-storage-model.md
-    │   ├── adr-002-state-and-var-model.md
-    │   ├── adr-003-deployment-identity.md
-    │   ├── adr-004-boot-artifact-architecture.md
-    │   ├── adr-005-bootloader-independence.md
-    │   └── adr-006-etc-management.md
-    └── validation/
-        ├── requirements-matrix.md
-        ├── feature-parity-matrix.md
-        ├── boot-scenarios.md
-        ├── failure-scenarios.md
-        ├── acceptance-criteria.md
-        └── open-questions.md
+docs/en/
+├── index.md
+├── reader-guide.md
+├── architecture/
+│   ├── overview.md
+│   ├── scope.md
+│   ├── principles.md
+│   ├── system-boundaries.md
+│   ├── system-model.md
+│   ├── physical-storage.md
+│   ├── state-and-deployment-model.md
+│   ├── boot-architecture.md
+│   ├── boot-flow.md
+│   ├── security-model.md
+│   ├── reliability-and-recovery.md
+│   └── terminology.md
+├── ostrya-admin/
+│   ├── overview.md
+│   ├── sysroot-management.md
+│   ├── state-management.md
+│   ├── deployment-management.md
+│   ├── upgrade-management.md
+│   ├── activation-and-rollback.md
+│   ├── runtime-management.md
+│   ├── locking-and-transactions.md
+│   ├── boot-entry-management.md
+│   ├── boot-artifact-management.md
+│   ├── garbage-collection.md
+│   ├── recovery.md
+│   └── public-api.md
+├── ostrya-bootup/
+│   ├── overview.md
+│   ├── boot-flow.md
+│   ├── storage-discovery.md
+│   ├── deployment-resolution.md
+│   ├── commit-and-image-resolution.md
+│   ├── composefs-root-assembly.md
+│   ├── etc-and-var.md
+│   ├── switch-root.md
+│   └── boot-result-and-errors.md
+├── specifications/
+│   ├── overview.md
+│   ├── storage-layout.md
+│   ├── deploy-toml.md
+│   ├── deployment-identity.md
+│   ├── boot-artifact-format.md
+│   ├── bls-entry-format.md
+│   ├── admin-bootup-contract.md
+│   ├── gc-reference-model.md
+│   └── lock-protocol.md
+├── references/
+│   ├── overview.md
+│   ├── libostree.md
+│   ├── ostrya-library.md
+│   ├── uapi-filesystem-hierarchy.md
+│   ├── uapi-boot-loader-specification.md
+│   ├── uapi-uki.md
+│   ├── composefs.md
+│   ├── overlayfs.md
+│   ├── linux-boot-process.md
+│   └── visor.md
+├── decisions/
+│   ├── index.md
+│   └── adr-*.md
+└── validation/
+    ├── overview.md
+    ├── requirements-matrix.md
+    ├── feature-parity-matrix.md
+    ├── boot-scenarios.md
+    ├── failure-scenarios.md
+    ├── acceptance-criteria.md
+    └── open-questions.md
 ```
 
-The root `index.md` is the DocBake document entry point. It must assemble the
-intended document through `:::include` directives. Include paths and heading
-levels must follow the DocBake skill.
+The tree is a target, not a license to create empty placeholders. Existing files
+may be retained, merged, or moved only when their content and inbound references
+have been reviewed. Add a document only when it has a distinct responsibility.
 
-The exact file list may be extended when a real content need is demonstrated.
-Do not create empty placeholder documents merely to make the tree look complete.
-Do not rename or add top-level categories without owner approval.
+## 4. Authority and responsibility by category
 
-## 3. Responsibilities of each documentation area
+### Reader Guide
 
-### architecture/
-
-Explains the system-wide model and the reasons for it: components, boundaries,
-physical and logical storage, boot architecture, State/Deployment concepts,
-security assumptions, and reliability principles. It should not become the
-place for every component detail or every file-format definition.
-
-### ostrya-admin/
-
-Defines the architecture and behavior of the Ostrya-admin library: Sysroot
-lifecycle, State and Deployment management, upgrade, activation, rollback,
-runtime detection, locking, transactions, boot-entry/artifact management, GC,
-recovery, and public API design.
-
-### ostrya-bootup/
-
-Defines the complete boot and root-assembly process, from initramfs through
-switch_root. It describes responsibilities, ordering, required inputs, validation,
-mount topology, failure handling, and the contract with Ostrya-admin.
-
-### specifications/
-
-Contains precise, normative contracts and formats shared across components:
-on-disk layout, metadata schemas, identities, boot artifacts, BLS entry profile,
-Admin/Bootup handoff, GC reference model, and lock protocol.
-
-A specification must identify whether a rule comes from an external standard or
-is a project-specific requirement.
-
-### references/
-
-Contains researched explanations of external projects and standards. It should
-identify the relevant version, exact source locations, APIs, sections, and
-limitations. A reference document is not a place to claim that Ostrya adopts
-every behavior of the referenced project.
-
-### decisions/
-
-Contains durable Architecture Decision Records (ADRs). Each ADR should state
-context, decision, status, consequences, alternatives, and references. An ADR
-records a decision; it does not replace the detailed specification implementing
-that decision.
-
-### validation/
-
-Contains traceability and completeness material: requirements coverage, libostree
-feature parity, boot and failure scenarios, acceptance criteria, and unresolved
-questions. Validation documents should make omissions visible rather than hide
+Introduces the ADS, audience, maturity, authority model, and reading paths. It
+points to the repository README and contribution guide rather than duplicating
 them.
 
-## 4. Development packages
+### `architecture/`
 
-Develop the documentation in the following order. A package is a reviewable
-delivery unit; it is not permission to skip research or merge unresolved content
-into normative claims.
+Explains the system-wide model and why its parts fit together: purpose, scope,
+principles, boundaries, system model, physical storage, State/Deployment concepts,
+boot architecture, security, reliability, and shared terminology. It must not
+repeat detailed Admin or Bootup workflows, file schemas, or external research.
 
-### Package 0 — Documentation Foundation
+### `ostrya-admin/`
 
-Establishes repository purpose, contribution policy, DocBake entry point, general
-architecture-documentation conventions, terminology policy, and agent guidance.
-Package 0 is the documentation baseline, not the complete product architecture.
+Owns detailed library and administrative behavior: Sysroot, State and Deployment
+lifecycle, upgrades, activation, rollback, runtime identity, locking, transactions,
+BLS entries, boot artifacts, GC, recovery, and public API.
 
-### Package 1 — Core System Architecture
+### `ostrya-bootup/`
 
-Defines the system-wide architecture: component boundaries, system model,
-Physical Storage and Sysroot concepts, State and Deployment model, UEFI boot
-architecture, and the high-level boot/root-assembly flow. It should establish
-the shared vocabulary needed by later component documents.
+Owns the ordered boot-time procedure from initramfs to the final root transition.
+It describes inputs, validation, storage discovery, Deployment resolution,
+repository/image resolution, mounts, `/etc` and `/var`, root transition, and
+failure behavior.
 
-### Package 2 — Ostrya-admin Architecture
+### `specifications/`
 
-Defines the Ostrya-admin library in depth: Sysroot management, online/offline
-contexts, State and Deployment lifecycle, upgrade, staging/preparation,
-next-boot activation, rollback, runtime and booted-Deployment detection,
-locking, transactions, BLS and artifact management, reference-aware GC,
-recovery, and public API architecture. Compare relevant capabilities with
-libostree systematically.
+Owns precise cross-component contracts and formats. Use normative language only
+for owner-approved project requirements or verified external requirements.
+Identify the source of each rule.
 
-### Package 3 — Ostrya-bootup Architecture
+### `references/`
 
-Defines the complete boot and root-assembly process from initramfs to
-switch_root, including storage discovery, Deployment resolution, repository and
-Composefs image resolution, /etc and /var preparation, root transition,
-success criteria, and failure behavior.
+Owns research about external standards, libraries, and implementations. State
+the version or commit examined, exact source location, what it establishes, what
+it does not establish, and how the project uses it. Do not claim feature parity
+without evidence.
 
-### Package 4 — Specifications
+### `decisions/`
 
-Defines precise metadata formats, identifiers, storage contracts, Boot Artifact
-formats, BLS profile, Admin/Bootup interfaces, lock protocol, GC reference model,
-and other cross-component contracts. The actual scope must follow the dependencies
-and decisions established in Packages 1–3.
+Contains ADRs that record context, alternatives, owner-approved decisions,
+consequences, and references. An ADR explains why; the relevant architecture or
+specification document explains how the decision is reflected in the system.
 
-### Package 5 — Validation and ADS Finalization
+### `validation/`
 
-Checks requirements coverage, libostree feature parity, standards compatibility,
-component-boundary consistency, boot scenarios, failure scenarios, acceptance
-criteria, and unresolved questions. Resolve contradictions and omissions before
-calling the ADS complete.
+Tracks requirement coverage, feature mapping, boot/failure scenarios, acceptance
+criteria, and open questions. A documented requirement or test plan is not proof
+of implementation or a passing test.
 
-## 5. Package review and change control
+## 5. Canonical-source and consolidation policy
 
-For every package:
+Every substantive topic must have one canonical home. Other documents may state
+only the context needed locally and link to that canonical source.
 
-1. Present the intended scope and file list.
-2. Research and draft the complete content.
-3. Cross-check references and consistency with previously approved documents.
-4. Present the proposed changes for owner review.
-5. Wait for explicit approval before applying changes to the repository.
-6. Commit only after explicit approval of the applied content.
+Apply these rules when reviewing overlap:
 
-A request to prepare or discuss a package is not, by itself, approval to commit it.
-If the owner asks for a specific authorized repository operation, stay within that
-scope.
+- Keep system-wide explanations in `architecture/`; move detailed Admin behavior
+  to `ostrya-admin/`.
+- Keep detailed boot execution in `ostrya-bootup/`; keep shared handoff contracts
+  in `specifications/`.
+- Keep external OSTree research in `references/libostree.md`, not in a parallel
+  architecture summary.
+- Keep GC's administrative algorithm in `ostrya-admin/garbage-collection.md`
+  and its cross-component reference contract in
+  `specifications/gc-reference-model.md`. These have distinct scopes and should
+  cross-reference rather than duplicate one another.
+- Keep locking behavior in `ostrya-admin/locking-and-transactions.md` and the
+  precise shared lock contract in `specifications/lock-protocol.md`.
+- Keep a high-level overview only when it gives readers orientation unavailable
+  from the canonical detail. Do not repeat entire lifecycle or API sections.
 
-## 6. Document maturity and status
+Before removing an overlapping document, compare it section by section, preserve
+unique requirements and rationale in the proper destination, update every inbound
+link, and verify that no unique content is lost. In particular, review the
+architecture-level Admin summaries against their component documents and the
+architecture-level OSTree summary against `references/libostree.md`.
 
-Use explicit maturity labels where useful, such as:
+## 6. Overview documents
 
-- **Confirmed decision** — explicitly approved by the owner.
-- **Normative project requirement** — approved rule that implementations must obey.
-- **Upstream requirement/behavior** — verified in a cited standard or upstream
-  implementation.
-- **Proposed design** — recommendation awaiting owner approval.
-- **Open question** — unresolved issue with an identified impact.
-- **TBD** — information not yet established.
+The overview files for Specifications, References, and Validation are navigation
+and orientation pages, not duplicate indexes of raw links. Each must briefly
+explain:
 
-Do not label a proposal as normative. Do not treat an old draft as approved merely
-because it was committed earlier.
+- the purpose and authority of its category;
+- how its documents relate to one another;
+- which documents are normative, explanatory, or evidence-oriented;
+- where a reader should go for a specific question.
 
-## 7. DocBake integration
+The existing component overview documents serve the same purpose for Admin and
+Bootup. The Architecture Overview introduces the system model and links to the
+relevant system-wide topics.
 
-The existing `skills/docbake-docs/SKILL.md` is the authoritative authoring guide
-for this repository. The root `docs/en/index.md` must contain the document
-front matter and include tree. Included files should use relative links, stable
-explicit anchors, and the formatting rules described by the skill.
+## 7. DocBake index and heading hierarchy
 
-Do not invent alternate include syntax. Do not use raw HTML. Add captions and
-stable IDs to cross-referenced tables, figures, and listings as required by
-DocBake. Read the relevant DocBake reference files before using advanced tables
-or diagrams.
+`docs/en/index.md` is the single DocBake entry point. It owns front matter and
+the ordered `:::include` tree; substantive content belongs in included files.
+
+Use a top-level include heading (`#`) for each major reading section. Use
+second-level include headings (`##`) for documents nested under that section.
+This ensures that included files appear as siblings at the intended depth.
+Create an overview page where a category needs a coherent parent section; do not
+make the first arbitrary child document the parent of the remaining files.
+
+Follow DocBake path resolution, heading shifts, stable anchors, and relative-link
+rules exactly. Every cross-document link must resolve to an existing file and
+anchor.
+
+## 8. Development and review sequence
+
+The documentation packages describe development history, not the reader's final
+navigation order:
+
+- Package 0 — documentation foundation and agent guidance.
+- Package 1 — core system architecture.
+- Package 2 — Ostrya-admin architecture.
+- Package 3 — Ostrya-bootup architecture.
+- Package 4 — cross-component specifications.
+- Package 5 — validation and ADS finalization.
+
+Packages 0–5 are present in the repository. This does not mean the ADS is final,
+all open questions are resolved, or implementation has been validated.
+
+For each authorized change set, define scope and dependencies, draft the complete
+content, cross-check the whole affected reading path, present the result for owner
+review, and commit only after explicit approval.

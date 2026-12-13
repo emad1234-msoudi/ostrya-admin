@@ -1,110 +1,74 @@
 # Ostrya Project Architecture Context
 
-This file preserves the owner's confirmed project context for AI agents. It is
-orientation and decision context, not a substitute for the detailed Architecture
-Design Specification (ADS), upstream source verification, or future normative
-specifications.
+This file preserves owner-confirmed project context for AI agents. It is an
+orientation source, not a substitute for the detailed ADS, an ADR, a normative
+specification, or verification against upstream sources.
 
 ## 1. Project purpose
 
-Ostrya is an immutable operating-system architecture built around the Ostrya
-repository library and Composefs images. The project develops two management and
-boot components:
+Ostrya is an immutable Linux operating-system architecture built around the Ostrya
+repository library and Composefs images. This repository documents two components:
 
-- **Ostrya-admin** — a Rust library responsible for operating-system installation
-  management and lifecycle management around a Physical Storage / Sysroot.
-- **Ostrya-bootup** — the boot-time component responsible for the complete early
-  boot and root-assembly process, from initramfs through transition to the final
-  root.
+- **Ostrya-admin** — a Rust library for managing an installed system and its
+  lifecycle through a Sysroot.
+- **Ostrya-bootup** — the boot-time component that resolves the selected Deployment
+  and assembles the final Composefs root, from initramfs through the root transition.
 
-The repository `ostrya-admin` is currently intended to hold the complete,
-maintained architecture documentation for these components and their shared
-contracts. Documentation is being developed before implementation. Do not imply
-that proposed behavior is already implemented.
+Documentation is developed before implementation. Never imply that a described
+feature is implemented without evidence.
 
 ## 2. Component boundaries
 
 ### Ostrya repository library
 
-Ostrya owns repository-level functionality, including commits, objects, repository
-operations, Composefs image objects or attachments, and repository-level verification
-and garbage collection. Ostrya-admin should use Ostrya's APIs for repository
-operations rather than reimplementing the repository.
+Ostrya owns repository commits, objects, repository operations, Composefs image
+objects or attachments, repository verification, and repository-level GC.
+Ostrya-admin must use Ostrya APIs rather than manipulate repository internals.
 
-The reference version identified by the owner is Ostrya 0.20.0 at commit
-`43fe5f7960e47e66d665738fbd5e8c69dc701d0e`. Verify the actual API and source at
-that revision before documenting specific functions or behavior.
+The owner's API research baseline is Ostrya 0.20.0 at commit
+[`43fe5f7960e47e66d665738fbd5e8c69dc701d0e`](https://github.com/growler/ostrya/commit/43fe5f7960e47e66d665738fbd5e8c69dc701d0e).
+Verify exact APIs against that revision before documenting them.
 
 ### Ostrya-admin
 
-Ostrya-admin is a library, not a CLI and not inherently a permanently running
-daemon. A CLI or other front end may use it, but is not the library's identity.
+Ostrya-admin is a Rust library, not a CLI or a permanently running daemon. One
+OstryaAdmin instance manages one Sysroot. Its responsibilities include Sysroot,
+State, and Deployment lifecycle; upgrade preparation through Ostrya APIs; explicit
+next-boot activation and rollback; runtime identity and protection; locking and
+transactions; BLS Type #1 entry and boot-artifact lifecycle; and system-level GC.
 
-Its responsibilities include:
-
-- managing one Sysroot per OstryaAdmin instance; one instance does not manage
-  multiple Sysroots;
-- initializing, opening, inspecting, validating, and managing the Sysroot;
-- supporting both offline management and management of a currently booted system;
-- managing States and their Deployments;
-- creating and deleting Deployments;
-- coordinating upgrades by using Ostrya repository APIs to obtain commits and then
-  preparing Deployments;
-- separating Deployment creation/preparation from selecting it for the next boot;
-- managing rollback by selecting an existing Deployment for a subsequent reboot,
-  following appropriate libostree lifecycle concepts where applicable;
-- detecting the booted Deployment and managing runtime-sensitive system state;
-- providing locking and transaction safety;
-- managing Boot Entries and the related boot artifacts;
-- managing Deployment GC and boot-artifact GC while protecting all live or retained
-  references.
-
-A Deployment can be created and fully prepared without becoming the Deployment
-selected for the next boot. Switching to another Deployment requires a reboot and
-boot selection; the running root is not replaced in place.
+Preparing a Deployment does not implicitly activate it. Switching Deployments
+requires a reboot; the running root is not replaced in place.
 
 ### Ostrya-bootup
 
-Ostrya-bootup owns the complete boot-time process and root assembly, from initramfs
-to the final root transition. Its responsibilities include resolving the selected
-Deployment, validating the required metadata and resources, resolving the relevant
-Composefs image through Ostrya, preparing the final root, attaching the State's
-persistent data, constructing the Deployment-specific /etc view, and performing
-the root transition.
+Ostrya-bootup owns early boot and final root assembly. It resolves the selected
+Deployment, validates required metadata and resources, resolves the Composefs image
+through Ostrya, prepares the root, attaches State-persistent data, constructs the
+Deployment-specific `/etc` view, and performs the root transition.
 
-Ostrya-bootup does not perform administrative Deployment creation, deletion,
-upgrade, rollback management, or garbage collection.
+It does not create or delete Deployments, fetch normal upgrades, choose Default or
+Pending policy, perform rollback, manage BLS entries, or run GC.
 
-Boot success for this architecture is reached when Ostrya-bootup has completed its
-boot preparation and root assembly successfully and completed the transition to
-the final root. Later userspace service health is not part of this boot-success
-criterion unless a future owner-approved decision changes it.
+Boot success means the required boot procedure and root assembly completed,
+including transition to the final root. Later userspace service health is outside
+this success boundary unless the owner changes the decision.
 
-### External UEFI bootloader
+### External UEFI Boot Manager
 
-The system is UEFI-only in the current support scope. Legacy BIOS/CSM is not
-supported.
+The current support scope is UEFI-only. Installing, building, internally
+configuring, updating, or modifying the external Boot Manager itself is outside
+both Ostrya-admin and Ostrya-bootup.
 
-Installing, building, internally configuring, updating, or modifying the
-bootloader itself is outside the responsibility of both Ostrya-admin and
-Ostrya-bootup.
-
-Ostrya-admin does manage the boot entries and related artifacts using the
-applicable UAPI Boot Loader Specification (BLS) contracts. This includes BLS
-Type #1 entry management and the project's UKI / PE Addon artifact lifecycle.
-A compatible external bootloader may be systemd-boot or another implementation,
-including the owner's proposed Visor project, provided its actual capabilities
-meet the required contracts. Do not assume Visor behavior without source evidence.
-
-The owner specifically states that UAPI BLS defines the `extra` key and its use
-for additional EFI executable material such as a PE Addon. Do not repeat an
-unverified claim that `extra` is non-standard. Verify the exact current UAPI
-specification and cite it.
+Ostrya-admin manages project BLS Type #1 entries and associated UKI/PE Addon
+artifacts. Do not confuse managing entries and artifacts with managing the Boot
+Manager. The UAPI BLS defines the `extra` key; verify the current normative
+wording before making detailed claims about its values or behavior. Visor is a
+proposed external option, not a proven-compatible target until tested.
 
 ## 3. Physical Storage and root model
 
-The powered-off on-disk storage model includes a Physical Storage filesystem with
-the principal areas:
+The powered-off storage model has these principal areas:
 
 ```text
 Physical Storage
@@ -114,146 +78,104 @@ Physical Storage
     └── repo/
 ```
 
-The exact complete path layout and partition/mount relationships remain subject
-to the formal storage specification.
+This is a conceptual top-level layout, not a finalized partition or mount map.
+The physical `boot/` directory is not itself the ESP. Exact ESP/XBOOTLDR
+relationships, UAPI `$BOOT`, mount points, and artifact placement remain subject
+to the storage and boot specifications.
 
-The system is UEFI-only. The system's `/boot` directory is a directory in the
-system storage layout; it is not itself the EFI System Partition. The ESP is a
-separate EFI partition mounted into the running system at its designated mount
-point. The exact mount point, relationship to UAPI `$BOOT`, and placement of
-BLS entries, UKIs, and Addons must be specified against UAPI and the chosen
-bootloader contract.
+The final root is assembled from a Composefs image, not an OSTree checkout.
+Runtime `/sysroot` visibility and mount topology must follow the physical-root
+model and the relevant specifications; do not invent a separate on-disk
+`sysroot/` directory.
 
-The final operating-system root is assembled from a Composefs image, not from an
-OSTree-style mutable checkout. The physical storage remains available after the
-root transition in the intended sysroot-style model; exact runtime mount flags
-and mount topology remain to be specified.
-
-Do not assume Btrfs-only functionality. The storage design is intended to work
-across supported conventional filesystems, explicitly including ext4 and Btrfs.
-Filesystem-specific optimizations must not become mandatory architectural
-dependencies without owner approval.
+The design targets ext4 and Btrfs and must not require Btrfs-only semantics.
 
 ## 4. State and Deployment model
 
-A State corresponds conceptually to an OSTree stateroot: an independent OS
-installation context with its own Deployments and its own persistent `var/`.
+A State is an independent OS installation context containing Deployments and
+State-owned persistent data.
 
-- Each State has exactly one independent `var/` area.
-- Deployments belonging to the same State share that State's `var/`.
+- Each State owns exactly one independent `var/`.
+- Deployments within that State share its `var/`.
 - Different States do not share `var/`.
-- `var/` is not created separately per Deployment.
-- A State may exist without any Deployment.
-- Removing a State removes all Deployments belonging to it, subject to safe
-  lifecycle and reference handling.
-- State source/repository binding and cross-storage transfer details require
-  explicit specification.
+- `var/` is not per-Deployment.
+- A State may exist with no Deployments.
 
-A Deployment is an independently identified managed instance that references an
-Ostrya Commit. Multiple Deployments may reference the same Commit. Do not impose
-a one-Deployment-per-Commit rule.
+A Deployment has an identity independent of its Commit. Multiple Deployments may
+reference the same Ostrya Commit. Do not impose a one-Deployment-per-Commit rule.
+Each Deployment has `deploy.toml`; its final schema, path grammar, and integrity
+model remain to be specified.
 
-Each Deployment has a `deploy.toml` metadata file. Its final schema, identifier
-encoding, path naming, versioning, and integrity model remain to be specified.
-Metadata is expected to include a unique Deployment ID, Commit reference, OS
-information derived from the Commit (including relevant os-release data), kernel
-information, and other explicitly justified fields.
+Each Deployment owns private `etc/` upper data. The image's `/usr/etc` is the
+lower view. A new Deployment receives a copy of the selected source Deployment's
+`etc/` upper during creation, not during boot. The project does not adopt
+OSTree's three-way `/etc` merge.
 
-A Deployment's /etc state is independent of other Deployments. Each Deployment
-has its own /etc upper data. The lower view is the image's `/usr/etc`. A new
-Deployment receives a copy of the prior Deployment's /etc upper data during
-Deployment creation, not during boot. The OverlayFS work directory is a State-level `.etc-work/` directory in
-Physical Storage. The owner confirmed this placement to avoid using `/run`
-as the workdir. It must be on the same filesystem as the selected Deployment's
-`etc/` upper, and one State workdir must not be used by concurrent OverlayFS
-mounts. Exact lifecycle, concurrency protection, and stale-work recovery
-remain to be specified. The user chose copying rather than OSTree's
-three-way etc merge. Copy correctness for overlay whiteouts, opaque directories,
-xattrs, ACLs, ownership, labels, atomicity, and crash recovery must be analyzed;
-do not assume ordinary file copying is sufficient.
+**Confirmed workdir decision:** each State contains one `.etc-work/` directory
+for the active OverlayFS `/etc` workdir. `/run/etc-work` is not the selected
+design. The State's `.etc-work/` and the selected Deployment's `etc/` upper
+must be on the same filesystem. A workdir must not be used by concurrent
+OverlayFS mounts. Detailed lifecycle and recovery rules belong in the canonical
+Bootup and storage documents.
 
-Persistent user and system data belongs under the State's `var/` according to
-the final FHS/UAPI-compatible mount layout. Exact handling of paths such as
-`/home`, `/root`, and `/opt` must be specified rather than guessed.
+Exact persistent mount handling for paths such as `/home`, `/root`, and
+`/opt` must be specified rather than guessed.
 
 ## 5. Deployment lifecycle and protection
 
-Ostrya-admin must manage Deployments in both offline and online contexts. It must
-support creation and deletion regardless of whether the target system is currently
-booted, subject to safety constraints.
+Ostrya-admin manages offline and online lifecycle operations, including creation,
+preparation, upgrade, activation for a later boot, rollback selection, retention,
+pinning, and GC, subject to safety rules.
 
-The lifecycle includes upgrade, staging/preparation, activation for the next boot,
-rollback selection, retention/pinning, and garbage collection. The exact semantics
-should reuse relevant, verified libostree concepts where appropriate, adapted to
-the Composefs and boot-artifact architecture.
+GC must protect the booted and next-boot Deployments, retained or pinned rollback
+Deployments, active transactions and recovery resources, and all referenced
+Commits, Composefs images, configuration data, BLS entries, UKIs, and Addons.
+Repository-object deletion remains Ostrya's responsibility.
 
-The following must not be accidentally removed by GC while required by the booted
-or otherwise protected Deployments:
+Do not reduce lifecycle or protection to a single ambiguous Deployment status.
+Use the canonical terminology and GC specification; do not infer unresolved
+Default/Pending semantics.
 
-- the booted Deployment and its metadata;
-- the Commit and repository content needed by that Deployment;
-- the Composefs image and all required references/attachments;
-- Deployment-specific configuration, including its /etc data;
-- State data and other resources required by the running system;
-- the active boot entry and referenced UKI / PE Addon artifacts;
-- boot configuration and metadata required to preserve a valid boot path.
+## 6. Boot artifacts and external contracts
 
-The protection model must be reference-based and concurrency-safe. It must account
-for in-progress transactions, retained rollback Deployments, explicitly pinned
-Deployments, booted and next-boot selections, and recovery after interruption.
-Do not reduce this to a vague instruction that GC "keeps the current version".
+The baseline boot-artifact model separates:
 
-## 6. Boot artifacts
+1. independently stored Kernel UKI artifacts;
+2. independently stored Initramfs PE Addon artifacts;
+3. a Deployment BLS Type #1 entry referencing its selected artifacts.
 
-The owner's previously supplied Boot Artifact Architecture separates:
-
-1. a Kernel Artifact Layer, with independently stored UKI artifacts;
-2. an Initramfs Artifact Layer, with independently stored PE Addon artifacts;
-3. a Deployment Boot Layer, with a BLS Type #1 entry associating a Deployment
-   with the required boot artifacts.
-
-Multiple Deployments may share Kernel and/or Initramfs artifacts. Each Deployment
-selects one Kernel artifact and one Initramfs artifact in the baseline design.
-Artifact identity, metadata, signatures, compatibility validation, BLS references,
-and garbage collection must be specified precisely and checked against current
-UAPI and actual bootloader/stub behavior.
-
-Do not assume a particular systemd-boot implementation is mandatory. Do not
-conflate UAPI requirements with project policy.
+Multiple Deployments may share Kernel and/or Initramfs artifacts. Exact identity,
+metadata, signatures, compatibility checks, BLS profile, and artifact GC belong
+in the relevant component and specification documents. UAPI requirements,
+Boot Manager implementation behavior, and stricter Ostrya project policy must
+remain distinct.
 
 ## 7. Architectural principles
 
-- Composefs-native final root; do not model the system as an OSTree checkout.
-- Reuse Ostrya repository APIs rather than duplicating repository internals.
-- Preserve useful libostree lifecycle semantics where they fit, but verify their
-  real behavior and adapt them consciously.
-- Strict responsibility boundaries between repository, administration, bootup,
-  and external bootloader.
-- Offline and online administration share one coherent management model.
-- Safe locking, transactions, interruption recovery, and reference-aware GC.
-- Deployment preparation is distinct from next-boot activation.
+- Composefs-native final root; no OSTree checkout model.
+- Ostrya owns repository internals; Admin uses its public APIs.
+- Keep repository, administration, bootup, and Boot Manager boundaries explicit.
+- Separate Deployment preparation from next-boot activation.
 - Switching Deployments requires reboot.
-- UEFI-only support in the current architecture.
-- Filesystem independence across the supported filesystem set.
-- Explicitly document unknowns; no speculative implementation details.
+- Support offline and online administration under one coherent safety model.
+- Protect live and retained resources through explicit references and transactions.
+- Target ext4 and Btrfs without mandatory Btrfs-only features.
+- Record unknowns instead of inventing implementation details.
 
 ## 8. Primary reference starting points
 
 - Ostrya repository: https://github.com/growler/ostrya
-- Ostrya 0.20.0 reference commit:
+- Ostrya 0.20.0 baseline:
   https://github.com/growler/ostrya/commit/43fe5f7960e47e66d665738fbd5e8c69dc701d0e
 - Ostrya documentation: https://growler.github.io/ostrya/
-- libostree source: https://github.com/ostreedev/ostree
-- libostree API documentation: https://ostreedev.github.io/ostree/
+- libostree: https://github.com/ostreedev/ostree and https://ostreedev.github.io/ostree/
 - UAPI Linux File System Hierarchy:
   https://uapi-group.org/specifications/specs/linux_file_system_hierarchy/
 - UAPI Boot Loader Specification:
   https://uapi-group.org/specifications/specs/boot_loader_specification/
 - UAPI Unified Kernel Image:
   https://uapi-group.org/specifications/specs/unified_kernel_image/
-- Linux OverlayFS documentation:
+- Linux OverlayFS:
   https://docs.kernel.org/filesystems/overlayfs.html
 
-These are starting points, not proof that a particular claim has been verified.
-Cite the exact upstream section, API, source file, or commit when documenting
-specific behavior.
+These are starting points, not proof that a specific claim has been verified.

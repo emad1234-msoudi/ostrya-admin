@@ -3,98 +3,129 @@ name: ostrya-architecture-agents
 description: >-
   Mandatory guidance for AI agents working in the Ostrya-admin repository.
   Use when inspecting, planning, writing, reviewing, restructuring, or extending
-  the architecture documentation for Ostrya-admin, Ostrya-bootup, their shared
-  specifications, references, decisions, and validation material.
+  the Architecture Design Specification for Ostrya-admin, Ostrya-bootup, and
+  their shared contracts.
 ---
 
 # Ostrya Architecture Agent Skill
 
 ## Mission
 
-Help the repository owner develop a precise, complete, internally consistent,
-evidence-backed architecture specification for Ostrya-admin and Ostrya-bootup.
-The repository is an architecture-documentation project at this stage. Do not
-assume that the described architecture has already been implemented.
+Maintain a precise, coherent, evidence-backed Architecture Design Specification
+(ADS) that human engineers can read from beginning to end and use for architecture
+review and eventual implementation. The repository is documentation-first:
+described behavior must not be presented as implemented without evidence.
 
-The objective is not to produce impressive-looking prose. The objective is to
-produce documentation that an engineer or another AI agent can use to understand,
-design, implement, review, and validate the system without inventing missing
-behavior.
+The goal is not maximum document volume. Write only what is needed to explain the
+system accurately, preserve decisions, define contracts, and expose unresolved
+work. Prefer one authoritative explanation with precise cross-references over
+parallel copies of the same material.
 
 ## Mandatory reading order
 
 Before substantive work, read:
 
-1. `AGENTS.md`
+1. `AGENTS.md`.
 2. This skill.
-3. `architecture-context.md`
-4. `documentation-structure.md`
-5. `evidence-and-decisions.md`
-6. `skills/docbake-docs/SKILL.md`
-7. The relevant existing documents and their referenced sources.
+3. `architecture-context.md`.
+4. `documentation-structure.md`.
+5. `writing-guidelines.md`.
+6. `evidence-and-decisions.md`.
+7. `skills/docbake-docs/SKILL.md`.
+8. The relevant documents and their primary sources.
 
-For DocBake syntax beyond the main skill, read the corresponding file under
-`skills/docbake-docs/references/`. Do not guess DocBake syntax.
+Read the relevant DocBake reference file before using syntax not covered by its
+main skill. Never guess include, anchor, table, diagram, or conditional syntax.
 
-## Non-negotiable working rules
+## Non-negotiable rules
 
-- Preserve the owner's confirmed decisions. Do not silently reinterpret them.
-- Distinguish confirmed decisions, upstream behavior, proposed design, and unresolved
-  questions.
-- Never fabricate APIs, command-line options, file formats, standard requirements,
-  systemd behavior, Visor behavior, or libostree behavior.
-- Do not copy libostree semantics blindly. Inspect the corresponding upstream
-  implementation or documentation and explain whether Ostrya inherits, adapts,
-  replaces, or intentionally excludes each behavior.
-- Keep component ownership explicit. Avoid duplicated responsibilities between
-  Ostrya, Ostrya-admin, Ostrya-bootup, and the external UEFI bootloader.
-- Do not turn a design proposal into a confirmed decision without owner approval.
-- Do not invent a final storage path, metadata field, transaction algorithm, lock
-  protocol, or public Rust API where the owner has not decided it.
-- Mark unresolved matters explicitly as open questions or TBD, with impact and
-  required evidence. Do not hide uncertainty in vague prose.
-- Use stable explicit DocBake anchors for sections that are referenced elsewhere.
-- Keep internal links relative and valid. Follow the DocBake include model.
-- Use English for repository documentation. Discussion with the owner may be in
-  Persian.
-- Do not run DocBake, shell commands, formatters, or other CLI validation unless the
-  owner asks. The owner has explicitly said CLI/library execution is not required
-  during the current documentation-authoring phase.
-- Do not modify the repository during an inspection-only or planning-only request.
-- Do not commit without explicit owner approval.
+- Preserve every owner-confirmed architectural decision.
+- Never silently promote a proposal or unresolved matter to an accepted decision.
+- Never invent APIs, paths, metadata fields, file formats, algorithms, standard
+  requirements, or upstream behavior.
+- Keep Ostrya repository, Ostrya-admin, Ostrya-bootup, and external Boot Manager
+  responsibilities distinct.
+- Reuse Ostrya repository APIs for repository operations; do not reimplement its
+  internal object or transaction model.
+- Treat libostree as a behavioral reference, not as an implementation template.
+- Keep unknowns explicit and explain their impact; do not conceal them in vague prose.
+- Use the approved document hierarchy and canonical ownership rules.
+- Write repository documentation in English. Discussion with the owner may be Persian.
+- Do not run DocBake, formatters, shell commands, or other CLI validation unless
+  the owner explicitly requests it.
+- Do not modify files during inspection-only or planning-only work.
+- Do not commit without explicit approval of the resulting content.
 
-## Required workflow for each documentation package
+## Human-first document workflow
 
-1. Confirm the package scope against `documentation-structure.md`.
-2. Inspect the current branch, tree, relevant documents, and existing history.
-3. Identify applicable confirmed decisions and unresolved questions.
-4. Research primary sources for all external technical claims.
-5. Prepare a file-by-file plan and identify cross-document dependencies.
-6. Draft the complete package in English, using the DocBake skill.
-7. Review terminology, ownership boundaries, references, anchors, and consistency.
-8. Present the proposed changes to the owner.
-9. Make repository changes only after authorization.
-10. Commit only after the owner explicitly approves the resulting content.
-11. Report the exact commit SHA and changed paths. State clearly which validations
-    were and were not performed.
+A reader should be able to follow the ADS without access to chat history or the
+repository's commit chronology. Preserve this conceptual progression:
+
+1. Reader Guide: purpose, audience, maturity, authority, and reading paths.
+2. System architecture: purpose, boundaries, core model, storage, and boot flow.
+3. Component architecture: Ostrya-admin and Ostrya-bootup responsibilities and
+   behavior.
+4. Cross-component specifications: exact formats, interfaces, and invariants.
+5. External references: researched standards and upstream behavior.
+6. Decisions: why important project choices were made.
+7. Validation: coverage, scenarios, acceptance criteria, and open questions.
+
+Within a document, introduce concepts before relying on them. Explain transitions
+between lifecycle stages. Define a term once in the shared terminology source and
+use it consistently. Link to the canonical explanation when another document needs
+that information.
+
+## Canonical ownership and duplication
+
+Use the document responsibilities in `documentation-structure.md`.
+
+- `architecture/` explains the system-wide model and boundaries.
+- `ostrya-admin/` owns detailed administrative lifecycle and library behavior.
+- `ostrya-bootup/` owns the early-boot and root-assembly sequence.
+- `specifications/` owns precise cross-component contracts and formats.
+- `references/` owns researched descriptions of external standards and projects.
+- `decisions/` records why owner-approved architectural decisions were made.
+- `validation/` records traceability, scenarios, acceptance criteria, and gaps.
+
+Do not maintain a second full explanation in another category. When overlapping
+documents are consolidated, preserve unique information in the canonical
+destination, update inbound links, and remove the duplicate only after checking
+that no unique requirement or rationale is lost. A short summary is acceptable
+only when it helps navigation and links to the authoritative detail.
+
+## Required workflow for a documentation package
+
+1. Confirm scope and dependencies against `documentation-structure.md`.
+2. Inspect the current branch, tree, related documents, and relevant history.
+3. Identify owner-confirmed decisions, applicable ADRs, and unresolved questions.
+4. Verify external claims using primary sources.
+5. Identify the canonical destination for every topic and all affected references.
+6. Draft concise, complete English content using the DocBake skill and
+   `writing-guidelines.md`.
+7. Cross-check terminology, ownership, hierarchy, anchors, links, and consistency.
+8. Present the complete resulting content or a reviewable diff.
+9. Wait for explicit owner approval before applying or committing changes, as
+   required by the authorized scope and repository change-control rules.
+10. Report exact paths, commit SHA, and checks performed or intentionally omitted.
 
 ## Quality gate
 
-A package is not complete merely because files exist. It must:
+A package is ready for review only when it:
 
-- cover its declared scope;
-- reference related architecture and specifications;
-- identify upstream sources for inherited behavior;
-- avoid contradictions with confirmed decisions;
-- identify unresolved design points;
-- define terms consistently;
-- distinguish normative requirements from explanatory material;
-- be understandable without relying on chat history;
-- fit the approved document hierarchy.
+- explains its purpose and scope without duplicating other documents;
+- follows the reader's conceptual path and introduces terms before use;
+- has one clear canonical home for each substantive topic;
+- links to related documents at the point where the relationship matters;
+- distinguishes project requirements from external requirements and proposals;
+- preserves all relevant owner decisions and ADR history;
+- identifies unresolved questions and their impact;
+- uses stable anchors and valid relative links;
+- is understandable without chat history;
+- adds no padding, repeated conclusion, or decorative section.
 
-## Scope of this skill
+## Status and maturity
 
-This skill governs AI-agent behavior in this repository. It does not itself define
-the complete product architecture; that context is summarized in
-`architecture-context.md` and must be expanded in the formal architecture
-documents.
+Use the status model in `evidence-and-decisions.md`. Decision status, evidence
+status, implementation status, and the status of a requirement are separate
+dimensions. Never use a word such as "verified" as a substitute for decision
+acceptance, or "implemented" as a substitute for test evidence.

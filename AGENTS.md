@@ -1,40 +1,53 @@
 # Repository Instructions for AI Agents
 
-This repository contains the evolving, authoritative architecture documentation for
-Ostrya-admin and Ostrya-bootup. Read this file and the agent guidance under
-`skills/agents/` before proposing or editing repository content.
+This repository maintains the Architecture Design Specification (ADS) for
+Ostrya-admin, Ostrya-bootup, and their shared contracts. Read the agent skills
+before making substantive documentation changes.
 
 ## Required reading
 
-1. `skills/agents/SKILL.md` — mandatory agent skill and operating rules.
-2. `skills/agents/architecture-context.md` — project purpose, boundaries, and
-   confirmed architectural decisions.
-3. `skills/agents/documentation-structure.md` — the approved documentation
-   taxonomy and package-development sequence.
-4. `skills/agents/evidence-and-decisions.md` — evidence, references, uncertainty,
-   and decision-recording rules.
-5. `skills/docbake-docs/SKILL.md` — mandatory DocBake authoring rules for all
-   documentation files, plus its relevant reference files.
+1. `skills/agents/SKILL.md` — mandatory workflow and quality rules.
+2. `skills/agents/architecture-context.md` — owner-confirmed project context.
+3. `skills/agents/documentation-structure.md` — document hierarchy and canonical
+   ownership.
+4. `skills/agents/writing-guidelines.md` — human-readable technical writing rules.
+5. `skills/agents/evidence-and-decisions.md` — evidence, uncertainty, and ADR rules.
+6. `skills/docbake-docs/SKILL.md` — DocBake syntax and authoring constraints.
+7. The relevant documents and primary sources for the task.
 
-## Change-control rule
+## Change control
 
 Do not restructure, rewrite, add, delete, or move architecture documentation unless
-the repository owner explicitly authorizes that work. A request to inspect, plan, or
-review is not authorization to modify files.
+the repository owner explicitly authorizes that work. An inspection, review, or
+plan request alone is not authorization.
 
-The current authorized task is to establish persistent AI-agent guidance. The
-existing architecture documentation has not yet been approved as a correct final
-Package 0 or Package 1 and must not be silently treated as authoritative merely
-because it exists in the repository.
+For an authorized documentation package:
 
-When authorized to edit documentation, work in small reviewable packages. Present
-the proposed content and file changes for owner review. Commit only after explicit
-approval. Never claim a commit, validation, test, or source inspection that did not
-actually occur.
+1. State its scope, dependencies, and affected files.
+2. Draft and cross-check the complete changes.
+3. Present the resulting content or a precise reviewable diff to the owner.
+4. Wait for explicit approval of the applied content before committing.
+5. Commit only the approved scope, in a small and clearly named commit.
 
-## Source of truth
+An explicit request to perform a specific repository operation authorizes that
+operation within its stated scope. Do not extend it to unrelated documentation
+changes.
 
-The owner's explicit decisions in the project conversation, as captured in
-`skills/agents/architecture-context.md`, take precedence over assumptions in
-existing drafts. Standards and upstream project behavior must be verified against
-their primary sources before being stated as facts.
+Never claim a change, commit, source inspection, build, or test that did not occur.
+Do not run DocBake or other CLI validation unless the owner explicitly requests it.
+Static inspection of links, anchors, hierarchy, and consistency is permitted.
+
+## Source of truth and maturity
+
+The owner's explicit decisions, preserved in `skills/agents/architecture-context.md`,
+take precedence over assumptions in existing drafts. Verify external standards and
+upstream behavior against primary sources.
+
+The repository contains documentation packages 0–5, but their presence does not
+make the complete ADS final, implementation-complete, or runtime-validated. The ADS
+remains a developing architecture specification. Treat each ADR according to its
+recorded status; do not infer acceptance from prose or commit history.
+
+Do not imply that documented behavior is implemented unless implementation evidence
+is present. Distinguish project decisions, normative requirements, upstream facts,
+proposals, and unresolved matters.
