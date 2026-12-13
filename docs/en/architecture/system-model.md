@@ -1,136 +1,103 @@
 # System Model {#system-model}
 
-## Purpose
+## Installation, State, Deployment, and Commit
 
-This document defines the shared conceptual model used by Ostrya-admin and
-Ostrya-bootup. It distinguishes physical installation storage, States,
-Deployments, repository content, boot artifacts, and the runtime root.
+The architecture distinguishes four related concepts:
 
-## System objects
+- **Installation / Sysroot** — the managed system-storage context operated
+  by an Ostrya-admin instance.
+- **State** — an independent operating-system installation context within
+  the Sysroot, with its own persistent `var/` and its own Deployments.
+- **Deployment** — an independently identified prepared system instance
+  belonging to one State and referring to an Ostrya Commit.
+- **Commit** — immutable repository content managed by Ostrya. A Commit is
+  not itself a Deployment identity.
 
-An installation consists of a Physical Storage area, one Ostrya repository,
-one or more States, and one or more Deployments. Each Deployment refers to an
-Ostrya Commit. The Commit's Composefs image is resolved through Ostrya's
-supported representation and APIs.
+Multiple Deployments may reference the same Commit. A Deployment can have
+independent metadata, configuration state, boot-artifact associations, and
+lifecycle status even when its Commit reference matches another Deployment.
 
-Multiple Deployments may refer to the same Commit. Deployment identity is
-therefore independent of Commit identity.
+## Physical and logical roots
 
-```mermaid
-flowchart TD
-    PS["Physical Storage / Sysroot"]
-    Repo["Ostrya Repository"]
-    S1["State A"]
-    S2["State B"]
-    D1["Deployment A1"]
-    D2["Deployment A2"]
-    D3["Deployment B1"]
-    C1["Commit X"]
-    C2["Commit Y"]
-    I1["Composefs Image X"]
-    I2["Composefs Image Y"]
-    PS --> Repo
-    PS --> S1
-    PS --> S2
-    S1 --> D1
-    S1 --> D2
-    S2 --> D3
-    D1 --> C1
-    D2 --> C1
-    D3 --> C2
-    C1 --> I1
-    C2 --> I2
-```
+**Physical Storage** is the on-disk filesystem area containing management
+data and the repository. It is not the final operating-system root.
 
-## Physical Storage and runtime root
+**Logical Root** or **Deployment Root** is the runtime root assembled from
+the Composefs image associated with the selected Deployment, together with
+the required runtime mounts and configuration overlays.
 
-The agreed conceptual on-disk top-level layout is:
+The term **Sysroot** is used for the management context and its access to
+Physical Storage. At runtime, the Physical Storage is intended to remain
+accessible through the system's `/sysroot` mount arrangement. The exact
+mount topology and flags are a subject of the storage specification.
 
-```text
-<physical-storage>/
-├── boot/
-├── state/
-└── ostrya/
-    └── repo/
-```
+## Immutable content and mutable state
 
-This is a persistent physical layout, not a temporary directory tree
-invented only during boot. The final runtime root is assembled from the
-selected Deployment's Composefs image. Physical Storage is distinct from
-that logical root.
+The Composefs image supplies the immutable operating-system content.
+Mutable state is stored separately and attached according to explicit
+ownership:
 
-The intended runtime model keeps Physical Storage accessible at `/sysroot`
-after the root transition. The precise mount graph and read/write policy
-remain specified separately.
+- State-level persistent `var/` is shared among Deployments in that State.
+- Deployment-level `etc/` upper state is private to one Deployment.
+- Runtime-only overlay work data is created under `/run/etc-work`.
+- Administrative metadata and repository data remain in Physical Storage.
 
-## State
+The precise mapping of conventional filesystem paths such as `/home`,
+`/root`, and `/opt` must be defined by the storage and filesystem
+hierarchy specification. This high-level model does not decide those
+mounts or symlinks.
 
-A State is an independent operating-system installation context. It owns a
-Deployment collection and exactly one persistent `var/` directory shared
-by all Deployments in that State. Different States never share this
-directory. A State may exist without any Deployment.
+## Boot selection versus runtime identity
 
-Removing a State is destructive: its Deployments and State-owned persistent
-data are removed only after booted, selected, pinned, retained, and
-transactional references have been checked.
+The Deployment selected by the boot chain for the current boot is not the
+same concept as the Deployment selected for a future boot.
 
-## Deployment
+Ostrya-admin must be able to distinguish at least:
 
-A Deployment is a first-class administrative object with a unique ID within
-the Sysroot. It references one Ostrya Commit and owns its own metadata and
-configuration state. Multiple Deployments may reference one Commit.
+- the Deployment currently backing the running system;
+- the Deployment configured or selected for the next boot;
+- Deployments retained for rollback or policy reasons;
+- Deployments being created or modified by an in-progress operation.
 
-Each Deployment has a `deploy.toml` file and its own `etc/` upper
-directory. The ID format, directory naming, metadata schema, and uniqueness
-scope are not yet finalized.
+A persisted mutable flag in `deploy.toml` is not authoritative evidence
+that a Deployment is currently booted. Runtime identity must be established
+using the agreed boot-time and runtime evidence contract.
 
-## Writable state ownership
+## Lifecycle overview
 
-| Resource | Owner | Sharing rule |
-| -------- | ----- | ------------ |
-| Immutable root content | Ostrya Commit / image | Shared when referenced |
-| `etc/` upper | Deployment | Private to one Deployment |
-| `var/` | State | Shared within one State only |
-| `/run/etc-work` | Runtime boot assembly | Temporary |
-| UKI and PE Addon | Artifact identity | Shared only when compatible |
+The normal administrative lifecycle is conceptually:
 
-The image's `/usr/etc` is the OverlayFS lower directory. The Deployment's
-`etc/` is its upper directory. The work directory is created at
-`/run/etc-work` during boot.
+1. Resolve or obtain a Commit using Ostrya repository APIs.
+2. Create and prepare a new Deployment in a State.
+3. Validate that the Deployment and all required resources are complete.
+4. Optionally select it for a subsequent boot as a separate operation.
+5. Reboot and allow the UEFI boot chain to select the intended entry.
+6. Let Ostrya-bootup assemble that Deployment's Composefs root.
+7. Preserve the booted Deployment and all resources required by the
+   running system.
+8. Retain, pin, or remove older Deployments according to explicit policy.
 
-## Runtime identity and selection
+The exact transaction boundaries, ordering, failure handling, and
+reconciliation behavior are not defined by this overview.
 
-The boot chain communicates a Deployment ID to Ostrya-bootup through a
-project-defined kernel command-line parameter. The current example is
-`rd.ostrya.deployment=<id>`; its exact spelling remains unresolved.
+## Rollback
 
-The booted Deployment is a runtime fact. It is distinct from the Deployment
-selected for the next boot and must not be stored as a mutable
-`booted=true` field in `deploy.toml`.
+Rollback is an administrative selection of a previously retained Deployment
+for a subsequent boot. Ostrya-bootup does not need to know whether the
+selected Deployment represents an upgrade, rollback, or initial boot. It
+assembles the Deployment identified by the boot contract.
 
-## Lifecycle vocabulary
+The running root is not replaced in place. The user-visible transition to
+another Deployment occurs after reboot.
 
-A Deployment may be created, prepared, selectable, selected for a future
-boot, booted, retained, pinned, or removed. These labels describe lifecycle
-concepts; the persistent state machine and exact transitions require a
-dedicated specification.
+## Terminology and document status
 
-Preparation does not activate a Deployment. Switching to another
-Deployment requires rebooting and selecting the intended boot entry.
+The terms **must**, **must not**, and **required** express normative project
+requirements when used in an accepted architecture or specification.
+**Should** expresses a recommendation only when explicitly identified as
+such. **May** expresses permission or an optional behavior.
 
-## References
-
-The State and shared-`/var` concept is informed by the
-[OSTree deployment model](https://github.com/ostreedev/ostree/blob/main/docs/deployment.md).
-Ostrya deliberately uses its own Commit and Composefs image representation;
-see the [Ostrya repository](https://github.com/growler/ostrya) and
-[Composefs image commit format](https://github.com/growler/ostrya/blob/main/docs/en/format/extensions/composefs-image-commit.md).
-
-## Open items
-
-- Exact State and Deployment directory hierarchy and ID formats.
-- State metadata and repository binding.
-- Exact command-line key and parsing contract.
-- Physical Storage mount topology and runtime permissions.
-- Composefs image resolution API and verification policy.
-- Persistent path mapping for `/home`, `/root`, `/opt`, and `/var`.
+Each document must distinguish owner-confirmed decisions, external
+requirements, verified upstream behavior, proposals, and open questions.
+A proposal does not become an accepted project decision merely by appearing
+in a committed draft.

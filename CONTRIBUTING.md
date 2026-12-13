@@ -1,96 +1,107 @@
 # Contributing to Ostrya System Management Architecture
 
-Thank you for your interest in improving Ostrya. Contributions are welcome:
-architecture feedback, technical corrections, standards research,
-documentation improvements, prototypes, and implementation work are all
-valuable.
+Thank you for your interest in Ostrya. Contributions are welcome across the
+full project lifecycle: architecture design, technical research, documentation,
+prototypes, tests, and implementation.
 
-This repository currently serves as the project's architecture documentation
-home. The architecture is being developed incrementally; it is not a claim
-that the complete system has already been implemented.
+This repository is currently the public architecture-documentation home for
+Ostrya-admin and Ostrya-bootup. The architecture is being specified
+incrementally; the presence of a design document does not imply that the
+corresponding feature has been implemented.
 
 ## Ways to contribute
 
-You can contribute by:
+You are welcome to contribute:
 
-- Reviewing the architecture and identifying ambiguity or contradictions.
-- Proposing improvements to component responsibilities or subsystem design.
-- Finding missing lifecycle, recovery, security, or failure scenarios.
-- Correcting or strengthening references to UAPI, Linux, Composefs, Ostrya,
-  libostree, or other relevant projects.
-- Improving the DocBake documentation structure and its clarity.
-- Building prototypes or tests that validate architectural assumptions.
-- Implementing components in accordance with the reviewed specifications.
+- Architecture reviews and proposals for improving the design.
+- Corrections to technical statements, standards references, and upstream
+  behavior descriptions.
+- Missing requirements, edge cases, security considerations, and failure
+  scenarios.
+- Improvements to component boundaries, APIs, storage models, and lifecycle
+  workflows.
+- DocBake documentation and translation improvements.
+- Prototypes, experiments, and tests that provide evidence for or against
+  architectural choices.
+- Implementation work that follows the reviewed architecture.
 
-You do not need to submit code to make a useful contribution. A well-supported
-design review or a clearly explained issue can be equally valuable.
+A contribution does not need to contain code. Design feedback and research
+that improve correctness, clarity, safety, or maintainability are valuable.
 
-## Before opening an issue or pull request
+## Before proposing a substantial change
 
-For a substantial proposal, please include as much of the following as
-applicable:
+Please include the following where applicable:
 
-1. **Problem:** What is unclear, missing, unsafe, or unnecessarily complex?
-2. **Proposal:** What change do you recommend?
-3. **Rationale:** Why is the proposal better?
-4. **Alternatives:** What other approaches were considered?
-5. **Impact:** Which components, interfaces, storage formats, boot behavior,
-   compatibility guarantees, or existing documents would be affected?
-6. **Evidence:** Link to relevant specifications, source code, tests, or
-   reproducible experiments.
+1. **Problem** — identify the ambiguity, omission, defect, or limitation.
+2. **Proposal** — describe the change you recommend.
+3. **Rationale** — explain why it improves the architecture.
+4. **Alternatives** — summarize other viable approaches and their trade-offs.
+5. **Impact** — identify affected components, interfaces, metadata, storage,
+   boot behavior, compatibility, and documents.
+6. **Evidence** — provide authoritative specifications, upstream source,
+   tests, or reproducible experiments.
 
-Small corrections do not need this full structure.
+Small editorial corrections do not require this full structure.
 
-## Architecture changes
+## Architecture and decision changes
 
-Changes to architecture must not silently turn an unresolved proposal into a
-confirmed requirement.
+Do not silently convert an unresolved proposal into an accepted project
+requirement.
 
-When changing a design decision:
+For a material design change:
 
-- Identify the existing decision and the reason it is being reconsidered.
-- Explain the consequences for Ostrya-admin, Ostrya-bootup, and their
-  integration contract.
-- Update affected specifications and cross-references.
-- Update the decision record or add an Architecture Decision Record (ADR)
-  when the change is significant.
-- Identify migration or compatibility consequences where applicable.
+- Identify the existing decision and explain why it should be reconsidered.
+- Describe consequences for Ostrya-admin, Ostrya-bootup, Ostrya, and their
+  interfaces.
+- Identify affected specifications, references, and validation material.
+- Update or add an Architecture Decision Record (ADR) when appropriate.
+- Explain migration, compatibility, and recovery implications.
 
-Please avoid presenting assumptions about external projects as facts.
+Project-specific decisions require maintainer review. A discussion, issue, or
+pull request is not automatically an accepted architectural decision.
+
+## Technical evidence
+
 Claims about UAPI, Linux, Composefs, Ostrya, libostree, systemd, or another
-bootloader should link to the relevant authoritative specification,
-documentation, source, or reproducible test.
+bootloader must be supported by the relevant authoritative specification,
+official documentation, source code, tests, or reproducible experiments.
+
+Clearly distinguish normative requirements in a published standard, behavior
+implemented by a particular project or version, stricter policy chosen by
+Ostrya, and recommendations that have not been accepted.
+
+Do not assume that behavior of one bootloader applies to all BLS consumers.
+Do not assume that libostree paths, APIs, checkout mechanics, or storage
+semantics map directly to Ostrya's Composefs model.
 
 ## Documentation conventions
 
-The architecture documentation is written in English and built with DocBake.
+The architecture documentation is written in English and assembled with
+DocBake.
 
-- Follow the repository's `skills/docbake-docs/SKILL.md` instructions.
-- Read the relevant files in `skills/docbake-docs/references/` before using
-  specialized DocBake features.
-- Keep documents focused on one subject and use stable explicit anchors for
-  important cross-references.
+- Follow [`AGENTS.md`](AGENTS.md) and the relevant Agent skill under
+  [`skills/agents/`](skills/agents/).
+- Follow [`skills/docbake-docs/SKILL.md`](skills/docbake-docs/SKILL.md).
+- Read relevant DocBake reference files before using specialized syntax.
+- Keep each document focused on its assigned subject.
+- Use stable explicit anchors for important cross-references.
 - Use relative links for links within the documentation tree.
 - Do not use raw HTML.
-- Distinguish confirmed decisions, proposals, externally specified behavior,
-  implementation status, and open questions.
-- Do not invent API names, file formats, guarantees, or implementation
-  details that have not been verified.
-- Keep the assembled root document and its includes consistent.
+- Keep the root include tree synchronized with the approved document hierarchy.
+- Mark proposals, open questions, and unverified claims explicitly.
 
-Before submitting documentation changes, run the checks described in the
-DocBake skill, including formatting and link/anchor validation, when the
-required tooling is available. If validation could not be run, state that
-clearly in the pull request.
+Run DocBake validation when the repository owner authorizes tool execution
+and the required tooling is available. If validation is not run, state that
+clearly; never claim a build or link check passed without running it.
 
 ## Review and acceptance
 
-Contributions are subject to review. Opening a pull request does not imply
-acceptance, and maintainers may request revisions, additional evidence, or
-changes to scope.
+Substantial changes are subject to review. Maintainers may request revisions,
+additional evidence, narrower scope, or a decision record before accepting
+a change.
 
-For large architectural changes, begin with an issue or discussion so the
-proposal can be considered before extensive implementation work.
+For large architectural changes, start with an issue or discussion when
+possible so the proposal can be reviewed before extensive work begins.
 
-Thank you for helping make the Ostrya architecture more accurate, explicit,
-and useful.
+Thank you for helping make Ostrya's architecture accurate, explicit, and
+implementable.

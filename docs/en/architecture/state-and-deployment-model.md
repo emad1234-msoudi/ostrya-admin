@@ -1,139 +1,136 @@
 # State and Deployment Model {#state-deployment-model}
 
-## State ownership
+## State
 
-A State is an independent OS installation context within a Sysroot. It owns
-its Deployment collection and exactly one persistent `var/` directory.
+A State is an independent operating-system installation context within a
+Sysroot. It is conceptually comparable to an OSTree stateroot, but the
+Ostrya layout and semantics are project-defined.
 
-The following rules are agreed:
+A State:
 
-1. Deployments in the same State share that State's `var/`.
-2. Different States never share `var/`.
-3. `var/` is not duplicated per Deployment.
-4. A State may exist without Deployments.
-5. Removing a State removes its Deployments and State-owned data only after
-   protection and transaction checks.
-6. A State uses the Ostrya repository associated with the managed
-   installation; it does not own an independent repository in the current
-   model.
+- has its own identity and metadata;
+- contains zero or more Deployments;
+- owns exactly one persistent `var/` area;
+- shares that `var/` among all Deployments belonging to the State;
+- does not share its `var/` with another State;
+- may exist before any Deployment is created.
 
-State identifiers, metadata, and exact directory names remain unresolved.
+Removing a State is a destructive operation over its Deployments and
+State-owned persistent data. It must be guarded by the same booted,
+retention, reference, and transaction safety rules as Deployment removal.
+The exact deletion protocol is specified separately.
+
+The source/repository binding of a State and cross-storage transfer
+requirements remain to be specified. The current design associates State
+content with the installation's Ostrya repository; it does not yet define a
+portable State migration protocol.
 
 ## Deployment identity
 
-A Deployment is an independently identified administrative object. It
-references exactly one Ostrya Commit, but its identity is not the Commit
-checksum. Multiple Deployments may reference the same Commit.
+A Deployment is an independently identified managed instance that belongs
+to one State and references one Ostrya Commit.
 
-The Deployment ID must be unique within the Sysroot. Its generation
-algorithm, uniqueness scope, and directory naming scheme remain open.
+Multiple Deployments may refer to the same Commit. A Commit checksum is
+therefore not a unique Deployment identifier.
 
-## deploy.toml
+Each Deployment has a `deploy.toml` metadata file. Its required conceptual
+content includes a unique Deployment ID, the referenced Commit checksum or
+repository reference, the owning State identity, operating-system identity
+information derived from the Commit (including relevant `os-release` data),
+kernel-related information needed by the management and boot-artifact
+model, schema/version information, and other fields justified by the final
+metadata specification.
 
-Every Deployment has a file named `deploy.toml`. Its eventual schema must
-include, at minimum:
+The final identifier encoding, path naming, metadata schema, integrity
+protection, and compatibility rules are not defined in this document.
 
-- Schema version.
-- Deployment ID and owning State ID.
-- Ostrya Commit reference/checksum.
-- OS identity derived from committed OS metadata such as `/etc/os-release`.
-- Kernel information and boot-artifact associations.
-- Creation/provenance data required for lifecycle management.
+The metadata must not store a mutable claim that the Deployment is currently
+booted. Booted identity is runtime state and must be established through
+the boot/runtime contract.
 
-Field names, types, canonical serialization, integrity protection, and
-forward-compatibility rules require a separate schema specification.
+## Deployment-specific /etc
 
-The file must not persist a mutable booted/not-booted flag. Booted identity
-is runtime state and must be detected independently.
+Each Deployment owns an independent `etc/` upper directory. The lower
+configuration source is `/usr/etc` from the Deployment's Composefs image.
+At boot, Ostrya-bootup assembles the merged `/etc` view using OverlayFS.
 
-## Per-Deployment /etc
+When Ostrya-admin creates a new Deployment, it copies the `etc/` upper
+state from the selected source Deployment. This is a project decision:
+the architecture does not adopt OSTree's three-way `/etc` merge workflow.
 
-Each Deployment owns an `etc/` directory used as the OverlayFS upper
-directory. The lower directory is `/usr/etc` from the selected Composefs
-image. The runtime work directory is created at `/run/etc-work`.
+The copy occurs during Deployment creation/preparation, not during boot.
+The copy operation must preserve the semantics of OverlayFS upper data,
+including whiteouts, opaque directories, ownership, permissions, extended
+attributes, ACLs, and relevant security labels. A plain recursive file
+copy must not be assumed sufficient. Atomic publication, interruption
+recovery, and source selection must be specified before implementation.
 
-When a new Deployment is created, its initial `etc/` upper state is copied
-from a source Deployment. This is a project decision and replaces the
-traditional OSTree three-way `/etc` merge model. The copy occurs during
-Deployment creation/preparation, not during boot.
+The OverlayFS work directory is runtime state under `/run/etc-work`.
+It is not a persistent Deployment directory. The exact setup and cleanup
+protocol belongs to the Bootup specification.
 
-The source-selection rule, copy algorithm, atomic publication, and
-no-source behavior remain unresolved. A correct implementation must preserve
-the semantics required by OverlayFS, including ownership, permissions,
-xattrs, ACLs, security labels, whiteouts, and opaque-directory metadata.
-A naive recursive copy must not be assumed correct.
+## State-level persistent data
 
-## State-level /var
+The State's `var/` is persistent and shared by its Deployments. It is not
+per-Deployment and is not shared between States.
 
-The State's `var/` is persistent and shared by all Deployments in that
-State. The exact mapping of `/home`, `/root`, `/opt`, and traditional
-`/var` subdirectories must be defined consistently with the chosen Linux
-filesystem hierarchy and OS image policy.
+The intended model places persistent user and system data in the State-owned
+persistent area. The exact mapping of `/home`, `/root`, `/opt`, and
+traditional `/var` subdirectories must be reconciled with the applicable
+Linux filesystem hierarchy, the OS image's directory policy, and the
+required mount layout. No path mapping should be inferred solely from the
+word "var".
 
-## Creation and preparation
+## Creation and activation
 
-Deployment creation is supported both online and offline. Conceptually it
-validates the Sysroot, State, Commit, and Composefs image; allocates a unique
-ID and staging location; writes `deploy.toml`; initializes the `etc/`
-upper state; associates required Kernel and Initramfs artifacts; and
-publishes the Deployment only when its required resources are complete.
+Deployment creation and preparation are administrative operations owned by
+Ostrya-admin. A Deployment may be created and made ready without being
+selected for the next boot.
 
-This sequence is a design outline, not a finalized transaction algorithm.
+Next-boot activation is a separate explicit operation. It must update the
+project's boot-entry integration according to the agreed boot-selection
+contract. Merely creating a BLS entry must not be described as selecting
+that entry as the persistent default unless the selected bootloader's
+documented interface establishes that behavior.
 
-**Preparation does not activate the Deployment.** Selection for the next
-boot is a separate explicit operation.
+Switching to another Deployment requires reboot. The running root is not
+replaced in place.
 
-## Activation, upgrade, and rollback
+## Upgrade and rollback
 
-Activation changes the Deployment intended for a subsequent boot through
-the supported boot-entry selection integration. It does not replace the
-currently running root. Switching Deployments requires a reboot and
-selection of the desired boot entry.
-
-Upgrade is an Ostrya-admin workflow that obtains or resolves a new Commit
-using Ostrya's repository APIs and prepares a Deployment from it. Repository
-transfer and object-store behavior remain Ostrya responsibilities.
+Upgrade is an Ostrya-admin workflow that uses Ostrya's repository APIs to
+resolve or obtain the target Commit and then prepares a Deployment that
+references it. Repository transfer, object storage, and repository
+verification primitives remain Ostrya responsibilities.
 
 Rollback selects a previously retained Deployment for a subsequent boot.
-Ostrya-bootup does not need a special rollback code path: it assembles the
-Deployment selected by the boot chain. Rollback policy and retention belong
-to Ostrya-admin.
+Ostrya-bootup follows the selected Deployment identity and assembles its
+root; it does not need a separate "rollback boot" path.
 
-These behaviors are informed by
-[OSTree deployment documentation](https://github.com/ostreedev/ostree/blob/main/docs/deployment.md),
-[ostree-admin-deploy](https://ostreedev.github.io/ostree/man/ostree-admin-deploy.html),
-and [ostree-admin-upgrade](https://ostreedev.github.io/ostree/man/ostree-admin-upgrade.html).
+Retention, pinning, deployment ordering, and rollback policy must be
+specified by Ostrya-admin architecture and GC contracts.
 
 ## Removal and protection
 
-A Deployment cannot be removed while it is the booted Deployment, is
-selected for the next boot (unless safely replaced in the same transaction),
-is pinned or retained, or is referenced by an in-progress operation.
+A Deployment must not be removed while it is the Deployment backing the
+currently running system, selected for the next boot (unless a safe
+replacement is committed as part of the same defined transaction),
+explicitly pinned or retained by policy, referenced by an in-progress
+administrative or boot operation, or required by a recovery/fallback
+contract.
 
-Removal coordinates its metadata, `etc/` upper, BLS entry, and artifact
-references. Shared Commits, Composefs objects, UKIs, and PE Addons must
-remain while any protected Deployment needs them.
+Removing a Deployment must coordinate its metadata, private `etc/` upper,
+BLS entry, and references to shared boot artifacts and repository content.
+A shared Commit, Composefs image, UKI, or PE Addon must remain available
+while any protected Deployment requires it.
 
-## libostree comparison
+## Relationship to libostree
 
-| Concern | libostree reference | Ostrya design |
-| ------- | ------------------ | ------------- |
-| Grouping | Stateroot | State |
-| Shared persistent data | One `/var` per stateroot | One `var/` per State |
-| Deployment identity | Commit plus deployment serial in common layouts | Independent Deployment ID |
-| Immutable content | OSTree commit/tree | Ostrya Commit and Composefs image |
-| Configuration | Three-way `/etc` merge | Per-Deployment upper copied at creation |
-| Activation | Prepared for later boot | Explicit preparation then activation |
-| Rollback | Select retained deployment | Select retained Deployment for reboot |
-| Root assembly | OSTree deployment model | Composefs-native Ostrya-bootup |
+The State/Deployment concepts are informed by libostree's stateroot and
+deployment model. Ostrya's deliberate differences include independent
+Deployment IDs, multiple Deployments per Commit, a Composefs-based runtime
+root, State-scoped `var/`, and per-Deployment `etc/` upper data copied
+at creation time.
 
-This is a behavioral comparison, not on-disk or API compatibility.
-
-## Open items
-
-- State and Deployment IDs, paths, and metadata.
-- `deploy.toml` schema.
-- Source Deployment selection and safe `etc/` copy.
-- Persistent-data path mapping.
-- Pinning, retention, and rollback policy.
-- Whether preparation may be staged/incomplete or must be atomic.
+See [the libostree reference](../references/libostree.md) for the evidence
+and feature-mapping policy.

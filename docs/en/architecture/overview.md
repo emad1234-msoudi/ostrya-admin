@@ -1,34 +1,42 @@
-# Architecture Overview {#architecture-overview}
+# Core System Architecture {#core-system-architecture}
 
 ## Purpose
 
-Ostrya System Management Architecture defines how an operating-system
-installation is represented, prepared, selected for boot, entered at runtime,
-maintained, and recovered.
+Ostrya System Management Architecture defines how an installation is
+initialized, represented, updated, prepared for a future boot, entered at
+runtime, maintained, and recovered.
 
-The architecture is built around three cooperating responsibilities:
+The architecture is built around three distinct software responsibilities:
 
 1. **Ostrya** provides repository and content-management capabilities,
    including commits, objects, and Composefs-related image data.
 2. **Ostrya-admin** is a Rust library that manages the lifecycle and
-   administrative state of one system installation (one Sysroot context per
-   library instance).
-3. **Ostrya-bootup** performs the boot-time work required to resolve the
-   selected deployment, assemble its final root filesystem, and transfer
-   control to that root.
+   administrative state of an installed system and its Sysroot.
+3. **Ostrya-bootup** performs the project-controlled boot-time procedure,
+   resolves the selected Deployment, assembles its final root, and completes
+   the transition into that root.
 
-The architecture deliberately separates system administration from the
-mechanics of assembling and entering the booted root.
+An external UEFI bootloader loads the boot artifacts and selects a boot
+entry. Installing or modifying that bootloader is outside the ownership of
+Ostrya-admin and Ostrya-bootup.
 
-## High-level model
+## Design goal
 
-An installation has a physical storage area containing management state,
-deployment state, and an Ostrya repository. The system's final runtime root is
-not a conventional mutable directory tree checked out from the repository:
-it is assembled from a Composefs image associated with the selected
-deployment's commit.
+The goal is a robust, immutable or image-based Linux system-management model
+whose runtime root is assembled from a Composefs image associated with an
+Ostrya Commit.
 
-At a conceptual level, the physical storage contains:
+The architecture takes useful system-administration concepts from libostree
+as a behavioral reference. It does not reproduce OSTree's repository format,
+mutable checkout tree, hardlink deployment layout, or APIs by assumption.
+Every inherited behavior must be researched and consciously adopted, adapted,
+replaced, or excluded.
+
+## Installation at rest
+
+The installation's Physical Storage is a real on-disk filesystem containing
+the management state, State and Deployment data, and Ostrya repository. At
+the top level, the agreed conceptual layout is:
 
 ```text
 Physical Storage
@@ -38,64 +46,64 @@ Physical Storage
     └── repo/
 ```
 
-The EFI System Partition (ESP) is a separate UEFI boot filesystem. It is not
-the `boot/` directory and must not be conflated with the physical-storage
-layout above. The exact ESP mount location, any XBOOTLDR arrangement, and the
-mapping between the physical layout and the UEFI-visible boot paths require
-their own detailed specification.
+The EFI System Partition is a separate UEFI filesystem mounted into the
+running system at its designated mount point. The `boot/` directory in
+Physical Storage is not itself the ESP. The final relationship between
+Physical Storage, `$BOOT`, ESP, and optional XBOOTLDR must follow the UAPI
+filesystem hierarchy and boot-loader specifications.
 
-The system is UEFI-only in the current project scope. Legacy BIOS and CSM
-boot are not supported targets.
+## State and Deployment
 
-## Deployment model
+A **State** is an independent operating-system installation context. It owns
+one persistent `var/` area shared by all Deployments belonging to that
+State. Different States do not share that data.
 
-A State is an independent operating-system installation context. Each State
-owns its persistent `var/` data, shared by deployments belonging to that
-State and not shared with other States.
+A **Deployment** is an independently identified managed instance that
+references an Ostrya Commit. Multiple Deployments may reference the same
+Commit. A Deployment has its own metadata and its own configuration state.
 
-A Deployment is an independently identified installation record that refers
-to an Ostrya commit. Multiple deployments may refer to the same commit while
-retaining distinct deployment identities and per-deployment state such as
-their `/etc` upper layer.
-
-The selected deployment is entered only during a subsequent boot. Creating a
-deployment and selecting it for the next boot are separate management
-operations. A deployment can therefore be prepared without immediately
-changing the deployment selected for the next boot.
+Creating and preparing a Deployment is distinct from selecting it for the
+next boot. A prepared Deployment may remain inactive. Switching to another
+Deployment requires a reboot and selection of the intended boot entry.
 
 ## Runtime root
 
-During boot, Ostrya-bootup resolves the selected deployment and its commit,
-locates the associated Composefs image through Ostrya, prepares the
-deployment-specific configuration view and State-level persistent data, and
-performs the root transition.
+The final runtime root is mounted from a Composefs image; it is not an
+OSTree-style writable checkout. During boot, Ostrya-bootup resolves the
+selected Deployment and Commit, resolves the associated image through
+Ostrya's supported interfaces, attaches the State's persistent data,
+constructs the Deployment-specific `/etc` view, and performs the root
+transition.
 
-The intended configuration model gives each deployment its own `/etc`
-upper directory. The lower configuration source is `/usr/etc` in the
-Composefs image, and the OverlayFS work directory is created under
-`/run/etc-work` during boot. A new deployment initially receives a copy of
-the preceding deployment's `/etc` upper state; exact copy semantics and
-crash-safety requirements are specified separately.
+The image's `/usr/etc` is the lower source for the `/etc` OverlayFS view.
+Each Deployment owns its own upper state. A new Deployment receives a copy
+of the selected source Deployment's upper state during Deployment creation.
+The OverlayFS work directory is runtime state under `/run/etc-work`.
+Copy fidelity and crash safety require a dedicated specification.
 
-## Lifecycle
+## Administrative lifecycle
 
-Ostrya-admin must support both offline administration and administration of
-the currently running installation. Its public interface is a library API,
-not a command-line interface. A CLI may be built separately by a consumer of
-the library, but it is not the library's identity or architectural boundary.
+Ostrya-admin is a library, not a CLI and not inherently a daemon. It must
+support management of an unbooted installation and management of the
+currently booted installation, with safety rules appropriate to each mode.
 
-Administrative operations include initialization, State and Deployment
-management, upgrades using Ostrya's repository APIs, activation for a future
-boot, runtime inspection, locking, boot-entry and artifact management, and
+Its architectural responsibilities include Sysroot management, State and
+Deployment lifecycle, upgrade orchestration through Ostrya, next-boot
+activation, rollback selection, booted Deployment detection, runtime
+management, locking, transactions, BLS and boot-artifact management, and
 garbage collection.
 
-Switching to another deployment requires a reboot and selection of the
-intended boot entry. Ostrya-bootup does not implement upgrade or rollback
-policy; it boots the deployment selected for that boot.
+Ostrya-bootup owns the complete project-controlled boot and root-assembly
+procedure. It does not implement administrative upgrade, rollback policy,
+Deployment creation, or Deployment garbage collection.
 
-## Architectural status
+## Scope of this foundation
 
-This overview records the agreed high-level model. It does not define every
-on-disk path, metadata field, transaction protocol, boot-entry selection
-mechanism, or public Rust API. Those details must be specified and validated
-before implementation is treated as conforming to this architecture.
+This document set establishes the system-wide model and shared vocabulary.
+Detailed Admin behavior, Bootup algorithms, on-disk schemas, metadata formats,
+cross-component protocols, and acceptance tests are developed in later
+documentation packages.
+
+A statement in this foundation must not be mistaken for a finalized storage
+ABI, public Rust API, transaction algorithm, or implementation claim unless
+the relevant specification explicitly says so.

@@ -1,52 +1,52 @@
-# Boot Architecture {#boot-architecture}
+# UEFI Boot and Boot Artifact Architecture {#uefi-boot-architecture}
 
-## Scope and firmware
+## UEFI-only support
 
-The supported firmware architecture is UEFI only. Legacy BIOS and CSM are
-not current targets.
+The current supported firmware architecture is UEFI. Legacy BIOS and CSM
+boot are not supported targets in this design.
 
-The boot chain consists of UEFI firmware, an external bootloader, a UAPI
-boot entry, a Kernel UKI, an Initramfs PE Addon, and Ostrya-bootup running
-in the initramfs environment.
+The external bootloader is an integration dependency, not a component
+owned by Ostrya-admin or Ostrya-bootup. The project does not install, build,
+patch, replace, or modify the bootloader binary or its private configuration.
 
-Ostrya-admin and Ostrya-bootup must not install, build, patch, replace, or
-modify the bootloader binary or its private configuration. Ostrya-admin
-does manage the project's boot entries and deployment-associated artifacts
-according to UAPI. The external bootloader may be systemd-boot, Visor, or
-another implementation, provided its relevant behavior is verified.
+Ostrya-admin does manage the project's BLS entries and Deployment-associated
+boot artifacts using the applicable UAPI specifications.
 
 ## Artifact separation
 
-The design treats three identities independently:
+The agreed boot-artifact model separates three identities:
 
-1. Kernel UKI artifact.
-2. Initramfs PE Addon artifact.
-3. Deployment selected for this boot.
+1. **Kernel artifact** — a UKI containing the kernel payload.
+2. **Initramfs artifact** — a PE Addon containing the initramfs payload.
+3. **Deployment boot entry** — a BLS Type #1 entry associating a Deployment
+   with the required Kernel and Initramfs artifacts.
 
-A Deployment references one Kernel UKI and one Initramfs Addon under the
-current project policy. Artifacts may be shared by Deployments when their
-identity and compatibility requirements permit it.
+A Deployment selects one Kernel UKI and one Initramfs PE Addon in the
+baseline project policy. Multiple Deployments may share either artifact
+when their content identity and compatibility requirements permit it.
+
+Figure: Independent artifact sharing {#artifact-sharing}
 
 ```mermaid
 flowchart TD
-    A["Deployment A"] --> K["Kernel UKI K1"]
+    A["Deployment A"] --> K1["Kernel UKI K1"]
     A --> I1["Initramfs Addon I1"]
-    B["Deployment B"] --> K
+    B["Deployment B"] --> K1
     B --> I2["Initramfs Addon I2"]
     C["Deployment C"] --> K2["Kernel UKI K2"]
     C --> I1
 ```
 
-## UAPI Type #1 entries
+This separation is project architecture. It must not be confused with
+requirements imposed by UAPI or with behavior of a particular bootloader.
 
-UAPI.1 defines Type #1 entries in `$BOOT/loader/entries/`. The `uki`
-key references a UKI. The `extra` key references additional resources;
-UAPI explicitly recognizes `.addon.efi` PE Addons when `uki` or
-`uki-url` is set. The key may appear more than once.
+## BLS Type #1 and PE Addons
 
-This is specified by UAPI and is not a systemd-boot-only extension. See
-[UAPI.1 Boot Loader Specification](https://uapi-group.org/specifications/specs/boot_loader_specification/)
-and [UAPI.5 Unified Kernel Images](https://uapi-group.org/specifications/specs/unified_kernel_image/).
+The project uses UAPI Boot Loader Specification Type #1 entries. The UAPI
+specification defines the `extra` key for additional resources and
+recognizes PE Addon files with the `.addon.efi` suffix in the applicable
+UKI entry context. This is a UAPI-defined facility, not a claim specific
+to systemd-boot.
 
 Illustrative entry:
 
@@ -58,67 +58,73 @@ extra /EFI/Ostrya/Initramfs/<initramfs-id>.addon.efi
 options rd.ostrya.deployment=<deployment-id>
 ```
 
-This is not yet a finalized entry template. Artifact paths, partition
-placement, filenames, and key constraints must be checked against the
-selected UAPI revision.
+This is illustrative, not a finalized BLS template. Exact paths, entry
+placement, repeated-key handling, and bootloader integration constraints
+belong in the Boot Entry specification.
 
-## Kernel UKI and Initramfs Addon policy
+References:
+[UAPI Boot Loader Specification](https://uapi-group.org/specifications/specs/boot_loader_specification/)
+and [UAPI Unified Kernel Image](https://uapi-group.org/specifications/specs/unified_kernel_image/).
 
-The current project design intends:
+## UKI project profile
 
-- UKI contains the kernel payload in `.linux`.
-- Base UKI omits `.initrd` and `.cmdline`.
-- PE Addon contains the initramfs payload in `.initrd`.
-- PE Addon does not contain `.linux`.
-- Kernel compatibility metadata, including the planned `.uname`
-  relationship, is validated.
-- BLS `options` carries the Deployment ID.
+The current project profile intends the Kernel UKI to carry the kernel
+payload in `.linux`. The base UKI is intended to omit embedded
+`.initrd` and `.cmdline` sections so that the initramfs and deployment
+selection remain separately associated through the BLS entry and PE Addon
+mechanism.
 
-These are project policies and must be validated against UAPI.5 and the
-actual bootloader/stub integrations. UAPI format support alone does not
-prove every bootloader implements the required PE Addon behavior.
+These are project profile decisions, not general UKI requirements. The
+final profile must specify required and forbidden PE sections, metadata,
+architecture, compatibility, signature policy, and validation rules.
 
-## Artifact identity and sharing
+## Initramfs PE Addon project profile
 
-The artifact specification must distinguish payload hashes from whole-file
-PE hashes and metadata/signature identity. A matching `.linux` or
-`.initrd` payload hash alone does not prove two PE files are interchangeable.
-Architecture, metadata, compatibility, section layout, and signature policy
-must participate in deterministic reuse decisions.
+The Initramfs artifact is a PE Addon containing the initramfs payload in
+`.initrd`. The current project profile excludes a kernel payload section
+from the Addon. The planned `.uname` metadata relationship is intended
+to constrain kernel compatibility, but a matching release string alone
+must not be treated as proof of byte-level or ABI compatibility.
 
-## Selection contract
+The exact section requirements, metadata, signature policy, compatibility
+checks, and systemd-stub or alternative consumer behavior require a
+dedicated specification and tests against the actual supported integration.
 
-BLS defines entry format and discovery conventions; it does not by itself
-provide a universal persistent-default-selection API. Ostrya-admin must
-provide an explicit integration contract for making a prepared Deployment
-the intended next-boot choice without editing bootloader-private
-configuration. Writing a BLS file alone must not be described as selecting
-it by default.
+## Artifact identity and reuse
 
-## Protection and GC
+Artifact management must distinguish at least the hash of the kernel
+payload section, the hash of the initramfs payload section, the hash of the
+complete UKI or Addon PE file, and metadata/signature identity.
 
-The protected reference graph includes the booted Deployment, next-boot
-selection, retained and pinned Deployments, in-progress operations, BLS
-entries, UKIs, Addons, Commits, Composefs image objects, and required
-repository objects.
+Equal payload hashes alone do not prove that two PE artifacts are
+interchangeable. Architecture, metadata, section layout, compatibility,
+and signing policy must participate in reuse decisions.
 
-Removing one Deployment removes only its own references. Shared artifacts
-remain until no protected reference requires them.
+## Boot selection and bootloader independence
 
-## Boot success
+A BLS entry describes a boot entry; creating or updating an entry does not
+automatically establish a universal persistent-default-selection mechanism.
+Ostrya-admin must use a documented, bootloader-compatible selection
+integration without modifying bootloader-private configuration.
 
-Boot success is defined at the boundary of Ostrya-bootup: its required boot
-procedure and root assembly must complete successfully, including the root
-transition. It does not assert that every later userspace service started
-successfully.
+The compatibility contract must be evaluated separately for each external
+bootloader. systemd-boot is one possible implementation, not the normative
+owner of the architecture. Visor is a potential integration target whose
+capabilities must be established from its own specification and implementation.
 
-The durable success marker and its exact write point remain to be specified.
+## Garbage-collection implications
 
-## Open items
+Artifact sharing requires reference-aware cleanup. Removing one Deployment
+must not delete a UKI or Addon still referenced by another protected
+Deployment. GC must also account for booted and next-boot Deployments,
+retained and pinned Deployments, BLS entries, in-progress operations, and
+recovery references.
 
-- Exact UAPI revision and PE Addon compatibility tests.
-- Artifact paths and ESP/XBOOTLDR placement.
-- UKI/Addon section, metadata, hash, and signature rules.
-- Bootloader-neutral next-boot selection integration.
-- Secure Boot and BLS integrity threat model.
-- Success marker and boot-count/fallback behavior.
+## Boot success boundary
+
+For Ostrya, boot success is reached when Ostrya-bootup has completed its
+required boot procedure and root assembly, including the root transition.
+Later userspace service health is outside this success definition.
+
+The exact durable success record and its relationship to runtime booted
+Deployment detection must be specified separately.

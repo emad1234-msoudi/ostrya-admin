@@ -1,101 +1,108 @@
-# Physical Storage and Sysroot {#physical-storage}
+# Physical Storage and Sysroot Model {#physical-storage-sysroot}
 
 ## Purpose
 
-This document defines the physical filesystem area managed by Ostrya-admin
-and accessed by Ostrya-bootup. It is not the final Composefs runtime root.
+Physical Storage is the persistent on-disk filesystem context managed by
+Ostrya-admin and discovered by Ostrya-bootup. It contains the installation
+metadata, State and Deployment data, and the Ostrya repository required to
+assemble and maintain the system.
 
-## Physical layout
+It must be distinguished from the Logical Root mounted from the Composefs
+image during boot.
 
-The current agreed conceptual layout is:
+## Agreed top-level layout
+
+The current conceptual layout at rest is:
 
 ```text
-<physical-storage>/
+Physical Storage
 ├── boot/
 ├── state/
 └── ostrya/
     └── repo/
 ```
 
-These directories exist as part of the persistent on-disk installation
-layout. The exact State and Deployment nesting beneath `state/` is not
-frozen by this document.
+This is the agreed top-level model, not yet the complete path-level storage
+ABI. The exact internal hierarchy, metadata locations, permissions, and
+partition relationships belong in the Storage Layout specification.
 
-## Sysroot concept
+The `ostrya/repo/` directory is the repository location used by the
+installation-management architecture. The repository's internal object
+layout remains owned by Ostrya and must not be redefined by Ostrya-admin.
 
-Ostrya-admin exposes a Sysroot-scoped management context representing one
-installed system's Physical Storage, repository, States, Deployments,
-boot-entry files, artifacts, locks, and transaction state.
+## UEFI and boot filesystems
 
-The library must support both offline management of an installation mounted
-elsewhere and online management of the currently running installation. One
-library instance is scoped to one Sysroot context.
+The project currently supports UEFI firmware only. The `boot/` directory
+is part of the system's Physical Storage layout; it is not synonymous with
+the EFI System Partition.
 
-The architecture intends to retain access to Physical Storage at
-`/sysroot` after root transition. This is an intended runtime arrangement,
-not a claim that the powered-off filesystem has a literal top-level
-`sysroot/` directory. Exact mount topology and read/write policy remain
-unresolved.
+The ESP is a separate EFI filesystem and is mounted into the running
+system at its designated mount point. The design must distinguish:
 
-## UEFI, boot directory, ESP, and XBOOTLDR
+- the system's `/boot` directory;
+- the UAPI `$BOOT` filesystem concept;
+- the EFI System Partition (ESP);
+- an optional Extended Boot Loader Partition (XBOOTLDR);
+- the runtime mount points through which those filesystems are accessed.
 
-The supported firmware interface is UEFI. Legacy BIOS and CSM are outside
-the current support scope.
-
-The Physical Storage `boot/` directory is not synonymous with the EFI
-System Partition (ESP). The ESP is a UEFI boot filesystem mounted into the
-Linux filesystem hierarchy. An XBOOTLDR partition may also exist.
-
-UAPI.9 recommends mounting the primary `$BOOT` partition at `/boot/`;
-when both XBOOTLDR and ESP exist, it recommends mounting the ESP at
-`/efi/`. UAPI.1 defines boot-entry locations on the ESP and/or XBOOTLDR.
-The project's physical `boot/` directory must be mapped to this arrangement
-by the storage and installation design; this document does not assume
-`/boot/efi`.
+BLS Type #1 entries and EFI artifacts must be placed where the applicable
+UAPI specifications and the selected bootloader's verified capabilities
+require them. This architecture does not prematurely assign every artifact
+to the ESP or assume that the ESP is the Physical Storage filesystem.
 
 References:
-- [UAPI.9 Linux File System Hierarchy](https://uapi-group.org/specifications/specs/linux_file_system_hierarchy/)
-- [UAPI.1 Boot Loader Specification](https://uapi-group.org/specifications/specs/boot_loader_specification/)
+[UAPI Linux File System Hierarchy](https://uapi-group.org/specifications/specs/linux_file_system_hierarchy/)
+and [UAPI Boot Loader Specification](https://uapi-group.org/specifications/specs/boot_loader_specification/).
 
-## Boot entries and artifacts
+## Sysroot and runtime visibility
 
-Ostrya-admin manages the project's UAPI boot-entry snippets and associated
-UKI and PE Addon artifacts. It does not install, build, patch, replace, or
-modify the bootloader binary or its private configuration.
+Ostrya-admin manages the Physical Storage as a Sysroot context. It must
+support opening and managing an installation while it is not booted, as
+well as operating on the running installation under appropriate online
+safety rules.
 
-UAPI.1 defines Type #1 entries under `$BOOT/loader/entries/`. It defines
-the `uki` and `extra` keys, including use of `.addon.efi` PE Addons
-when `uki` or `uki-url` is set. This is a UAPI interface, not a
-systemd-boot-only feature. Referenced artifact paths and partition placement
-must satisfy the specification's path and filesystem requirements.
+The intended boot model mounts the Physical Storage during initramfs
+preparation and preserves access to it through the runtime `/sysroot`
+arrangement after the root transition. `/sysroot` is a runtime mount
+location; it must not be confused with a requirement that a literal
+directory named `sysroot` be present at the top level of the powered-off
+filesystem.
 
-## Filesystem requirements
+The exact mount propagation, read/write policy, mount flags, and ownership
+of runtime modifications remain open for the detailed storage and boot
+specifications.
 
-The design must not depend on Btrfs-only features. ext4 and Btrfs are
-explicit targets. Implementation must account for filesystem-specific
-semantics, including atomic rename, durability and fsync, permissions,
-xattrs, ACLs, security labels, OverlayFS upper/work constraints, locking,
-and crash recovery. ESP/VFAT behavior must be treated separately from
-ext4/Btrfs.
+## Filesystem portability
 
-## libostree reference
+The architecture must not require Btrfs-specific subvolumes, snapshots, or
+other filesystem-only features as a condition of correctness.
 
-libostree's `OstreeSysroot` is a useful reference for a Sysroot-scoped
-management object and explicit locking. Its source warns that the object
-is not safe for concurrent use by threads or external processes without
-external locking:
-[ostree-sysroot.c](https://github.com/ostreedev/ostree/blob/main/src/libostree/ostree-sysroot.c).
+The explicit compatibility targets include ext4 and Btrfs. Additional
+filesystems may be supported if they provide the required semantics. The
+implementation must define and test its assumptions about atomic rename,
+durability and `fsync`, directory operations, permissions, extended
+attributes, ACLs, OverlayFS upper/work requirements, and locking.
 
-Ostrya does not adopt OSTree's literal `/ostree/` layout or checkout
-representation. OSTree prepare-root is a reference for early-boot
-preparation and root transition, not a requirement to reproduce its exact
-mount remapping:
-[ostree-prepare-root](https://ostreedev.github.io/ostree/man/ostree-prepare-root.html).
+Where a required operation cannot be implemented safely on a supported
+filesystem, the limitation must be explicit rather than hidden behind a
+filesystem-specific assumption.
 
-## Open items
+## Storage ownership
 
-- Whether Physical Storage `boot/` shares a filesystem with State/repo.
-- ESP and optional XBOOTLDR discovery, mount, and partition policy.
-- Mapping of physical `boot/` to runtime mount points.
-- Runtime `/sysroot` mount flags and write policy.
-- Cross-filesystem transaction and recovery design.
+Ostrya owns the internal repository representation under `ostrya/repo/`.
+Ostrya-admin owns the system-level organization and lifecycle of State and
+Deployment metadata, configuration upper directories, and boot-entry
+references. Ostrya-bootup consumes the data required to assemble the selected
+root and must follow the storage contract.
+
+## Open specification topics
+
+The following are intentionally not finalized here:
+
+- complete directory tree below `state/`, `boot/`, and `ostrya/`;
+- stable identifiers and directory naming;
+- ESP and XBOOTLDR discovery and mount policy;
+- exact BLS entry and artifact placement;
+- runtime `/sysroot` mount flags and write policy;
+- filesystem feature requirements and durability protocol;
+- storage migration and cross-device State transfer.

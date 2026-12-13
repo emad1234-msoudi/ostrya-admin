@@ -1,134 +1,148 @@
 # System Components and Responsibility Boundaries {#system-boundaries}
 
-## Component map
+## Component model
 
-The architecture has three primary software responsibilities. Their
-interfaces must be explicit so that repository management, installation
-management, and boot-time root assembly do not become entangled.
+Ostrya's system-management architecture separates repository operations,
+installation administration, boot-time root assembly, and external firmware
+and bootloader responsibilities.
 
-Figure: Primary component responsibilities {#component-boundaries-diagram}
+Figure: Primary component relationships {#primary-component-relationships}
 
 ```mermaid
 flowchart TB
     Admin["Ostrya-admin<br/>Rust management library"]
-    Bootup["Ostrya-bootup<br/>Boot-time root assembly"]
+    Bootup["Ostrya-bootup<br/>Initramfs boot and root assembly"]
     Repo["Ostrya<br/>Repository and content library"]
     Firmware["UEFI firmware"]
-    Loader["External bootloader"]
-    Storage["Physical storage and boot filesystems"]
+    Loader["External UEFI bootloader"]
+    Storage["Physical Storage, ESP and boot filesystems"]
 
-    Admin -->|"repository operations and content queries"| Repo
-    Bootup -->|"resolve commit and Composefs image"| Repo
-    Admin -->|"manage installation metadata, BLS entries and artifacts"| Storage
-    Bootup -->|"discover storage and assemble selected root"| Storage
+    Admin -->|"repository APIs"| Repo
+    Bootup -->|"commit and image resolution APIs"| Repo
+    Admin -->|"Sysroot, State, Deployment, BLS and artifact management"| Storage
+    Bootup -->|"discover, validate and assemble"| Storage
     Firmware --> Loader
     Loader -->|"loads selected boot artifacts"| Bootup
 ```
 
-The diagram is a responsibility overview, not a complete execution sequence
-or a specification of the bootloader-to-kernel interface.
+The diagram expresses ownership and interaction at a high level. It is not
+a complete boot sequence or a substitute for the detailed interface
+specification.
 
-## Ostrya
+## Ostrya repository library
 
-Ostrya owns repository-level functionality. Its responsibilities include
-repository objects, commits, supported remote and transfer operations,
-verification, and Composefs-related image content exposed by its APIs.
+Ostrya owns repository-level mechanisms and data, including repository
+objects, commits, supported remote and transfer operations, verification,
+and Composefs-related image content exposed by its APIs.
 
-Ostrya-admin may orchestrate higher-level upgrade and deployment workflows,
-but repository transfer and object-store semantics remain the responsibility
-of Ostrya. Ostrya-bootup consumes the repository interfaces needed to resolve
-the selected deployment's commit and image.
+Ostrya-admin orchestrates higher-level workflows such as upgrade and
+Deployment preparation, but must use Ostrya for repository operations
+rather than duplicating repository internals.
 
-The exact API surface must be verified against the pinned Ostrya source
-revision before detailed API documentation is written.
+Ostrya-bootup uses the supported Ostrya interfaces required to resolve the
+selected Deployment's Commit and Composefs image. The implementation must
+follow the actual representation at the selected Ostrya revision; it must
+not assume that an image is always a regular file at a fixed path inside the
+Commit tree.
+
+The API baseline identified for initial research is Ostrya 0.20.0 at commit
+[`43fe5f7960e47e66d665738fbd5e8c69dc701d0e`](https://github.com/growler/ostrya/commit/43fe5f7960e47e66d665738fbd5e8c69dc701d0e).
+Specific API claims still require verification against that revision.
 
 ## Ostrya-admin
 
-Ostrya-admin is a reusable Rust library for system installation management.
-It is not a CLI and it is not a permanently running service by definition.
-Applications may build command-line tools or other front ends on top of its
-public API.
+Ostrya-admin is a reusable Rust library for managing one Sysroot context per
+library instance. It is not a command-line application and is not defined
+as a permanently running service. A CLI, graphical utility, installer, or
+other front end may consume the library.
 
-One library instance manages one Sysroot context. Managing multiple
-independent Sysroots concurrently is not a requirement for a single instance;
-callers may create separate instances for separate Sysroots if supported by
-the eventual API and resource model.
+Ostrya-admin owns:
 
-Ostrya-admin is responsible for:
+- initializing, opening, inspecting, validating, and managing a Sysroot;
+- supporting both offline and online management contexts;
+- creating, inspecting, and removing States;
+- creating, preparing, activating for a future boot, retaining, and removing
+  Deployments;
+- orchestrating upgrades by using Ostrya repository APIs;
+- selecting a retained Deployment for rollback on a subsequent boot;
+- identifying the Deployment backing the currently running system;
+- runtime-sensitive management and protection of booted resources;
+- Sysroot-scoped locking, transaction coordination, and recovery;
+- creating, updating, and removing project BLS Type #1 entries;
+- managing deployment-associated UKI and PE Addon artifacts;
+- reference-aware Deployment and boot-artifact garbage collection.
 
-- Offline management of an installation that is not currently booted.
-- Online management of the running installation.
-- Physical-storage and Sysroot administration.
-- State and Deployment lifecycle.
-- Upgrade orchestration using Ostrya APIs.
-- Preparing deployments independently from selecting them for the next boot.
-- Runtime identification of the booted deployment.
-- Locking and coordination of management operations.
-- BLS entry management and deployment-to-entry associations.
-- UKI and PE Addon artifact management.
-- Deployment and artifact garbage collection.
-- Protection of booted and otherwise retained resources from unsafe cleanup.
-
-Ostrya-admin does not execute the boot-time root assembly procedure and does
-not install, build, or modify the bootloader itself.
+Ostrya-admin does not execute the initramfs root-assembly process. It must
+not install, build, replace, patch, or modify the external bootloader binary
+or its private configuration.
 
 ## Ostrya-bootup
 
-Ostrya-bootup is the component responsible for the project-controlled boot
-flow after the external boot chain has loaded the required kernel and
-initramfs environment.
+Ostrya-bootup owns the complete project-controlled boot-time process, from
+the initramfs environment through successful root assembly and
+`switch_root`.
 
-It resolves the selected deployment, validates the necessary metadata and
-references, accesses the matching Composefs image, prepares the runtime
-mounts, and performs the root transition.
+Its responsibilities include discovering and validating the required
+Physical Storage, resolving the Deployment selected for this boot, checking
+its metadata and references, resolving the associated Commit and Composefs
+image through Ostrya, preparing the final root mounts, attaching the State's
+persistent data, assembling the Deployment-specific `/etc` view, and
+performing the root transition.
 
-Ostrya-bootup does not create or remove deployments as an administrative
-lifecycle operation. It does not decide upgrade policy, perform rollback
-selection policy, manage deployment retention, or run deployment GC.
+Ostrya-bootup does not create or delete Deployments as an administrative
+operation. It does not own upgrade policy, rollback selection, retention,
+pinning, or garbage collection.
 
-Its boot-success result is scoped to completion of its own boot and root
-assembly procedure. It is not a general health verdict for all services in
-the final userspace.
+For this architecture, boot success is reached when Ostrya-bootup has
+completed its required boot procedure and root assembly, including the root
+transition. It is not a health verdict for services that start later in
+userspace.
 
-## External UEFI boot chain
+## External UEFI firmware and bootloader
 
-The current architecture targets UEFI only. The firmware and the selected
-external bootloader are outside the implementation ownership of Ostrya.
+The current supported firmware model is UEFI only. Legacy BIOS and CSM
+boot are outside the current support scope.
 
-Ostrya-admin manages the project's boot entries and deployment-associated
-boot artifacts using the applicable UAPI Boot Loader Specification
-interfaces. It must not install or modify the bootloader binary or its
-private configuration.
+The external bootloader is not installed, built, updated, or internally
+configured by either Ostrya-admin or Ostrya-bootup. The project does,
+however, manage its own boot entries and deployment-associated boot
+artifacts according to the applicable UAPI contracts.
 
-A bootloader is a compatible integration target only if it actually
-implements the relevant standard behavior and can consume the artifact
-arrangement required by the project. Standards compliance and integration
-compatibility must be verified rather than assumed.
+A compatible bootloader may be systemd-boot, the proposed Visor project, or
+another implementation. Compatibility must be demonstrated against the
+required BLS and artifact behavior; it must not be inferred from a product
+name or from partial standards support.
 
-## Responsibility matrix
+## Responsibility allocation
 
-Table: Primary responsibility allocation {#responsibility-matrix}
+Table: Primary responsibility allocation {#responsibility-allocation}
 
-| Responsibility | Ostrya | Ostrya-admin | Ostrya-bootup | External |
-| -------------- | ------- | ------------ | ------------- | -------- |
-| Repository objects and commits | Primary | Uses API | Uses API | |
-| Remote transfer and fetch | Primary API | Orchestrates | | |
-| State and Deployment lifecycle | | Primary | | |
-| Upgrade orchestration | Repository primitives | Primary | | |
-| Booted deployment detection | | Primary | Reports boot result as specified | |
-| BLS entry lifecycle | | Primary | | |
-| UKI and PE Addon lifecycle | | Primary | Consumes through boot chain | |
-| Deployment and artifact GC | | Primary | | |
-| Boot-time deployment resolution | Provides repository data | Defines metadata contract | Primary | |
-| Composefs root assembly | Provides image data | | Primary | |
-| `switch_root` | | | Primary | |
-| Bootloader installation and binary | | | | Primary |
-| Bootloader private configuration | | | | Primary |
+| Concern | Ostrya | Ostrya-admin | Ostrya-bootup | External |
+| ------- | ------- | ------------ | ------------- | -------- |
+| Repository objects and commits | Owns | Uses API | Uses API | |
+| Remote and content transfer | Provides APIs | Orchestrates | | |
+| Sysroot lifecycle | | Owns | Consumes boot context | |
+| State and Deployment lifecycle | | Owns | Resolves selected Deployment | |
+| Upgrade orchestration | Repository primitives | Owns | | |
+| Rollback selection | | Owns | Boots selected result | |
+| Booted Deployment management | | Owns detection and protection | Supplies boot result contract | |
+| BLS entry lifecycle | | Owns | | |
+| UKI and PE Addon lifecycle | | Owns | Consumes through boot chain | |
+| Deployment and artifact GC | Repository primitives as applicable | Owns system-level GC | | |
+| Boot-time Deployment resolution | Provides content | Defines metadata contract | Owns | |
+| Composefs root assembly | Provides image content | | Owns | |
+| Root transition | | | Owns | |
+| Bootloader installation and binary | | | | Owns |
+| Bootloader-private configuration | | | | Owns |
 
-## Boundary rule
+## Boundary invariants
 
-When an operation crosses component boundaries, the component that owns the
-policy must remain distinct from the component that performs the mechanism.
-For example, Ostrya-admin may prepare and activate a deployment for a future
-boot, while Ostrya-bootup performs the boot-time resolution and root
-assembly for whichever deployment the boot chain selected.
+- Repository object semantics remain in Ostrya.
+- System installation lifecycle policy remains in Ostrya-admin.
+- The selected Deployment's boot-time resolution and root assembly remain
+  in Ostrya-bootup.
+- The external bootloader remains externally owned.
+- BLS entry and project artifact management do not imply bootloader
+  installation or ownership.
+- A component may expose a contract to another component without taking
+  over that component's responsibilities.

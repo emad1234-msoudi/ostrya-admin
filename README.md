@@ -1,74 +1,65 @@
 # Ostrya System Management Architecture
 
-This repository is the architecture and design documentation for the Ostrya
-system-management project.
+This repository is the public architecture-documentation home for the system
+management layer built around the Ostrya repository library and Composefs-based
+operating-system images.
 
-Its purpose is to define, review, and progressively specify the architecture
-of two cooperating components:
+The architecture describes two cooperating components:
 
-- **Ostrya-admin** — a Rust library for managing an installed system's
-  physical storage, states, deployments, upgrades, boot entries, boot
-  artifacts, runtime state, locking, and garbage collection.
+- **Ostrya-admin** — a Rust library for managing an installation's Sysroot,
+  States, Deployments, upgrade and rollback lifecycle, runtime state, boot
+  entries, boot artifacts, locking, and garbage collection.
 - **Ostrya-bootup** — the boot-time component responsible for resolving the
-  selected deployment and assembling the final Composefs-based root
-  filesystem before transferring control to it.
+  selected Deployment and completing the boot and Composefs root-assembly
+  process from initramfs through `switch_root`.
 
-The project builds on the repository and image capabilities provided by the
-[Ostrya library](https://github.com/growler/ostrya). It does not intend to
-reimplement repository storage or object management unnecessarily.
+The system uses the **Ostrya** library for repository and content operations.
+The management architecture orchestrates those capabilities rather than
+reimplementing repository internals.
 
-## Project status
+## Repository status
 
-**This repository is currently the architecture documentation home for the
-project.** It is not yet a complete implementation, and the documents must not
-be interpreted as evidence that every described capability already exists in
-working code.
+This repository currently contains architecture documentation and design
+material. It is not, by itself, evidence that the documented system has been
+implemented. The Architecture Design Specification (ADS) is developed
+incrementally and remains subject to review.
 
-The architecture is being specified incrementally. Confirmed decisions,
-proposals, externally defined requirements, implementation notes, and
-unresolved questions must remain distinguishable throughout the documentation.
-
-The initial documentation establishes the project purpose, scope, component
-boundaries, design principles, and terminology. Detailed subsystem
-specifications will be added in reviewed stages.
+The documents distinguish owner-confirmed architectural decisions, project
+requirements, externally specified behavior, verified upstream behavior,
+proposals, and unresolved questions. A proposal or open question must not
+be treated as an accepted requirement.
 
 ## Documentation
 
-The primary English architecture document is maintained under
-[`docs/en/index.md`](docs/en/index.md) and assembled with
-[DocBake](https://github.com/docbake/docbake).
-
-The documentation is organized so that individual specifications can be
-reviewed and revised independently, while the root document assembles them
-into a coherent architecture.
+The canonical English DocBake entry point is
+[`docs/en/index.md`](docs/en/index.md). The approved document taxonomy and
+package sequence are recorded in
+[`skills/agents/documentation-structure.md`](skills/agents/documentation-structure.md).
+The repository uses the authoring rules in
+[`skills/docbake-docs/SKILL.md`](skills/docbake-docs/SKILL.md).
 
 ## Contributing
 
-Contributions are welcome. We welcome:
+Contributions are welcome, including architecture reviews, technical research,
+design improvements, missing-scenario reports, prototypes, tests, and
+implementation work. A contribution does not need to include code: a
+well-supported architecture review or improvement proposal is valuable.
 
-- Architecture reviews and design feedback.
-- Corrections to technical claims and standards references.
-- Suggestions that improve correctness, safety, clarity, or maintainability.
-- Identification of missing requirements, edge cases, and failure scenarios.
-- Documentation improvements.
-- Implementation work that follows the reviewed architecture.
-- Prototypes and experiments that provide evidence for or against a design.
+Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md)
+before making substantial changes.
 
-Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting a change.
-For substantial architectural changes, explain the problem, rationale,
-alternatives, compatibility impact, and relevant references.
+## Architectural authority
 
-A proposal or discussion is welcome even when it is not accompanied by code.
-No contribution is assumed to be accepted until it has been reviewed.
+Accepted project decisions define Ostrya's intended design. External
+standards define their own normative requirements, and upstream projects
+define their own APIs and implementation behavior. Project-specific choices
+must not be attributed to an external standard, and upstream behavior must
+not be claimed without evidence.
 
-## Important distinction
-
-This repository documents the intended architecture. The authoritative
-behavior of external projects and standards remains defined by their own
-documentation and specifications. Where this project makes a deliberate
-architectural choice, that choice must be identified as a project decision
-rather than attributed to an external standard.
+The detailed ADS, specifications, and accepted decision records form the
+authoritative description of this project's architecture as they are
+completed and approved.
 
 ## License
 
-This repository is distributed under the MIT License. See [LICENSE](LICENSE).
+This repository is distributed under the MIT License. See [`LICENSE`](LICENSE).
