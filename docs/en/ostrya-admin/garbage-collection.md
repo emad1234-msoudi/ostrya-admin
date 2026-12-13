@@ -1,4 +1,4 @@
-# Garbage Collection {#garbage-collection}
+# Garbage Collection {#admin-garbage-collection}
 
 ## Purpose
 
