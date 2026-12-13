@@ -2,7 +2,7 @@
 title: Ostrya System Management Architecture
 subtitle: Core architecture, administrative subsystem, and bootup design
 author: Ostrya Project
-version: 0.3.0-draft
+version: 0.4.0-draft
 lang: en-US
 date: 2026-12-13
 ---
@@ -44,4 +44,12 @@ and reference projects.
 ## [etc and var Preparation](ostrya-bootup/etc-and-var.md)
 ## [Final Root Transition](ostrya-bootup/switch-root.md)
 ## [Boot Result, Success Boundary, and Errors](ostrya-bootup/boot-result-and-errors.md)
+# [Specifications](specifications/storage-layout.md)
+## [Deployment Metadata Format](specifications/deploy-toml.md)
+## [State and Deployment Identity](specifications/deployment-identity.md)
+## [Boot Artifact Format](specifications/boot-artifact-format.md)
+## [BLS Type #1 Entry Format](specifications/bls-entry-format.md)
+## [Admin/Bootup Contract](specifications/admin-bootup-contract.md)
+## [GC Reference Model](specifications/gc-reference-model.md)
+## [Sysroot Lock Protocol](specifications/lock-protocol.md)
 :::
