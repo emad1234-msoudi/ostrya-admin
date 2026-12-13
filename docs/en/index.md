@@ -1,8 +1,8 @@
 ---
 title: Ostrya System Management Architecture
-subtitle: Architecture foundation and component design
+subtitle: Architecture foundation and core system model
 author: Ostrya Project
-version: 0.1.0-draft
+version: 0.2.0-draft
 lang: en-US
 date: 2026-12-13
 ---
@@ -23,4 +23,10 @@ detailed subsystem specifications and implementation.
 # [System Components and Responsibility Boundaries](architecture/system-boundaries.md)
 # [Architecture Principles](architecture/principles.md)
 # [Terminology and Status Model](architecture/terminology.md)
+# [System Model](architecture/system-model.md)
+# [Physical Storage and Sysroot](architecture/physical-storage.md)
+# [State and Deployment Model](architecture/state-and-deployment-model.md)
+# [Boot Architecture](architecture/boot-architecture.md)
+# [Boot Flow and Root Assembly](architecture/boot-flow.md)
+# [libostree Reference Model](architecture/ostree-reference-model.md)
 :::
