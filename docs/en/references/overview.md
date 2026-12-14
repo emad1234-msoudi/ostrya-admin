@@ -49,8 +49,8 @@ beside the claim when multiple sources are involved:
 - **Exact location:** the relevant section, heading, API symbol, source file, or
   configuration example supporting the claim.
 - **Claim boundary:** whether the statement is an external normative
-  requirement, observed upstream implementation behavior, project policy, or
-  an unverified compatibility hypothesis.
+  requirement, observed upstream implementation behavior, project policy, or an
+  unverified compatibility hypothesis.
 
 A review date records when the source was inspected; it is not a release date
 and does not make a mutable source immutable. When implementation depends on
