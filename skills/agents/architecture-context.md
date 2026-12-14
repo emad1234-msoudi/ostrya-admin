@@ -6,13 +6,15 @@ specification, or verification against upstream sources.
 
 ## 1. Project purpose
 
-Ostrya is an immutable Linux operating-system architecture built around the Ostrya
-repository library and Composefs images. This repository documents two components:
+Ostrya is an immutable Linux operating-system architecture built around the
+Ostrya repository library and Composefs images. This repository documents two
+components:
 
 - **Ostrya-admin** — a Rust library for managing an installed system and its
   lifecycle through a Sysroot.
-- **Ostrya-bootup** — the boot-time component that resolves the selected Deployment
-  and assembles the final Composefs root, from initramfs through the root transition.
+- **Ostrya-bootup** — the boot-time component that resolves the selected
+  Deployment and assembles the final Composefs root, from initramfs through the
+  root transition.
 
 Documentation is developed before implementation. Never imply that a described
 feature is implemented without evidence.
@@ -33,9 +35,10 @@ Verify exact APIs against that revision before documenting them.
 
 Ostrya-admin is a Rust library, not a CLI or a permanently running daemon. One
 OstryaAdmin instance manages one Sysroot. Its responsibilities include Sysroot,
-State, and Deployment lifecycle; upgrade preparation through Ostrya APIs; explicit
-next-boot activation and rollback; runtime identity and protection; locking and
-transactions; BLS Type #1 entry and boot-artifact lifecycle; and system-level GC.
+State, and Deployment lifecycle; upgrade preparation through Ostrya APIs;
+explicit next-boot activation and rollback; runtime identity and protection;
+locking and transactions; BLS Type #1 entry and boot-artifact lifecycle; and
+system-level GC.
 
 Preparing a Deployment does not implicitly activate it. Switching Deployments
 requires a reboot; the running root is not replaced in place.
@@ -43,16 +46,17 @@ requires a reboot; the running root is not replaced in place.
 ### Ostrya-bootup
 
 Ostrya-bootup owns early boot and final root assembly. It resolves the selected
-Deployment, validates required metadata and resources, resolves the Composefs image
-through Ostrya, prepares the root, attaches State-persistent data, constructs the
-Deployment-specific `/etc` view, and performs the root transition.
+Deployment, validates required metadata and resources, resolves the Composefs
+image through Ostrya, prepares the root, attaches State-persistent data,
+constructs the Deployment-specific `/etc` view, and performs the root
+transition.
 
-It does not create or delete Deployments, fetch normal upgrades, choose Default or
-Pending policy, perform rollback, manage BLS entries, or run GC.
+It does not create or delete Deployments, fetch normal upgrades, choose Default
+or Pending policy, perform rollback, manage BLS entries, or run GC.
 
 Boot success means the required boot procedure and root assembly completed,
-including transition to the final root. Later userspace service health is outside
-this success boundary unless the owner changes the decision.
+including transition to the final root. Later userspace service health is
+outside this success boundary unless the owner changes the decision.
 
 ### External UEFI Boot Manager
 
@@ -102,35 +106,35 @@ State-owned persistent data.
 - A State may exist with no Deployments.
 
 A Deployment has an identity independent of its Commit. Multiple Deployments may
-reference the same Ostrya Commit. Do not impose a one-Deployment-per-Commit rule.
-Each Deployment has `deploy.toml`; its final schema, path grammar, and integrity
-model remain to be specified.
+reference the same Ostrya Commit. Do not impose a one-Deployment-per-Commit
+rule. Each Deployment has `deploy.toml`; its final schema, path grammar, and
+integrity model remain to be specified.
 
 Each Deployment owns private `etc/` upper data. The image's `/usr/etc` is the
 lower view. A new Deployment receives a copy of the selected source Deployment's
 `etc/` upper during creation, not during boot. The project does not adopt
 OSTree's three-way `/etc` merge.
 
-**Confirmed workdir decision:** each State contains one persistent
-`.etc-work/` directory for its active OverlayFS `/etc` workdir. It is
-Physical Storage management data, not runtime storage. The State's
-`.etc-work/` and the selected Deployment's `etc/` upper must be on the same
-filesystem. A workdir must not be used by concurrent overlay mounts. Detailed
-lifecycle and recovery rules belong in the canonical Bootup and storage documents.
+**Confirmed workdir decision:** each State contains one persistent `.etc-work/`
+directory for its active OverlayFS `/etc` workdir. It is Physical Storage
+management data, not runtime storage. The State's `.etc-work/` and the selected
+Deployment's `etc/` upper must be on the same filesystem. A workdir must not be
+used by concurrent overlay mounts. Detailed lifecycle and recovery rules belong
+in the canonical Bootup and storage documents.
 
-Exact persistent mount handling for paths such as `/home`, `/root`, and
-`/opt` must be specified rather than guessed.
+Exact persistent mount handling for paths such as `/home`, `/root`, and `/opt`
+must be specified rather than guessed.
 
 ## 5. Deployment lifecycle and protection
 
-Ostrya-admin manages offline and online lifecycle operations, including creation,
-preparation, upgrade, activation for a later boot, rollback selection, retention,
-pinning, and GC, subject to safety rules.
+Ostrya-admin manages offline and online lifecycle operations, including
+creation, preparation, upgrade, activation for a later boot, rollback selection,
+retention, pinning, and GC, subject to safety rules.
 
-GC must protect the booted and next-boot Deployments, retained or pinned rollback
-Deployments, active transactions and recovery resources, and all referenced
-Commits, Composefs images, configuration data, BLS entries, UKIs, and Addons.
-Repository-object deletion remains Ostrya's responsibility.
+GC must protect the booted and next-boot Deployments, retained or pinned
+rollback Deployments, active transactions and recovery resources, and all
+referenced Commits, Composefs images, configuration data, BLS entries, UKIs, and
+Addons. Repository-object deletion remains Ostrya's responsibility.
 
 Do not reduce lifecycle or protection to a single ambiguous Deployment status.
 Use the canonical terminology and GC specification; do not infer unresolved
@@ -144,11 +148,11 @@ The baseline boot-artifact model separates:
 2. independently stored Initramfs PE Addon artifacts;
 3. a Deployment BLS Type #1 entry referencing its selected artifacts.
 
-Multiple Deployments may share Kernel and/or Initramfs artifacts. Exact identity,
-metadata, signatures, compatibility checks, BLS profile, and artifact GC belong
-in the relevant component and specification documents. UAPI requirements,
-Boot Manager implementation behavior, and stricter Ostrya project policy must
-remain distinct.
+Multiple Deployments may share Kernel and/or Initramfs artifacts. Exact
+identity, metadata, signatures, compatibility checks, BLS profile, and artifact
+GC belong in the relevant component and specification documents. UAPI
+requirements, Boot Manager implementation behavior, and stricter Ostrya project
+policy must remain distinct.
 
 ## 7. Architectural principles
 
@@ -158,7 +162,8 @@ remain distinct.
 - Separate Deployment preparation from next-boot activation.
 - Switching Deployments requires reboot.
 - Support offline and online administration under one coherent safety model.
-- Protect live and retained resources through explicit references and transactions.
+- Protect live and retained resources through explicit references and
+  transactions.
 - Target ext4 and Btrfs without mandatory Btrfs-only features.
 - Record unknowns instead of inventing implementation details.
 
@@ -168,14 +173,14 @@ remain distinct.
 - Ostrya 0.20.0 baseline:
   https://github.com/growler/ostrya/commit/43fe5f7960e47e66d665738fbd5e8c69dc701d0e
 - Ostrya documentation: https://growler.github.io/ostrya/
-- libostree: https://github.com/ostreedev/ostree and https://ostreedev.github.io/ostree/
+- libostree: https://github.com/ostreedev/ostree and
+  https://ostreedev.github.io/ostree/
 - UAPI Linux File System Hierarchy:
   https://uapi-group.org/specifications/specs/linux_file_system_hierarchy/
 - UAPI Boot Loader Specification:
   https://uapi-group.org/specifications/specs/boot_loader_specification/
 - UAPI Unified Kernel Image:
   https://uapi-group.org/specifications/specs/unified_kernel_image/
-- Linux OverlayFS:
-  https://docs.kernel.org/filesystems/overlayfs.html
+- Linux OverlayFS: https://docs.kernel.org/filesystems/overlayfs.html
 
 These are starting points, not proof that a specific claim has been verified.
