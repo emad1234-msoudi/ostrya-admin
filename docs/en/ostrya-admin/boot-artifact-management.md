@@ -49,32 +49,33 @@ The artifact model must distinguish at least:
 - hash of the initramfs payload section;
 - hash of the complete UKI PE file;
 - hash of the complete Addon PE file;
-- metadata identity, including `.osrel`, `.uname`, and relevant sections;
+- target architecture, external kernel/initramfs compatibility record, and final signature identity;
 - signature identity and signing policy.
 
 A payload hash alone is insufficient to prove that two complete PE files are
 interchangeable. Reuse decisions must account for architecture, metadata,
 section layout, compatibility, and signature policy.
 
-The final identity scheme must also decide whether a UKI is reusable when its
-`.linux` payload is identical but OS metadata or signatures differ. Similarly,
-matching `.uname` strings alone must not be treated as proof that an Addon is
-compatible with every Kernel carrying that release string.
+Artifact reuse must compare final signed PE bytes, relevant payload identity,
+target architecture, and the external compatibility record. A matching kernel
+release string alone is not proof of byte-level or ABI compatibility.
 
 ## Creation and validation
 
 For a new or changed Kernel payload, Admin must determine whether a compatible,
-valid UKI already exists. If not, the project build pipeline must produce the
-required UKI and validate its PE structure and required sections.
+valid UKI already exists. If not, the build pipeline produces it; Admin
+validates the `.linux` payload section, signs the completed PE image, and
+validates the resulting signature before publication.
 
 For a new or changed Initramfs payload, Admin must determine whether a
-compatible, valid Addon already exists. If not, the build pipeline must produce
-the PE Addon and validate its PE structure and required sections.
+compatible, valid Addon already exists. If not, the build pipeline produces it;
+Admin validates the `.initrd` payload section, signs the completed PE image,
+and validates the resulting signature before publication.
 
-Before associating artifacts with a Deployment, validation must cover the
-applicable architecture, payload and file hashes, section presence/absence,
-metadata, kernel/initramfs compatibility, signing state, and storage readability
-by the supported boot chain.
+Before associating artifacts with a Deployment, validation must cover the BLS
+architecture, payload and final-file hashes, exact UAPI payload-section sets,
+external kernel/initramfs compatibility evidence, successful signatures, and
+storage readability by the supported boot chain.
 
 The exact build toolchain and whether Admin invokes a separate artifact-builder
 interface remain open. Admin owns lifecycle and publication, not necessarily the
@@ -105,10 +106,10 @@ or recovery record requires it.
 
 ## Secure Boot and signatures
 
-UKI and Addon signature policy must be defined for the supported Secure Boot
-configurations. The design must distinguish the signature on each PE file from
-the integrity of BLS entries and the trustworthiness of Deployment selection
-options.
+Ostrya-admin must sign both the Kernel UKI and Initramfs Addon under the
+configured signing policy before they can be published as bootable artifacts.
+The design must distinguish each PE signature from the integrity of BLS entries
+and the trustworthiness of Deployment selection options.
 
 The selected systemd-stub or alternative consumer's actual PE Addon validation
 behavior must be verified by version and test. UAPI's definition of the BLS
@@ -136,11 +137,9 @@ Primary references:
 
 ## Open questions
 
-- What exact PE sections and metadata are required or forbidden in each
-  artifact?
 - What is the canonical identity key and filename for each artifact type?
 - How are signing keys, signatures, and key rotation represented?
-- What compatibility evidence beyond `.uname` is required?
+- What external compatibility evidence is required before pairing a kernel and initramfs?
 - Which tool or API builds the UKI and Addon, and which component owns that tool
   invocation?
 - Which bootloader/stub versions are supported and tested?

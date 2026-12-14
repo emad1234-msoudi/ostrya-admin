@@ -30,7 +30,7 @@ required for an image to qualify as a UKI. Other sections include optional OS
 release metadata, command line, initrd, microcode, device tree, kernel release,
 SBAT, and TPM PCR-related metadata.
 
-The Ostrya Kernel UKI profile contains exactly one PE section: `.linux`.
+The Ostrya Kernel UKI profile contains exactly one UAPI payload section: `.linux`.
 `.osrel`, `.uname`, `.cmdline`, `.initrd`, and all other optional sections are
 absent. This is intentionally narrower than UAPI.5, which requires `.linux` but
 allows additional sections.
@@ -59,7 +59,7 @@ initramfs compatibility is validated by Ostrya-admin using build inputs and an
 external compatibility record before association. The UAPI conditional
 `.uname` matching rule therefore does not participate in the current profile.
 
-The Ostrya Initramfs Addon profile contains exactly one section: `.initrd`.
+The Ostrya Initramfs Addon profile contains exactly one UAPI resource section: `.initrd`.
 It omits `.linux`, `.uname`, `.cmdline`, and all other optional sections. The
 per-Deployment kernel command line is carried only by the BLS Type #1 `options`
 field, as defined by the [BLS Entry Format](bls-entry-format.md).
@@ -133,8 +133,7 @@ resources](https://uapi-group.org/specifications/specs/boot_loader_specification
 
 - Artifact IDs, naming, directories, and sidecar metadata.
 - UKI and Addon build pipeline and reproducibility requirements.
-- Whether both artifacts carry and validate `.uname`.
-- Kernel command-line source and composition.
+- Kernel command-line grammar and Boot Manager handling of BLS `options`.
 - Signature, Secure Boot, SBAT, and PCR profile.
 - Visor interoperability test for `uki` plus `.addon.efi`.
 - Artifact publication and rollback protocol.

@@ -33,7 +33,7 @@ Figure: System boot and root assembly {#system-boot-sequence}
 flowchart TD
     A["UEFI firmware"] --> B["External UEFI Boot Manager"]
     B --> C["BLS Type #1 entry"]
-    C --> D["Kernel UKI and PE Addon"]
+    C --> D["Kernel UKI (.linux) + PE Addon (.initrd)"]
     D --> E["Kernel and initramfs"]
     E --> F["Ostrya-bootup"]
     F --> G["Resolve selected Deployment and State"]
