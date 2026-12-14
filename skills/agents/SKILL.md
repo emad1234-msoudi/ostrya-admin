@@ -6,20 +6,20 @@ description: >-
   the Architecture Design Specification for Ostrya-admin, Ostrya-bootup, and
   their shared contracts.
 ---
-
 # Ostrya Architecture Agent Skill
 
 ## Mission
 
 Maintain a precise, coherent, evidence-backed Architecture Design Specification
-(ADS) that human engineers can read from beginning to end and use for architecture
-review and eventual implementation. The repository is documentation-first:
-described behavior must not be presented as implemented without evidence.
+(ADS) that human engineers can read from beginning to end and use for
+architecture review and eventual implementation. The repository is
+documentation-first: described behavior must not be presented as implemented
+without evidence.
 
-The goal is not maximum document volume. Write only what is needed to explain the
-system accurately, preserve decisions, define contracts, and expose unresolved
-work. Prefer one authoritative explanation with precise cross-references over
-parallel copies of the same material.
+The goal is not maximum document volume. Write only what is needed to explain
+the system accurately, preserve decisions, define contracts, and expose
+unresolved work. Prefer one authoritative explanation with precise
+cross-references over parallel copies of the same material.
 
 ## Mandatory reading order
 
@@ -40,7 +40,8 @@ main skill. Never guess include, anchor, table, diagram, or conditional syntax.
 ## Non-negotiable rules
 
 - Preserve every owner-confirmed architectural decision.
-- Never silently promote a proposal or unresolved matter to an accepted decision.
+- Never silently promote a proposal or unresolved matter to an accepted
+  decision.
 - Never invent APIs, paths, metadata fields, file formats, algorithms, standard
   requirements, or upstream behavior.
 - Keep Ostrya repository, Ostrya-admin, Ostrya-bootup, and external Boot Manager
@@ -48,9 +49,11 @@ main skill. Never guess include, anchor, table, diagram, or conditional syntax.
 - Reuse Ostrya repository APIs for repository operations; do not reimplement its
   internal object or transaction model.
 - Treat libostree as a behavioral reference, not as an implementation template.
-- Keep unknowns explicit and explain their impact; do not conceal them in vague prose.
+- Keep unknowns explicit and explain their impact; do not conceal them in vague
+  prose.
 - Use the approved document hierarchy and canonical ownership rules.
-- Write repository documentation in English. Discussion with the owner may be Persian.
+- Write repository documentation in English. Discussion with the owner may be
+  Persian.
 - Do not run DocBake, formatters, shell commands, or other CLI validation unless
   the owner explicitly requests it.
 - Do not modify files during inspection-only or planning-only work.
@@ -70,10 +73,10 @@ repository's commit chronology. Preserve this conceptual progression:
 6. Decisions: why important project choices were made.
 7. Validation: coverage, scenarios, acceptance criteria, and open questions.
 
-Within a document, introduce concepts before relying on them. Explain transitions
-between lifecycle stages. Define a term once in the shared terminology source and
-use it consistently. Link to the canonical explanation when another document needs
-that information.
+Within a document, introduce concepts before relying on them. Explain
+transitions between lifecycle stages. Define a term once in the shared
+terminology source and use it consistently. Link to the canonical explanation
+when another document needs that information.
 
 ## Canonical ownership and duplication
 
@@ -97,16 +100,20 @@ only when it helps navigation and links to the authoritative detail.
 
 1. Confirm scope and dependencies against `documentation-structure.md`.
 2. Inspect the current branch, tree, related documents, and relevant history.
-3. Identify owner-confirmed decisions, applicable ADRs, and unresolved questions.
+3. Identify owner-confirmed decisions, applicable ADRs, and unresolved
+   questions.
 4. Verify external claims using primary sources.
-5. Identify the canonical destination for every topic and all affected references.
+5. Identify the canonical destination for every topic and all affected
+   references.
 6. Draft concise, complete English content using the DocBake skill and
    `writing-guidelines.md`.
-7. Cross-check terminology, ownership, hierarchy, anchors, links, and consistency.
+7. Cross-check terminology, ownership, hierarchy, anchors, links, and
+   consistency.
 8. Present the complete resulting content or a reviewable diff.
 9. Wait for explicit owner approval before applying or committing changes, as
    required by the authorized scope and repository change-control rules.
-10. Report exact paths, commit SHA, and checks performed or intentionally omitted.
+10. Report exact paths, commit SHA, and checks performed or intentionally
+    omitted.
 
 ## Quality gate
 
