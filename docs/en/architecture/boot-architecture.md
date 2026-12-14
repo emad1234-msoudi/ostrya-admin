@@ -69,15 +69,15 @@ Image](https://uapi-group.org/specifications/specs/unified_kernel_image/).
 
 ## UKI project profile
 
-The Ostrya Kernel UKI profile contains exactly one payload section: `.linux`.
-It deliberately omits `.osrel`, `.uname`, `.initrd`, and `.cmdline`. The UKI
+The Ostrya Kernel UKI profile contains exactly one payload section: `.linux`. It
+deliberately omits `.osrel`, `.uname`, `.initrd`, and `.cmdline`. The UKI
 therefore carries the kernel, but not the initramfs, OS metadata, or a baked-in
 kernel command line.
 
 This is a project profile, not a general UKI requirement. UAPI.5 requires
-`.linux` for a UKI and makes other sections optional. The target EFI architecture
-is recorded in the BLS entry's `architecture` key rather than duplicated in UKI
-metadata.
+`.linux` for a UKI and makes other sections optional. The target EFI
+architecture is recorded in the BLS entry's `architecture` key rather than
+duplicated in UKI metadata.
 
 ## Initramfs PE Addon project profile
 
