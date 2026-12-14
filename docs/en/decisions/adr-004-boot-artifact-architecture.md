@@ -19,10 +19,13 @@ The baseline architecture separates three layers:
 3. Deployment Boot Layer: a BLS Type #1 entry associating a Deployment with its
    Kernel UKI and Initramfs PE Addon.
 
-The project profile uses the UAPI Type #1 uki key for the UKI and extra for the
-PE Addon reference. The UKI contains .linux. The Addon does not contain .linux
-and carries the .initrd payload required by the profile. Multiple Deployments
-may share artifacts when full compatibility and identity policy permits it.
+The project profile uses the UAPI Type #1 `uki` key for the Kernel UKI and
+`extra` for its PE Addon. The Kernel UKI contains exactly `.linux`; the PE
+Addon contains exactly `.initrd`. Neither artifact contains `.osrel`, `.uname`,
+or `.cmdline`. The BLS entry carries target `architecture` and the kernel
+command line through `options`. Ostrya-admin signs both finalized PE artifacts
+before publication. Multiple Deployments may share artifacts when full
+compatibility and identity policy permits it.
 
 ## Alternatives considered
 
@@ -36,9 +39,10 @@ lifecycle separate from Deployment identity.
 ## Consequences
 
 UAPI defines the format facilities, but the actual Boot Manager and EFI stub
-must be tested together. The exact PE section allowlist, artifact identity,
-signing, SBAT, PCR, command-line composition, and supported consumer versions
-remain open. Visor compatibility is not established by direct UKI launch alone.
+must be tested together. The artifact section profile and command-line placement are fixed by this
+decision. Artifact identity, signing-key trust and lifecycle, SBAT/PCR policy,
+and supported consumer versions remain open. Visor compatibility is not
+established by direct UKI launch alone.
 
 ## Related documents
 

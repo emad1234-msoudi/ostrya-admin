@@ -68,26 +68,28 @@ Image](https://uapi-group.org/specifications/specs/unified_kernel_image/).
 
 ## UKI project profile
 
-The current project profile intends the Kernel UKI to carry the kernel payload
-in `.linux`. The base UKI is intended to omit embedded `.initrd` and `.cmdline`
-sections so that the initramfs and deployment selection remain separately
-associated through the BLS entry and PE Addon mechanism.
+The Ostrya Kernel UKI profile contains exactly one payload section: `.linux`.
+It deliberately omits `.osrel`, `.uname`, `.initrd`, and `.cmdline`. The UKI
+therefore carries the kernel, but not the initramfs, OS metadata, or a baked-in
+kernel command line.
 
-These are project profile decisions, not general UKI requirements. The final
-profile must specify required and forbidden PE sections, metadata, architecture,
-compatibility, signature policy, and validation rules.
+This is a project profile, not a general UKI requirement. UAPI.5 requires
+`.linux` for a UKI and makes other sections optional. The target EFI architecture
+is recorded in the BLS entry's `architecture` key rather than duplicated in UKI
+metadata.
 
 ## Initramfs PE Addon project profile
 
-The Initramfs artifact is a PE Addon containing the initramfs payload in
-`.initrd`. The current project profile excludes a kernel payload section from
-the Addon. The planned `.uname` metadata relationship is intended to constrain
-kernel compatibility, but a matching release string alone must not be treated as
-proof of byte-level or ABI compatibility.
+The Initramfs artifact is a PE Addon containing exactly one payload section:
+`.initrd`. It excludes `.linux`, `.uname`, `.cmdline`, and other optional
+sections. Kernel/initramfs compatibility is validated by Ostrya-admin using
+build inputs and compatibility data external to the PE sections; `.uname` is not
+part of the current profile.
 
-The exact section requirements, metadata, signature policy, compatibility
-checks, and systemd-stub or alternative consumer behavior require a dedicated
-specification and tests against the actual supported integration.
+Ostrya-admin signs both finalized PE artifacts before publication. The exact
+signing backend, trust roots, key custody, rotation, and revocation policy
+remain part of the security design. The actual Boot Manager and EFI-stub
+consumer behavior must still be tested.
 
 ## Artifact identity and reuse
 

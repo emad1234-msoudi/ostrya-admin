@@ -31,9 +31,12 @@ Addon to be accepted under the specified behavior.
 ## Ostrya project profile
 
 The project baseline uses a Kernel UKI and a separate Initramfs PE Addon. The
-current profile requires .linux in the UKI, forbids .initrd and .cmdline in the
-UKI, requires .initrd in the Addon, and forbids .linux in the Addon. The project
-intends to use .uname as a compatibility constraint.
+Kernel UKI contains exactly `.linux`; it omits `.osrel`, `.uname`, `.initrd`, and
+`.cmdline`. The Initramfs Addon contains exactly `.initrd` and omits `.linux`,
+`.uname`, `.cmdline`, and other optional sections. Architecture metadata remains
+in BLS rather than being duplicated in a UKI section. Ostrya-admin validates
+kernel/initramfs compatibility using build inputs and external compatibility
+data, then signs both finalized PE artifacts before publication.
 
 These project-specific section rules must be validated against the actual EFI
 stub/Addon consumer and Secure Boot configuration. UAPI.5 alone does not prove

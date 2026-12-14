@@ -27,20 +27,19 @@ reuse.
 
 ## Project profile
 
-The current project profile intends:
+The accepted Ostrya artifact profile is deliberately minimal:
 
-- the Kernel UKI to contain a `.linux` section;
-- the Kernel UKI to omit embedded `.initrd` and `.cmdline` sections;
-- the Initramfs PE Addon to contain `.initrd`;
-- the Initramfs Addon not to contain `.linux`;
-- `.uname` metadata to be used as one compatibility constraint;
-- a Deployment BLS entry to reference the UKI and Addon through the UAPI-defined
-  BLS fields.
+- the Kernel UKI contains exactly `.linux`;
+- the Kernel UKI omits `.osrel`, `.uname`, `.initrd`, and `.cmdline`;
+- the Initramfs PE Addon contains exactly `.initrd`;
+- the Addon omits `.linux`, `.uname`, `.cmdline`, and other optional sections;
+- BLS carries the target `architecture` and per-Deployment kernel command line
+  through `options`;
+- Ostrya-admin signs both finalized PE artifacts before publication.
 
 These are project profile choices, not universal requirements of every UKI or PE
-file. The final Boot Artifact Format specification must define the complete
-allowed and required section sets and validate them against the actual boot
-chain.
+file. UAPI supports a broader set of sections; Ostrya intentionally uses only
+the sections needed by its current boot contract.
 
 ## Artifact identity
 

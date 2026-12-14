@@ -8,10 +8,18 @@ overview, not the detailed Bootup procedure or a mount-table specification.
 
 ## Boot chain
 
-The external UEFI Boot Manager selects a project boot entry and loads the
-associated Kernel UKI and Initramfs PE Addon. The kernel enters the initramfs
-environment, where Ostrya-bootup resolves the selected Deployment and assembles
-its runtime root.
+The external UEFI Boot Manager selects a BLS Type #1 entry, reads its
+`architecture` and `options` fields, loads the referenced Kernel UKI, and makes
+the referenced PE Addon available through the companion-resource mechanism
+supported by that Boot Manager and EFI stub. The UKI supplies the kernel from
+`.linux`; the Addon supplies the initramfs from `.initrd`. The kernel enters
+the initramfs environment, where Ostrya-bootup resolves the selected Deployment
+and assembles its runtime root.
+
+The Kernel UKI is a UEFI executable and may technically be invoked directly.
+However, without the companion Initramfs Addon it does not provide the complete
+boot inputs required by the defined Ostrya boot contract. This is a project
+contract, not a claim that a UKI without `.initrd` is universally non-executable.
 
 Ostrya-admin manages the project's BLS Type #1 entries and associated boot
 artifacts. It does not install, build, patch, configure, or modify the external

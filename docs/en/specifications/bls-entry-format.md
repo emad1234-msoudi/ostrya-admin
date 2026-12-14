@@ -39,9 +39,9 @@ The entry must:
 - use `uki` to reference the Deployment's selected UKI;
 - use exactly one `extra` key referencing its selected PE Addon;
 - include a human-readable `title`;
-- identify target architecture through validated artifact metadata and, where
-  used, the UAPI `architecture` key;
-- provide exactly one effective Deployment selector to the kernel;
+- identify the target EFI architecture with the UAPI `architecture` key;
+- provide the kernel command line, including exactly one effective Deployment
+  selector, through `options`;
 - reference only artifacts already published and validated.
 
 The `uki` key supplies UKI semantics in a Type #1 entry. The project profile
@@ -67,19 +67,16 @@ The project may use these keys where their semantics are required and verified:
 - `extra` — local PE Addon path(s);
 - `options` — kernel parameters, subject to command-line composition.
 
-The exact required/optional profile for `version`, `machine-id`, `sort-key`, and
-`architecture` remains TBD. The project must not invent a machine-id merely to
-populate the field.
+The project profile requires `architecture` and `options`. The exact required
+or optional status of `version`, `machine-id`, and `sort-key` remains TBD. The
+project must not invent a machine-id merely to populate the field.
 
-The final command-line rule is in [Admin/Bootup
-Contract](admin-bootup-contract.md). UAPI defines `options` as kernel parameters
-to pass to the kernel and permits multiple occurrences. With UKIs, the effective
-command line also depends on the UKI stub and Secure Boot policy. The project
-must not assume that arbitrary BLS `options` override an embedded UKI
-`.cmdline`.
-
-Reference: [systemd-stub — embedded command-line
-behavior](https://www.freedesktop.org/software/systemd/man/255/systemd-stub.html).
+The per-Deployment kernel command line is stored in the BLS `options` field.
+The Ostrya UKI profile forbids an embedded `.cmdline` section, so there is no
+embedded project command line to merge or override. The selected Boot Manager
+must pass `options` according to its verified UAPI.1 implementation and the
+platform's Secure Boot policy. Grammar, duplicate handling, and escaping remain
+defined by the Admin/Bootup contract.
 
 ## Path rules
 

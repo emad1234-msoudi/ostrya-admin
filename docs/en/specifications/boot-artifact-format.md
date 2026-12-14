@@ -30,19 +30,17 @@ required for an image to qualify as a UKI. Other sections include optional OS
 release metadata, command line, initrd, microcode, device tree, kernel release,
 SBAT, and TPM PCR-related metadata.
 
-The project profile requires a valid UAPI.5 UKI for the target architecture. At
-minimum, validation must establish:
+The Ostrya Kernel UKI profile contains exactly one PE section: `.linux`.
+`.osrel`, `.uname`, `.cmdline`, `.initrd`, and all other optional sections are
+absent. This is intentionally narrower than UAPI.5, which requires `.linux` but
+allows additional sections.
 
-- PE/COFF structure and UEFI application subsystem;
-- presence of the required `.linux` section;
-- target architecture compatibility;
-- internally consistent kernel metadata;
-- the required project integrity and signature policy, once ratified.
-
-The presence and content of `.osrel`, `.cmdline`, `.initrd`, `.uname`, `.sbat`,
-`.pcrsig`, and `.pcrpkey` are subject to the project's eventual build and
-security profile. They must not be invented from the fact that UAPI defines
-them.
+Validation must establish valid PE/COFF structure and UEFI application
+subsystem, exactly one `.linux` payload section, consistency between the built
+kernel and external compatibility record, and successful signature verification
+after Ostrya-admin signs the finalized PE image. Target EFI architecture is
+recorded and validated in the BLS `architecture` key, not duplicated in UKI
+metadata.
 
 ## Initramfs Artifact: PE Addon profile
 
@@ -56,15 +54,15 @@ Addon to contain an `.initrd` section. This is a project-specific profile
 requirement, not a universal UAPI requirement. The section contains cpio archive
 data that the UKI stub appends to the regular initrd input as defined by UAPI.5.
 
-If both the UKI and Addon contain `.uname`, UAPI.5 requires them to match
-exactly; a mismatch causes rejection. The project should include and validate
-`.uname` in both artifacts, or define an equally strong kernel compatibility
-check. The final choice remains TBD.
+The Ostrya profile does not include `.uname` in either artifact. Kernel and
+initramfs compatibility is validated by Ostrya-admin using build inputs and an
+external compatibility record before association. The UAPI conditional
+`.uname` matching rule therefore does not participate in the current profile.
 
-A PE Addon may contain additional supported sections. The project's initial
-profile does not require a `.cmdline` section. The source of the per-Deployment
-kernel command line is defined by the [Admin/Bootup
-Contract](admin-bootup-contract.md).
+The Ostrya Initramfs Addon profile contains exactly one section: `.initrd`.
+It omits `.linux`, `.uname`, `.cmdline`, and all other optional sections. The
+per-Deployment kernel command line is carried only by the BLS Type #1 `options`
+field, as defined by the [BLS Entry Format](bls-entry-format.md).
 
 ## BLS association
 
@@ -101,17 +99,15 @@ visible.
 
 ## Integrity and Secure Boot
 
-UAPI.5 defines PE/COFF structure and describes authentication of PE Addons
-through normal UEFI Secure Boot logic. It does not select the project's trust
-roots, signing keys, revocation policy, reproducible build policy, or
-key-rotation procedure.
+UAPI.5 describes PE/COFF authentication of UKIs and PE Addons through the
+platform's UEFI Secure Boot trust configuration. Ostrya-admin is responsible
+for signing both finalized artifacts before publication and rejecting any
+artifact whose signature does not validate against the configured policy.
 
-The project security profile must define accepted signing authorities, key
-enrollment assumptions, signature verification and revocation, whether both UKI
-and Addon must be signed, artifact digests, SBAT, TPM PCR expectations, and
-unsigned development-artifact handling.
-
-Until that profile is approved, no specific signing workflow is normative.
+Trust roots, key custody, rotation and revocation, SBAT, TPM PCR expectations,
+reproducible-build policy, and unsigned development-artifact handling remain
+security-policy decisions. A valid PE signature does not by itself authenticate
+the mutable BLS entry or its `options` field.
 
 ## Boot Manager compatibility
 
