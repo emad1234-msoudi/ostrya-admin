@@ -4,14 +4,15 @@
 
 - **Last reviewed:** 2026-12-14.
 - **Version/revision:** UAPI.5 version 1.0 (Initial Release); specification
-  repository snapshot `791eb86a3b8636e0a8b21f714dcd822e7c459610`
-  (2026-12-14). [Pinned source](https://github.com/uapi-group/specifications/blob/791eb86a3b8636e0a8b21f714dcd822e7c459610/specs/unified_kernel_image.md).
-- **Exact source locations:** “UKI Components” (required `.linux` and
-  optional sections); “PE Addons” (Addon requirements, `.initrd` application,
-  and `.uname` matching); “Security” (PE signing and authentication).
-- **Claim boundary:** section requirements and Addon semantics are attributed
-  to UAPI.5. Ostrya's exact-one-section profiles and signing responsibilities
-  are stricter project policy, not general UAPI requirements.
+  repository snapshot `791eb86a3b8636e0a8b21f714dcd822e7c459610` (2026-12-14).
+  [Pinned
+  source](https://github.com/uapi-group/specifications/blob/791eb86a3b8636e0a8b21f714dcd822e7c459610/specs/unified_kernel_image.md).
+- **Exact source locations:** “UKI Components” (required `.linux` and optional
+  sections); “PE Addons” (Addon requirements, `.initrd` application, and
+  `.uname` matching); “Security” (PE signing and authentication).
+- **Claim boundary:** section requirements and Addon semantics are attributed to
+  UAPI.5. Ostrya's exact-one-section profiles and signing responsibilities are
+  stricter project policy, not general UAPI requirements.
 
 ## Source and scope
 
@@ -44,12 +45,13 @@ Addon to be accepted under the specified behavior.
 ## Ostrya project profile
 
 The project baseline uses a Kernel UKI and a separate Initramfs PE Addon. The
-Kernel UKI contains exactly `.linux`; it omits `.osrel`, `.uname`, `.initrd`, and
-`.cmdline`. The Initramfs Addon contains exactly `.initrd` and omits `.linux`,
-`.uname`, `.cmdline`, and other optional sections. Architecture metadata remains
-in BLS rather than being duplicated in a UKI section. Ostrya-admin validates
-kernel/initramfs compatibility using build inputs and external compatibility
-data, then signs both finalized PE artifacts before publication.
+Kernel UKI contains exactly `.linux`; it omits `.osrel`, `.uname`, `.initrd`,
+and `.cmdline`. The Initramfs Addon contains exactly `.initrd` and omits
+`.linux`, `.uname`, `.cmdline`, and other optional sections. Architecture
+metadata remains in BLS rather than being duplicated in a UKI section.
+Ostrya-admin validates kernel/initramfs compatibility using build inputs and
+external compatibility data, then signs both finalized PE artifacts before
+publication.
 
 These project-specific section rules must be validated against the actual EFI
 stub/Addon consumer and Secure Boot configuration. UAPI.5 alone does not prove
