@@ -5,7 +5,8 @@
 - **Last reviewed:** 2026-12-14.
 - **Version/revision:** Linux source snapshot
   `0c2bc7e77f8a46125d6da37a048612fe7dd4be24` (Linux 7.4-rc7, 2026-12-13).
-  [Pinned kernel documentation](https://github.com/torvalds/linux/blob/0c2bc7e77f8a46125d6da37a048612fe7dd4be24/Documentation/filesystems/ramfs-rootfs-initramfs.rst).
+  [Pinned kernel
+  documentation](https://github.com/torvalds/linux/blob/0c2bc7e77f8a46125d6da37a048612fe7dd4be24/Documentation/filesystems/ramfs-rootfs-initramfs.rst).
   The page itself retains its original 2005-10-17 authorship date.
 - **Exact source locations:** “What is rootfs?”, “What is initramfs?”, and
   “External initramfs images” (archive extraction, `/init` execution, and
