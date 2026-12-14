@@ -1,5 +1,18 @@
 # UAPI Boot Loader Specification Reference {#uapi-bls-reference}
 
+## Review record
+
+- **Last reviewed:** 2026-12-14.
+- **Version/revision:** living UAPI.1 specification at the primary URL; the
+  published page does not expose an immutable revision or commit identifier.
+- **Exact source locations:** Type #1 entry format and file placement;
+  `uki` and `extra` keys; PE Addon filename recognition; path resolution and
+  ESP/`$BOOT` handling.
+- **Claim boundary:** the key semantics are attributed to UAPI.1. Ostrya's
+  one-UKI/one-Addon cardinality, Deployment association, and selection workflow
+  are project policy. Boot Manager conformance remains unverified until tested
+  against a pinned consumer version.
+
 ## Source and scope
 
 Primary source: [UAPI.1 Boot Loader
