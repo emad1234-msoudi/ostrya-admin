@@ -1,5 +1,20 @@
 # Composefs Reference {#composefs-reference}
 
+## Review record
+
+- **Last reviewed:** 2026-12-14.
+- **Version/revision:** the Composefs upstream README URL targets mutable
+  `main` and is not pinned to a commit. Ostrya integration claims are tied to
+  Ostrya 0.20.0, commit
+  `43fe5f7960e47e66d665738fbd5e8c69dc701d0e`.
+- **Exact source locations:** Composefs upstream README sections describing
+  image/backing-store architecture and fs-verity; Ostrya
+  `crates/ostrya/src/composefs.rs` and
+  `crates/ostrya/src/image_commit.rs` at the pinned commit.
+- **Claim boundary:** general Composefs behavior must be rechecked against a
+  pinned upstream revision before implementation. Ostrya API observations are
+  commit-specific; project storage and lifecycle rules remain project policy.
+
 ## Source and scope
 
 Primary project source: [composefs upstream
