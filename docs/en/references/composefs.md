@@ -4,14 +4,15 @@
 
 - **Last reviewed:** 2026-12-14.
 - **Version/revision:** Composefs source snapshot
-  `ec2573a0f68f548ae91f3e10acc990a08f9122dc` (2026-07-28), with the
-  [pinned upstream README](https://github.com/composefs/composefs/blob/ec2573a0f68f548ae91f3e10acc990a08f9122dc/README.md).
+  `ec2573a0f68f548ae91f3e10acc990a08f9122dc` (2026-07-28), with the [pinned
+  upstream
+  README](https://github.com/composefs/composefs/blob/ec2573a0f68f548ae91f3e10acc990a08f9122dc/README.md).
   Ostrya integration claims are tied to Ostrya 0.20.0, commit
   `43fe5f7960e47e66d665738fbd5e8c69dc701d0e`.
 - **Exact source locations:** Composefs upstream README sections describing
   image/backing-store architecture and fs-verity; Ostrya
-  `crates/ostrya/src/composefs.rs` and
-  `crates/ostrya/src/image_commit.rs` at the pinned commit.
+  `crates/ostrya/src/composefs.rs` and `crates/ostrya/src/image_commit.rs` at
+  the pinned commit.
 - **Claim boundary:** general Composefs behavior must be rechecked against a
   pinned upstream revision before implementation. Ostrya API observations are
   commit-specific; project storage and lifecycle rules remain project policy.
