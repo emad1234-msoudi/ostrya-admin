@@ -3,15 +3,17 @@
 ## Review record
 
 - **Last reviewed:** 2026-12-14.
-- **Version/revision:** source snapshot `5e825f1304c727862642a518861d94306e6ab96d`
-  (2026-12-11). [Pinned upstream source](https://github.com/ostreedev/ostree/tree/5e825f1304c727862642a518861d94306e6ab96d).
+- **Version/revision:** source snapshot
+  `5e825f1304c727862642a518861d94306e6ab96d` (2026-12-11). [Pinned upstream
+  source](https://github.com/ostreedev/ostree/tree/5e825f1304c727862642a518861d94306e6ab96d).
   The API manual still uses a rolling `latest` URL; source-level observations
-  below are tied to this commit and must be rechecked against the chosen release.
+  below are tied to this commit and must be rechecked against the chosen
+  release.
 - **Exact source locations:** `OstreeSysroot` API reference;
   `src/libostree/ostree-sysroot.c`; `docs/deployment.md`; the
-  `ostree-admin-deploy`, `ostree-admin-upgrade`,
-  `ostree-admin-status`, `ostree-admin-cleanup`, and
-  `ostree-prepare-root` manuals; `src/switchroot/ostree-prepare-root.c`.
+  `ostree-admin-deploy`, `ostree-admin-upgrade`, `ostree-admin-status`,
+  `ostree-admin-cleanup`, and `ostree-prepare-root` manuals;
+  `src/switchroot/ostree-prepare-root.c`.
 - **Claim boundary:** this is a behavioral research map, not a version-pinned
   feature-parity statement. No implementation-level API or behavior should be
   inferred until a target libostree revision is selected and inspected.
