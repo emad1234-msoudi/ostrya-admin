@@ -3,11 +3,12 @@
 ## Review record
 
 - **Last reviewed:** 2026-12-14.
-- **Version/revision:** online Linux kernel OverlayFS documentation; no kernel
-  release or source commit is pinned in this reference.
-- **Exact source locations:** OverlayFS documentation sections covering
-  upperdir/workdir placement and same-filesystem requirements, mount behavior,
-  whiteouts, opaque directories, xattrs, copy-up, and relevant feature options.
+- **Version/revision:** Linux source snapshot
+  `0c2bc7e77f8a46125d6da37a048612fe7dd4be24` (Linux 7.4-rc7, 2026-12-13).
+  [Pinned OverlayFS documentation](https://github.com/torvalds/linux/blob/0c2bc7e77f8a46125d6da37a048612fe7dd4be24/Documentation/filesystems/overlayfs.rst).
+- **Exact source locations:** “Directories” (upperdir/workdir same-filesystem
+  requirement); “Upper and Lower”; and sections on whiteouts, opaque
+  directories, xattrs, copy-up, and feature options.
 - **Claim boundary:** kernel requirements must be checked against the minimum
   and supported kernel versions selected by the project. The proposed
   State-level workdir and Deployment upperdir arrangement is Ostrya policy and
