@@ -17,13 +17,12 @@ implementation.
 
 This Skill defines the focused review method. Shared project authority,
 architecture context, writing rules, and change control are defined in
-`AGENTS.md` and `skills/agents/SKILL.md`; do not duplicate those policies
-here.
+`AGENTS.md` and `skills/agents/SKILL.md`; do not duplicate those policies here.
 
 ## Required context
 
-Follow the relevant reading path in `AGENTS.md` and
-`skills/agents/SKILL.md`. Then read:
+Follow the relevant reading path in `AGENTS.md` and `skills/agents/SKILL.md`.
+Then read:
 
 - the applicable canonical ADS document and its parent or overview;
 - preceding and following documents in the intended reader path;
@@ -69,16 +68,16 @@ isolation when its neighbors or inbound links affect correctness.
 Do not maintain a second checklist or copy of architectural decisions in this
 Skill. For each relevant claim:
 
-- trace it to confirmed context, an accepted ADR, a canonical specification,
-  or a verified external requirement;
+- trace it to confirmed context, an accepted ADR, a canonical specification, or
+  a verified external requirement;
 - compare the changed text with that source and inspect affected neighboring
   documents and cross-component contracts;
 - classify conflicts as factual, terminological, scope-related, or unresolved;
 - explain the impact and recommend the smallest safe correction.
 
 Never silently change an owner decision, resolve a genuine open question by
-guessing, or turn a proposal into a requirement. If project sources conflict
-and their authority does not resolve the conflict, report it for the owner.
+guessing, or turn a proposal into a requirement. If project sources conflict and
+their authority does not resolve the conflict, report it for the owner.
 
 ## Validation
 
@@ -86,10 +85,10 @@ Use existing documentation tooling, including DocBake, for supported parsing,
 include, link, anchor, and formatting checks when relevant to the task. These
 checks complement rather than replace semantic review.
 
-Run appropriate non-destructive checks when documentation editing or
-validation is part of the task, following the command and side-effect rules in
-`AGENTS.md`. If a check is unavailable or not run, state that clearly. Never
-report an unexecuted check as passed.
+Run appropriate non-destructive checks when documentation editing or validation
+is part of the task, following the command and side-effect rules in `AGENTS.md`.
+If a check is unavailable or not run, state that clearly. Never report an
+unexecuted check as passed.
 
 ## Finding format
 
