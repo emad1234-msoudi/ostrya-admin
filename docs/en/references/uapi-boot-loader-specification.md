@@ -3,11 +3,12 @@
 ## Review record
 
 - **Last reviewed:** 2026-12-14.
-- **Version/revision:** living UAPI.1 specification at the primary URL; the
-  published page does not expose an immutable revision or commit identifier.
-- **Exact source locations:** Type #1 entry format and file placement;
-  `uki` and `extra` keys; PE Addon filename recognition; path resolution and
-  ESP/`$BOOT` handling.
+- **Version/revision:** UAPI.1 version 1.0 (Initial Release), as published on
+  2026-12-14. The online page is mutable; no source commit is pinned.
+- **Exact source locations:** “Type #1 Boot Loader Specification Entries” —
+  especially the `uki`, `architecture`, and `extra` key definitions,
+  including the `.addon.efi` suffix rule; “The Partitions” and “Mount Points”
+  for ESP/`$BOOT` handling (UAPI.1 sections 2–3).
 - **Claim boundary:** the key semantics are attributed to UAPI.1. Ostrya's
   one-UKI/one-Addon cardinality, Deployment association, and selection workflow
   are project policy. Boot Manager conformance remains unverified until tested
