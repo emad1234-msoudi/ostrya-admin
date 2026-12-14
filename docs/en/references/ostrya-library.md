@@ -1,5 +1,20 @@
 # Ostrya Repository Library Reference {#ostrya-library-reference}
 
+## Review record
+
+- **Last reviewed:** 2026-12-14.
+- **Version/revision:** Ostrya 0.20.0,
+  commit `43fe5f7960e47e66d665738fbd5e8c69dc701d0e` (immutable baseline).
+- **Exact source locations:** `crates/ostrya/src/image_commit.rs`
+  (`Repo::open_composefs_image` and image-commit association);
+  `crates/ostrya/src/composefs.rs` (Composefs image representation and
+  repository integration); `crates/ostrya/src/prune.rs` (repository prune
+  reachability and retention); `crates/ostrya/README.md` (crate/runtime
+  overview).
+- **Claim boundary:** source observations apply to this commit and the
+  documented feature set; they are not a compatibility guarantee for later
+  Ostrya releases.
+
 ## Reference baseline
 
 The owner-selected baseline for initial Admin/Bootup integration research is
