@@ -26,8 +26,8 @@ existing project conventions before proposing or making changes.
 
 Use these sources according to their authority:
 
-- `architecture-context.md` records owner-confirmed context for orientation.
-  It is not a substitute for detailed specifications or accepted ADRs.
+- `architecture-context.md` records owner-confirmed context for orientation. It
+  is not a substitute for detailed specifications or accepted ADRs.
 - `documentation-structure.md` defines document hierarchy and canonical
   ownership.
 - `evidence-and-decisions.md` defines how decisions, evidence, implementation,
@@ -49,8 +49,8 @@ records.
   requirements, or upstream behavior.
 - Keep Ostrya repository, Ostrya-admin, Ostrya-bootup, and external Boot Manager
   responsibilities distinct.
-- Reuse Ostrya repository APIs for repository operations; do not reimplement
-  its internal object or transaction model.
+- Reuse Ostrya repository APIs for repository operations; do not reimplement its
+  internal object or transaction model.
 - Treat libostree as a behavioral reference, not as an implementation template.
 - Keep unknowns explicit and explain their impact.
 - Write repository documentation in English. Discussion with the owner may be
@@ -68,8 +68,8 @@ records.
 5. Verify the result with relevant checks when the task calls for them.
 6. Report what changed, what was actually verified, and what remains uncertain.
 
-For implementation, build, test, and command-execution rules, follow
-`AGENTS.md` and load `skills/repository-quality/SKILL.md` when relevant.
+For implementation, build, test, and command-execution rules, follow `AGENTS.md`
+and load `skills/repository-quality/SKILL.md` when relevant.
 
 For documentation changes, preserve the human-first progression:
 
@@ -92,21 +92,20 @@ Follow `documentation-structure.md`:
 - `ostrya-admin/` owns administrative lifecycle and library behavior.
 - `ostrya-bootup/` owns early boot and root assembly.
 - `specifications/` owns precise cross-component contracts and formats.
-- `references/` owns researched descriptions of external standards and
-  projects.
+- `references/` owns researched descriptions of external standards and projects.
 - `decisions/` records the rationale for owner-approved decisions.
 - `validation/` owns traceability, scenarios, acceptance criteria, and gaps.
 
 Do not keep a second full explanation in another category. When consolidating
-material, preserve unique requirements and rationale, update inbound links,
-and remove duplication only after checking its references.
+material, preserve unique requirements and rationale, update inbound links, and
+remove duplication only after checking its references.
 
 ## Evidence and maturity
 
 Keep decision status, evidence maturity, implementation status, and requirement
 authority separate. A commit or repeated statement does not itself accept a
-decision. Documentation is not proof of implementation; a test claim requires
-an identified test and an observed result.
+decision. Documentation is not proof of implementation; a test claim requires an
+identified test and an observed result.
 
 Use the definitions in `evidence-and-decisions.md`. Do not use terms such as
 "verified", "implemented", or "complete" more broadly than the available
