@@ -83,7 +83,7 @@ Table: Standards traceability {#standards-requirements}
 | STD-003 | BLS extra accepts recognized .addon.efi PE Addon references when uki/uki-url is set | UAPI.1                        | Covered |
 | STD-004 | UKI requires .linux; PE Addon must not contain .linux                               | UAPI.5                        | Covered |
 | STD-005 | PE Addon contains a recognized resource section; project requires .initrd           | UAPI.5 and project profile    | Covered |
-| STD-006 | Ostrya UKI/Addon profile excludes .uname; UAPI matching rule is not used               | Project profile and UAPI.5    | Covered |
+| STD-006 | Ostrya UKI/Addon profile excludes .uname; UAPI matching rule is not used            | Project profile and UAPI.5    | Covered |
 | STD-007 | /run is runtime data; /var is persistent variable system data                       | UAPI.9                        | Covered |
 | STD-008 | OverlayFS workdir is on same filesystem as upperdir                                 | Linux OverlayFS documentation | Covered |
 | STD-009 | Selected Boot Manager supports exact project profile (uki + extra Addon)            | Conformance test              | Open    |
