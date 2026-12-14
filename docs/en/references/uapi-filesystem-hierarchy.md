@@ -3,8 +3,9 @@
 ## Review record
 
 - **Last reviewed:** 2026-12-14.
-- **Version/revision:** UAPI.9 version 0.1 (Work in progress), as published on
-  2026-12-14. The online page is mutable; no source commit is pinned.
+- **Version/revision:** UAPI.9 version 0.1 (Work in progress); specification
+  repository snapshot `791eb86a3b8636e0a8b21f714dcd822e7c459610`
+  (2026-12-14). [Pinned source](https://github.com/uapi-group/specifications/blob/791eb86a3b8636e0a8b21f714dcd822e7c459610/specs/linux_file_system_hierarchy.md).
 - **Exact source locations:** “General Structure” (`/boot`, `/efi`, `/etc`,
   `/home`, `/root`); “Runtime Data” (`/run`); “Vendor-supplied Operating
   System Resources” (`/usr`); and “Persistent Variable System Data” (`/var`).
