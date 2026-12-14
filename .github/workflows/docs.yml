@@ -33,7 +33,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          bin="$RUNNER_TEMP/docbake-bin"
+          bin="$RUNNER_TEMP/docbake-cli"
           download="$RUNNER_TEMP/docbake-$DOCBAKE_VERSION"
           url="https://github.com/growler/docbake/releases/download/$DOCBAKE_VERSION"
 
@@ -61,7 +61,7 @@ jobs:
       - name: Build documentation site
         uses: growler/docbake@v0.5.0
         with:
-          binary: ${{ runner.temp }}/docbake-bin/docbake
+          binary: ${{ runner.temp }}/docbake-cli/docbake
           format: site
           base: docs
           input: docs/en/index.md
