@@ -37,8 +37,14 @@ jobs:
           input: docs/en/index.md
           output: _site
 
+      - name: Verify generated landing page
+        run: |
+          test -s _site/index.html
+          grep -Fq 'Ostrya System Management Architecture' _site/index.html
+          grep -Fq 'Start reading' _site/index.html
+
       - name: Check Markdown formatting
-        run: docbake fmt --check docs/en
+        run: docbake fmt --check .
 
       - name: Configure GitHub Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
