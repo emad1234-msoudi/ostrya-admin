@@ -1,5 +1,18 @@
 # UAPI Unified Kernel Image Reference {#uapi-uki-reference}
 
+## Review record
+
+- **Last reviewed:** 2026-12-14.
+- **Version/revision:** living UAPI.5 specification at the primary URL; the
+  published page does not expose an immutable revision or commit identifier.
+- **Exact source locations:** UKI required `.linux` section and optional
+  sections; PE Addon definition and required-section rules; Addon section
+  application, including `.initrd`; PE authentication and SBAT/PCR-related
+  material.
+- **Claim boundary:** section requirements and Addon semantics are attributed
+  to UAPI.5. Ostrya's exact-one-section profiles and signing responsibilities
+  are stricter project policy, not general UAPI requirements.
+
 ## Source and scope
 
 Primary source: [UAPI.5 Unified Kernel
