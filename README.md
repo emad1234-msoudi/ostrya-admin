@@ -37,8 +37,9 @@ applicable to the Composefs-based model.
    understand its authority, maturity, and reading paths.
 3. [Open the System Architecture](docs/en/architecture/overview.md) for the
    system-wide model and component boundaries.
-4. [Open the documentation site](https://emad1234-msoudi.github.io/ostrya-admin/)
-   for the complete, navigable Architecture Design Specification.
+4. [Open the documentation
+   site](https://emad1234-msoudi.github.io/ostrya-admin/) for the complete,
+   navigable Architecture Design Specification.
 5. [Contribute to the architecture](docs/en/contributing.md) for the
    documentation-specific contribution path.
 
