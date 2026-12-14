@@ -1,5 +1,18 @@
 # Linux OverlayFS Reference {#overlayfs-reference}
 
+## Review record
+
+- **Last reviewed:** 2026-12-14.
+- **Version/revision:** online Linux kernel OverlayFS documentation; no kernel
+  release or source commit is pinned in this reference.
+- **Exact source locations:** OverlayFS documentation sections covering
+  upperdir/workdir placement and same-filesystem requirements, mount behavior,
+  whiteouts, opaque directories, xattrs, copy-up, and relevant feature options.
+- **Claim boundary:** kernel requirements must be checked against the minimum
+  and supported kernel versions selected by the project. The proposed
+  State-level workdir and Deployment upperdir arrangement is Ostrya policy and
+  remains subject to that kernel constraint.
+
 ## Source and scope
 
 Primary source: [Linux kernel OverlayFS
