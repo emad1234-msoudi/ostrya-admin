@@ -57,8 +57,8 @@ validation plans.
 :::include
 # [Introduction](introduction.md)
 # [Reader Guide](reader-guide.md)
-# [Contributing](contributing.md)
 # [System Architecture](architecture/overview.md)
+# [Contributing](contributing.md)
 ## [Project Scope and Goals](architecture/scope.md)
 ## [System Components and Responsibility Boundaries](architecture/system-boundaries.md)
 ## [Architecture Principles](architecture/principles.md)
