@@ -1,57 +1,58 @@
 # Repository Instructions for AI Agents
 
-This repository maintains the Architecture Design Specification (ADS) for
-Ostrya-admin, Ostrya-bootup, and their shared contracts. Read the agent skills
-before making substantive documentation changes.
+This repository maintains the Architecture Design Specification (ADS) for Ostrya-admin, Ostrya-bootup, and their shared contracts. Human engineers are the primary audience; AI-assisted work must follow the same architecture, evidence, and change-control standards.
 
-## Required reading
+## Start here
 
-1. `skills/agents/SKILL.md` — mandatory workflow and quality rules.
-2. `skills/agents/architecture-context.md` — owner-confirmed project context.
-3. `skills/agents/documentation-structure.md` — document hierarchy and canonical
-   ownership.
-4. `skills/agents/writing-guidelines.md` — human-readable technical writing
-   rules.
-5. `skills/agents/evidence-and-decisions.md` — evidence, uncertainty, and ADR
-   rules.
-6. `skills/docbake-docs/SKILL.md` — DocBake syntax and authoring constraints.
-7. The relevant documents and primary sources for the task.
+Read these instructions first. Then read:
+
+1. `skills/agents/SKILL.md` — repository-wide project context and working rules.
+2. `skills/agents/architecture-context.md` — owner-confirmed architecture context.
+3. `skills/agents/documentation-structure.md` — ADS hierarchy and canonical ownership.
+4. `skills/agents/evidence-and-decisions.md` — evidence, uncertainty, and decision status.
+5. `skills/agents/writing-guidelines.md` — documentation style.
+6. `skills/docbake-docs/SKILL.md` — DocBake authoring rules, when working on documentation.
+7. The relevant canonical documents, source code, tests, and primary external references for the task.
+
+Load a specialized Skill only when its trigger applies:
+
+- `skills/repository-quality/SKILL.md` — repository changes, implementation, builds, tests, and change verification.
+- `skills/documentation-review/SKILL.md` — substantive documentation review, editing, or reorganization.
+
+Do not load every Skill for every task. Follow the smallest relevant reading path.
+
+## Working rules
+
+- Understand the existing project, branch, working tree, architecture, and local instructions before changing anything.
+- Establish the requested outcome and its boundaries. Make the smallest coherent change that achieves it.
+- Preserve owner-confirmed decisions and established component boundaries. Never invent APIs, behavior, requirements, or implementation evidence.
+- Prefer existing project conventions, dependencies, tools, and workflows. Do not add scripts, frameworks, dependencies, CI jobs, or infrastructure without a concrete need.
+- Do not perform unrelated cleanup, broad refactoring, speculative improvements, or duplicate work.
+- Ask the owner only when a missing decision or ambiguity blocks safe progress. Do not ask for information already present in the repository.
+- Keep explanations and progress reports concise. Report material findings and decisions, not routine internal steps.
+
+## Build, test, and command execution
+
+When implementation, build, test, or validation is part of the task, identify and use the project's existing documented commands and relevant checks. Run non-destructive local commands when they provide meaningful evidence for the requested change; do not require a separate request for every ordinary build or test.
+
+Before running commands, understand their scope and side effects. Do not run destructive, privileged, deployment, publishing, remote mutation, credential-sensitive, or externally consequential commands without explicit authorization. Do not install dependencies or change the environment unless needed and authorized.
+
+For documentation-only tasks, use the documentation workflow and relevant DocBake checks when appropriate. Do not run unrelated builds or checks.
+
+Never claim a command, build, test, review, or source inspection succeeded unless it was actually performed and its result observed. Distinguish passed, failed, not run, and not applicable. Diagnose failures from evidence; do not hide them, blindly retry, or change unrelated files to silence them.
 
 ## Change control
 
-Do not restructure, rewrite, add, delete, or move architecture documentation
-unless the repository owner explicitly authorizes that work. An inspection,
-review, or plan request alone is not authorization.
+An explicit request authorizes work only within its stated scope. Inspection or planning alone does not authorize modifications.
 
-For an authorized documentation package:
+- Keep changes focused and reviewable.
+- Do not commit unless the owner explicitly authorizes a commit.
+- Do not push, publish, deploy, or open a pull request unless explicitly authorized.
+- Never rewrite shared history or force-update a branch unless explicitly authorized.
+- Before finishing, summarize changed paths, important decisions, checks actually run and their results, and any remaining limitations.
 
-1. State its scope, dependencies, and affected files.
-2. Draft and cross-check the complete changes.
-3. Present the resulting content or a precise reviewable diff to the owner.
-4. Wait for explicit approval of the applied content before committing.
-5. Commit only the approved scope, in a small and clearly named commit.
+## Authority and maturity
 
-An explicit request to perform a specific repository operation authorizes that
-operation within its stated scope. Do not extend it to unrelated documentation
-changes.
+The owner's explicit decisions, preserved in `skills/agents/architecture-context.md` and accepted ADRs, take precedence over assumptions in drafts. Verify external standards and upstream behavior against primary sources when making claims about them.
 
-Never claim a change, commit, source inspection, build, or test that did not
-occur. Do not run DocBake or other CLI validation unless the owner explicitly
-requests it. Static inspection of links, anchors, hierarchy, and consistency is
-permitted.
-
-## Source of truth and maturity
-
-The owner's explicit decisions, preserved in
-`skills/agents/architecture-context.md`, take precedence over assumptions in
-existing drafts. Verify external standards and upstream behavior against primary
-sources.
-
-The repository contains documentation packages 0–5, but their presence does not
-make the complete ADS final, implementation-complete, or runtime-validated. The
-ADS remains a developing architecture specification. Treat each ADR according to
-its recorded status; do not infer acceptance from prose or commit history.
-
-Do not imply that documented behavior is implemented unless implementation
-evidence is present. Distinguish project decisions, normative requirements,
-upstream facts, proposals, and unresolved matters.
+The ADS is a developing architecture specification. The presence of a document does not make the architecture final, implemented, or runtime-validated. Keep project decisions, normative requirements, upstream facts, proposals, and unresolved matters distinct.
