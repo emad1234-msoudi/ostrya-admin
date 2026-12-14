@@ -38,18 +38,18 @@ behavior. Proposals and unresolved questions remain identified as such.
 - [Reader Guide](reader-guide.md) — navigate the documentation and understand
   its authority, maturity, and reading paths.
 - [Contributing](contributing.md) — learn how to contribute architecture,
-  research, documentation, prototypes, tests, and future code, including with
-  AI coding agents.
+  research, documentation, prototypes, tests, and future code, including with AI
+  coding agents.
 - [System Architecture](architecture/overview.md) — begin with the complete
   system-wide design.
 
 ## Main components
 
-| Component | Responsibility |
-| --------- | -------------- |
-| **Ostrya repository library** | Repository commits, objects, image data, and repository-level operations. |
-| **Ostrya-admin** | System administration and lifecycle management for one Sysroot. |
-| **Ostrya-bootup** | Early-boot Deployment resolution and Composefs root assembly. |
+| Component                      | Responsibility                                                                                              |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| **Ostrya repository library**  | Repository commits, objects, image data, and repository-level operations.                                   |
+| **Ostrya-admin**               | System administration and lifecycle management for one Sysroot.                                             |
+| **Ostrya-bootup**              | Early-boot Deployment resolution and Composefs root assembly.                                               |
 | **External UEFI Boot Manager** | Starts the selected boot entry; its installation and internal maintenance are outside this project's scope. |
 
 Use the navigation and page tree to explore the detailed architecture,
