@@ -4,13 +4,13 @@ on:
   push:
     branches: [main]
     paths:
-      - "docs/**"
-      - "skills/docbake-docs/**"
+      - "*.md"
+      - "**/*.md"
       - ".github/workflows/docs.yml"
   pull_request:
     paths:
-      - "docs/**"
-      - "skills/docbake-docs/**"
+      - "*.md"
+      - "**/*.md"
       - ".github/workflows/docs.yml"
   workflow_dispatch:
 
