@@ -8,8 +8,8 @@ architecture.
 
 The repository is the maintained Architecture Design Specification (ADS) for
 Ostrya-admin, Ostrya-bootup, and their shared contracts. It must serve human
-engineers first while remaining precise enough for implementation and AI-assisted
-work.
+engineers first while remaining precise enough for implementation and
+AI-assisted work.
 
 The ADS should be concise without omitting necessary reasoning, invariants,
 interfaces, or unresolved decisions. Do not create documents merely to increase
@@ -19,8 +19,8 @@ the document count.
 
 The compiled ADS must follow this order:
 
-1. **Reader Guide** — what the ADS covers, who it serves, how mature it is, which
-   sources are authoritative, and how to navigate it.
+1. **Reader Guide** — what the ADS covers, who it serves, how mature it is,
+   which sources are authoritative, and how to navigate it.
 2. **System architecture** — project purpose, boundaries, system model, storage,
    State/Deployment model, boot architecture, security, and reliability.
 3. **Ostrya-admin** — library identity, Sysroot and State management, Deployment
@@ -36,9 +36,9 @@ The compiled ADS must follow this order:
 8. **Validation** — requirement coverage, feature mapping, scenarios, acceptance
    criteria, and unresolved questions.
 
-This progression is intentional: explain the system before its components, explain
-component behavior before exact shared contracts, then show evidence, decisions,
-and validation.
+This progression is intentional: explain the system before its components,
+explain component behavior before exact shared contracts, then show evidence,
+decisions, and validation.
 
 ## 3. Target document tree
 
@@ -134,22 +134,23 @@ them.
 ### `architecture/`
 
 Explains the system-wide model and why its parts fit together: purpose, scope,
-principles, boundaries, system model, physical storage, State/Deployment concepts,
-boot architecture, security, reliability, and shared terminology. It must not
-repeat detailed Admin or Bootup workflows, file schemas, or external research.
+principles, boundaries, system model, physical storage, State/Deployment
+concepts, boot architecture, security, reliability, and shared terminology. It
+must not repeat detailed Admin or Bootup workflows, file schemas, or external
+research.
 
 ### `ostrya-admin/`
 
 Owns detailed library and administrative behavior: Sysroot, State and Deployment
-lifecycle, upgrades, activation, rollback, runtime identity, locking, transactions,
-BLS entries, boot artifacts, GC, recovery, and public API.
+lifecycle, upgrades, activation, rollback, runtime identity, locking,
+transactions, BLS entries, boot artifacts, GC, recovery, and public API.
 
 ### `ostrya-bootup/`
 
-Owns the ordered boot-time procedure from initramfs to the final root transition.
-It describes inputs, validation, storage discovery, Deployment resolution,
-repository/image resolution, mounts, `/etc` and `/var`, root transition, and
-failure behavior.
+Owns the ordered boot-time procedure from initramfs to the final root
+transition. It describes inputs, validation, storage discovery, Deployment
+resolution, repository/image resolution, mounts, `/etc` and `/var`, root
+transition, and failure behavior.
 
 ### `specifications/`
 
@@ -185,12 +186,12 @@ Apply these rules when reviewing overlap:
 
 - Keep system-wide explanations in `architecture/`; move detailed Admin behavior
   to `ostrya-admin/`.
-- Keep detailed boot execution in `ostrya-bootup/`; keep shared handoff contracts
-  in `specifications/`.
+- Keep detailed boot execution in `ostrya-bootup/`; keep shared handoff
+  contracts in `specifications/`.
 - Keep external OSTree research in `references/libostree.md`, not in a parallel
   architecture summary.
-- Keep GC's administrative algorithm in `ostrya-admin/garbage-collection.md`
-  and its cross-component reference contract in
+- Keep GC's administrative algorithm in `ostrya-admin/garbage-collection.md` and
+  its cross-component reference contract in
   `specifications/gc-reference-model.md`. These have distinct scopes and should
   cross-reference rather than duplicate one another.
 - Keep locking behavior in `ostrya-admin/locking-and-transactions.md` and the
@@ -199,12 +200,12 @@ Apply these rules when reviewing overlap:
   from the canonical detail. Do not repeat entire lifecycle or API sections.
 
 Before removing an overlapping document, compare it section by section, preserve
-unique requirements and rationale in the proper destination, update every inbound
-link, and verify that no unique content is lost. The former parallel architecture
-summaries for Admin lifecycle, Sysroot, locking, GC, runtime status, and libostree
-have been consolidated into their canonical component or reference documents.
-Do not recreate those parallel summaries. Add new material to the canonical
-source and link to it from the system overview when needed.
+unique requirements and rationale in the proper destination, update every
+inbound link, and verify that no unique content is lost. The former parallel
+architecture summaries for Admin lifecycle, Sysroot, locking, GC, runtime
+status, and libostree have been consolidated into their canonical component or
+reference documents. Do not recreate those parallel summaries. Add new material
+to the canonical source and link to it from the system overview when needed.
 
 ## 6. Overview documents
 
@@ -232,9 +233,9 @@ This ensures that included files appear as siblings at the intended depth.
 Create an overview page where a category needs a coherent parent section; do not
 make the first arbitrary child document the parent of the remaining files.
 
-Follow DocBake path resolution, heading shifts, stable anchors, and relative-link
-rules exactly. Every cross-document link must resolve to an existing file and
-anchor.
+Follow DocBake path resolution, heading shifts, stable anchors, and
+relative-link rules exactly. Every cross-document link must resolve to an
+existing file and anchor.
 
 ## 8. Development and review sequence
 
@@ -251,6 +252,6 @@ navigation order:
 Packages 0–5 are present in the repository. This does not mean the ADS is final,
 all open questions are resolved, or implementation has been validated.
 
-For each authorized change set, define scope and dependencies, draft the complete
-content, cross-check the whole affected reading path, present the result for owner
-review, and commit only after explicit approval.
+For each authorized change set, define scope and dependencies, draft the
+complete content, cross-check the whole affected reading path, present the
+result for owner review, and commit only after explicit approval.
