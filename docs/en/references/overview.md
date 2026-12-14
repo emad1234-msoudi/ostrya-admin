@@ -35,6 +35,29 @@ test where available.
 - [Visor Boot Manager](visor.md) — research on a proposed external UEFI Boot
   Manager; compatibility remains subject to conformance testing.
 
+## Source traceability record
+
+Every reference document should make its evidence boundary explicit. Record the
+following for each primary source, either in a compact review record or directly
+beside the claim when multiple sources are involved:
+
+- **Last reviewed:** the date the cited source was actually checked.
+- **Version/revision:** a release, specification revision, kernel version, or
+  immutable commit SHA. If the source is a living document and exposes no
+  immutable revision, say so explicitly; never imply that a mutable URL is
+  pinned.
+- **Exact location:** the relevant section, heading, API symbol, source file, or
+  configuration example supporting the claim.
+- **Claim boundary:** whether the statement is an external normative
+  requirement, observed upstream implementation behavior, project policy, or
+  an unverified compatibility hypothesis.
+
+A review date records when the source was inspected; it is not a release date
+and does not make a mutable source immutable. When implementation depends on
+version-sensitive behavior, pin the exact dependency/source revision and repeat
+the review against that pinned revision before treating the claim as an
+implementation constraint.
+
 ## Using the evidence
 
 A reference does not automatically make a feature mandatory for Ostrya. For each
