@@ -8,6 +8,54 @@ date: 2026-12-14
 ---
 # Ostrya System Management Architecture
 
+# Ostrya System Management Architecture
+
+A documentation-first architecture for the system-management layer around
+[Ostrya](https://github.com/growler/ostrya), defining how an immutable,
+Composefs-based Linux installation is administered and brought into service.
+
+**Ostrya-admin** is planned as a Rust library for managing Sysroots, States,
+Deployments, upgrades, activation, rollback, boot resources, transactions, and
+recovery. **Ostrya-bootup** is its cooperating early-boot component, responsible
+for resolving the selected Deployment and assembling the final system root.
+
+This project takes inspiration from the system-management scope of libostree,
+while using Ostrya's repository APIs and Composefs image model rather than
+copying OSTree checkout and hardlink semantics.
+
+## Project status
+
+This repository currently contains the Architecture Design Specification (ADS),
+technical research, architecture decisions, and validation plans. Ostrya-admin
+and Ostrya-bootup do not yet have an implementation here. The documents describe
+the intended architecture; they are not claims of implemented or tested
+behavior. Proposals and unresolved questions remain identified as such.
+
+## Start reading
+
+- [Introduction](introduction.md) — understand the project, its purpose,
+  component boundaries, technologies, and the problems it addresses.
+- [Reader Guide](reader-guide.md) — navigate the documentation and understand
+  its authority, maturity, and reading paths.
+- [Contributing](contributing.md) — learn how to contribute architecture,
+  research, documentation, prototypes, tests, and future code, including with
+  AI coding agents.
+- [System Architecture](architecture/overview.md) — begin with the complete
+  system-wide design.
+
+## Main components
+
+| Component | Responsibility |
+| --------- | -------------- |
+| **Ostrya repository library** | Repository commits, objects, image data, and repository-level operations. |
+| **Ostrya-admin** | System administration and lifecycle management for one Sysroot. |
+| **Ostrya-bootup** | Early-boot Deployment resolution and Composefs root assembly. |
+| **External UEFI Boot Manager** | Starts the selected boot entry; its installation and internal maintenance are outside this project's scope. |
+
+Use the navigation and page tree to explore the detailed architecture,
+cross-component specifications, external references, decision records, and
+validation plans.
+
 :::include
 # [Introduction](introduction.md)
 # [Reader Guide](reader-guide.md)
