@@ -44,7 +44,9 @@ every Boot Manager loads an Addon referenced by a Type #1 entry.
 
 ## Security notes
 
-UAPI.5 describes PE authentication and optional SBAT/PCR-related sections. The
-project must separately define key trust, revocation, signing, PCR measurement,
-BLS text integrity, and command-line trust. A signed UKI or Addon does not
-automatically authenticate a mutable BLS entry or all external selection state.
+UAPI.5 describes PE authentication and optional SBAT/PCR-related sections.
+Ostrya-admin is responsible for signing both finalized PE artifacts before
+publication. The project must separately define signing trust roots, key
+custody, rotation and revocation, PCR measurement, BLS text integrity, and
+command-line trust. A signed UKI or Addon does not automatically authenticate a
+mutable BLS entry or all external selection state.
