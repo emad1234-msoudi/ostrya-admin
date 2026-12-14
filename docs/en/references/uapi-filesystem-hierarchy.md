@@ -3,11 +3,11 @@
 ## Review record
 
 - **Last reviewed:** 2026-12-14.
-- **Version/revision:** living UAPI.9 specification at the primary URL; the
-  published page does not expose an immutable revision or commit identifier.
-- **Exact source locations:** UAPI.9 path definitions and semantics for
-  `/boot`, `/efi`, `/run`, `/var`, `/home`, `/root`, `/usr`, and
-  `/etc`.
+- **Version/revision:** UAPI.9 version 0.1 (Work in progress), as published on
+  2026-12-14. The online page is mutable; no source commit is pinned.
+- **Exact source locations:** “General Structure” (`/boot`, `/efi`, `/etc`,
+  `/home`, `/root`); “Runtime Data” (`/run`); “Vendor-supplied Operating
+  System Resources” (`/usr`); and “Persistent Variable System Data” (`/var`).
 - **Claim boundary:** hierarchy semantics are external guidance. Ostrya's
   Physical Storage layout and State/Deployment ownership are project decisions
   and must not be presented as requirements imposed by UAPI.9.
