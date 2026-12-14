@@ -4,9 +4,10 @@
 
 - **Last reviewed:** 2026-12-14.
 - **Version/revision:** upstream snapshot
-  `2b03e996a10ff9e82cd58feb094fa1b1376d3679` (2026-12-10). See the
-  [pinned README](https://github.com/IO-ZetZor/Visor-BootManager/blob/2b03e996a10ff9e82cd58feb094fa1b1376d3679/README.md)
-  and [pinned boot.conf.example](https://github.com/IO-ZetZor/Visor-BootManager/blob/2b03e996a10ff9e82cd58feb094fa1b1376d3679/boot.conf.example).
+  `2b03e996a10ff9e82cd58feb094fa1b1376d3679` (2026-12-10). See the [pinned
+  README](https://github.com/IO-ZetZor/Visor-BootManager/blob/2b03e996a10ff9e82cd58feb094fa1b1376d3679/README.md)
+  and [pinned
+  boot.conf.example](https://github.com/IO-ZetZor/Visor-BootManager/blob/2b03e996a10ff9e82cd58feb094fa1b1376d3679/boot.conf.example).
 - **Exact source locations:** README boot-method comparison and BLS field
   summary; `boot.conf.example` BLS deployment-browsing comments and the Linux
   entry example (kernel/initrd/cmdline fields).
