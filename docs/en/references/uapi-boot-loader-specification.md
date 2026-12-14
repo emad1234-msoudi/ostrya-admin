@@ -4,12 +4,13 @@
 
 - **Last reviewed:** 2026-12-14.
 - **Version/revision:** UAPI.1 version 1.0 (Initial Release); specification
-  repository snapshot `791eb86a3b8636e0a8b21f714dcd822e7c459610`
-  (2026-12-14). [Pinned source](https://github.com/uapi-group/specifications/blob/791eb86a3b8636e0a8b21f714dcd822e7c459610/specs/boot_loader_specification.md).
+  repository snapshot `791eb86a3b8636e0a8b21f714dcd822e7c459610` (2026-12-14).
+  [Pinned
+  source](https://github.com/uapi-group/specifications/blob/791eb86a3b8636e0a8b21f714dcd822e7c459610/specs/boot_loader_specification.md).
 - **Exact source locations:** “Type #1 Boot Loader Specification Entries” —
-  especially the `uki`, `architecture`, and `extra` key definitions,
-  including the `.addon.efi` suffix rule; “The Partitions” and “Mount Points”
-  for ESP/`$BOOT` handling (UAPI.1 sections 2–3).
+  especially the `uki`, `architecture`, and `extra` key definitions, including
+  the `.addon.efi` suffix rule; “The Partitions” and “Mount Points” for
+  ESP/`$BOOT` handling (UAPI.1 sections 2–3).
 - **Claim boundary:** the key semantics are attributed to UAPI.1. Ostrya's
   one-UKI/one-Addon cardinality, Deployment association, and selection workflow
   are project policy. Boot Manager conformance remains unverified until tested
