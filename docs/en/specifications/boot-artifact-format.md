@@ -31,10 +31,10 @@ required for an image to qualify as a UKI. Other sections include optional OS
 release metadata, command line, initrd, microcode, device tree, kernel release,
 SBAT, and TPM PCR-related metadata.
 
-The Ostrya Kernel UKI profile contains exactly one UAPI payload section: `.linux`.
-`.osrel`, `.uname`, `.cmdline`, `.initrd`, and all other optional sections are
-absent. This is intentionally narrower than UAPI.5, which requires `.linux` but
-allows additional sections.
+The Ostrya Kernel UKI profile contains exactly one UAPI payload section:
+`.linux`. `.osrel`, `.uname`, `.cmdline`, `.initrd`, and all other optional
+sections are absent. This is intentionally narrower than UAPI.5, which requires
+`.linux` but allows additional sections.
 
 Validation must establish valid PE/COFF structure and UEFI application
 subsystem, exactly one `.linux` payload section, consistency between the built
@@ -57,13 +57,13 @@ data that the UKI stub appends to the regular initrd input as defined by UAPI.5.
 
 The Ostrya profile does not include `.uname` in either artifact. Kernel and
 initramfs compatibility is validated by Ostrya-admin using build inputs and an
-external compatibility record before association. The UAPI conditional
-`.uname` matching rule therefore does not participate in the current profile.
+external compatibility record before association. The UAPI conditional `.uname`
+matching rule therefore does not participate in the current profile.
 
-The Ostrya Initramfs Addon profile contains exactly one UAPI resource section: `.initrd`.
-It omits `.linux`, `.uname`, `.cmdline`, and all other optional sections. The
-per-Deployment kernel command line is carried only by the BLS Type #1 `options`
-field, as defined by the [BLS Entry Format](bls-entry-format.md).
+The Ostrya Initramfs Addon profile contains exactly one UAPI resource section:
+`.initrd`. It omits `.linux`, `.uname`, `.cmdline`, and all other optional
+sections. The per-Deployment kernel command line is carried only by the BLS Type
+#1 `options` field, as defined by the [BLS Entry Format](bls-entry-format.md).
 
 ## BLS association
 
@@ -101,9 +101,9 @@ visible.
 ## Integrity and Secure Boot
 
 UAPI.5 describes PE/COFF authentication of UKIs and PE Addons through the
-platform's UEFI Secure Boot trust configuration. Ostrya-admin is responsible
-for signing both finalized artifacts before publication and rejecting any
-artifact whose signature does not validate against the configured policy.
+platform's UEFI Secure Boot trust configuration. Ostrya-admin is responsible for
+signing both finalized artifacts before publication and rejecting any artifact
+whose signature does not validate against the configured policy.
 
 Trust roots, key custody, rotation and revocation, SBAT, TPM PCR expectations,
 reproducible-build policy, and unsigned development-artifact handling remain
