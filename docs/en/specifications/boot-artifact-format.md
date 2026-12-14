@@ -4,8 +4,9 @@
 
 **Status: Draft specification.** This document defines the project's two-layer
 boot-artifact model and the UAPI.5 profile required by that model. Exact
-filenames, directories, build tools, signing policy, and artifact identity
-representation remain TBD.
+filenames, directories, build tools, signing trust/key policy, and artifact
+identity representation remain TBD. Ostrya-admin's responsibility to sign both
+finalized PE artifacts before publication is already fixed.
 
 The project manages boot artifacts but does not install, build, configure, or
 modify the external Boot Manager itself.

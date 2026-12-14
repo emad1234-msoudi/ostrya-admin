@@ -39,8 +39,9 @@ lifecycle separate from Deployment identity.
 ## Consequences
 
 UAPI defines the format facilities, but the actual Boot Manager and EFI stub
-must be tested together. The artifact section profile and command-line placement are fixed by this
-decision. Artifact identity, signing-key trust and lifecycle, SBAT/PCR policy,
+must be tested together. The artifact section profile and command-line
+placement are fixed by this decision. Artifact identity, signing-key trust and
+lifecycle, SBAT/PCR policy,
 and supported consumer versions remain open. Visor compatibility is not
 established by direct UKI launch alone.
 

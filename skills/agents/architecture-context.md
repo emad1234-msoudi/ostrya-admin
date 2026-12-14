@@ -66,9 +66,14 @@ both Ostrya-admin and Ostrya-bootup.
 
 Ostrya-admin manages project BLS Type #1 entries and associated UKI/PE Addon
 artifacts. Do not confuse managing entries and artifacts with managing the Boot
-Manager. The UAPI BLS defines the `extra` key; verify the current normative
-wording before making detailed claims about its values or behavior. Visor is a
-proposed external option, not a proven-compatible target until tested.
+Manager. The accepted minimal artifact profile is: Kernel UKI payload section
+`.linux` only; Initramfs PE Addon resource section `.initrd` only. Neither file
+includes `.osrel`, `.uname`, or `.cmdline`. The BLS entry carries target
+`architecture` and per-Deployment kernel parameters through `options`.
+Ostrya-admin signs both finalized PE artifacts before publication. The UAPI BLS
+`extra` key references the `.addon.efi` PE Addon; actual Boot Manager and EFI
+stub interoperability still requires testing. Visor is a proposed external
+option, not a proven-compatible target until tested.
 
 ## 3. Physical Storage and root model
 
@@ -148,11 +153,11 @@ The baseline boot-artifact model separates:
 2. independently stored Initramfs PE Addon artifacts;
 3. a Deployment BLS Type #1 entry referencing its selected artifacts.
 
-Multiple Deployments may share Kernel and/or Initramfs artifacts. Exact
-identity, metadata, signatures, compatibility checks, BLS profile, and artifact
-GC belong in the relevant component and specification documents. UAPI
-requirements, Boot Manager implementation behavior, and stricter Ostrya project
-policy must remain distinct.
+Multiple Deployments may share Kernel and/or Initramfs artifacts. Artifact
+identity, external compatibility evidence, signature trust/key lifecycle, BLS
+profile, and artifact GC belong in the relevant component and specification
+documents. UAPI requirements, Boot Manager implementation behavior, and
+stricter Ostrya project policy must remain distinct.
 
 ## 7. Architectural principles
 
