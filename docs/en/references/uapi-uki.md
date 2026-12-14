@@ -3,8 +3,9 @@
 ## Review record
 
 - **Last reviewed:** 2026-12-14.
-- **Version/revision:** UAPI.5 version 1.0 (Initial Release), as published on
-  2026-12-14. The online page is mutable; no source commit is pinned.
+- **Version/revision:** UAPI.5 version 1.0 (Initial Release); specification
+  repository snapshot `791eb86a3b8636e0a8b21f714dcd822e7c459610`
+  (2026-12-14). [Pinned source](https://github.com/uapi-group/specifications/blob/791eb86a3b8636e0a8b21f714dcd822e7c459610/specs/unified_kernel_image.md).
 - **Exact source locations:** “UKI Components” (required `.linux` and
   optional sections); “PE Addons” (Addon requirements, `.initrd` application,
   and `.uname` matching); “Security” (PE signing and authentication).
