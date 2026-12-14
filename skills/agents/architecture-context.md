@@ -156,8 +156,8 @@ The baseline boot-artifact model separates:
 Multiple Deployments may share Kernel and/or Initramfs artifacts. Artifact
 identity, external compatibility evidence, signature trust/key lifecycle, BLS
 profile, and artifact GC belong in the relevant component and specification
-documents. UAPI requirements, Boot Manager implementation behavior, and
-stricter Ostrya project policy must remain distinct.
+documents. UAPI requirements, Boot Manager implementation behavior, and stricter
+Ostrya project policy must remain distinct.
 
 ## 7. Architectural principles
 
