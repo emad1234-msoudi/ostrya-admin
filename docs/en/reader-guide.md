@@ -2,18 +2,17 @@
 
 ## Purpose
 
-This guide explains how to read the Ostrya System Management Architecture Design
-Specification (ADS), where its authority comes from, and how mature its contents
-are. The ADS describes the intended architecture of Ostrya-admin, Ostrya-bootup,
-and their shared contracts around the Ostrya repository library and
-Composefs-based operating-system images.
+This guide explains how to read the Ostrya System Management Architecture
+Design Specification (ADS), where its authority comes from, and how mature its
+contents are. The ADS describes the intended architecture of Ostrya-admin,
+Ostrya-bootup, and their shared contracts around the Ostrya repository library
+and Composefs-based operating-system images.
 
-For the repository introduction and contribution process, start with the
-[README](https://github.com/emad1234-msoudi/ostrya-admin/blob/main/README.md)
-and [Contributing
-Guide](https://github.com/emad1234-msoudi/ostrya-admin/blob/main/CONTRIBUTING.md).
-This guide focuses on the architecture documents rather than repeating
-repository policy.
+For the project purpose and high-level component overview, start with the
+[Introduction](introduction.md). For contribution expectations, see
+[Contributing](contributing.md). The repository-level [README](https://github.com/emad1234-msoudi/ostrya-admin/blob/main/README.md)
+and [Contributing Guide](https://github.com/emad1234-msoudi/ostrya-admin/blob/main/CONTRIBUTING.md)
+describe the repository and practical GitHub workflow.
 
 ## Audience
 
@@ -56,20 +55,22 @@ technical claim as verified.
 
 The compiled ADS follows the system's conceptual structure:
 
-1. **System architecture** introduces purpose, scope, component boundaries,
+1. **Introduction and reader orientation** explain the project, its purpose,
+   component roles, current maturity, and how to navigate the documentation.
+2. **System architecture** introduces scope, component boundaries, principles,
    storage, State and Deployment concepts, boot, security, and reliability.
-2. **Ostrya-admin** explains the management library and its Sysroot, State,
+3. **Ostrya-admin** explains the management library and its Sysroot, State,
    Deployment, upgrade, activation, runtime, transaction, boot-resource,
    garbage-collection, recovery, and API responsibilities.
-3. **Ostrya-bootup** follows the ordered early-boot path from storage discovery
+4. **Ostrya-bootup** follows the ordered early-boot path from storage discovery
    and Deployment resolution through Composefs root assembly and root
    transition.
-4. **Cross-component specifications** define shared storage, metadata, identity,
+5. **Cross-component specifications** define shared storage, metadata, identity,
    boot, garbage-collection, and locking contracts.
-5. **External references** provide the standards and upstream research used to
+6. **External references** provide the standards and upstream research used to
    inform the design.
-6. **Architecture decisions** explain why material project choices were made.
-7. **Validation** tracks requirements, scenarios, acceptance criteria, and
+7. **Architecture decisions** explain why material project choices were made.
+8. **Validation** tracks requirements, scenarios, acceptance criteria, and
    unresolved work.
 
 For a focused question, use the relevant component or specification document
@@ -86,5 +87,5 @@ terms where necessary, but must not redefine shared concepts.
 
 When proposing a correction, identify the affected requirement or decision,
 provide authoritative evidence, and update the canonical document rather than
-adding a parallel explanation. Follow the repository's [Contributing
-Guide](https://github.com/emad1234-msoudi/ostrya-admin/blob/main/CONTRIBUTING.md).
+adding a parallel explanation. Follow the [documentation contribution guide](contributing.md)
+and the repository-level [Contributing Guide](https://github.com/emad1234-msoudi/ostrya-admin/blob/main/CONTRIBUTING.md).

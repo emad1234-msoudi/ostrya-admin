@@ -1,66 +1,72 @@
 # Ostrya System Management Architecture
 
-This repository is the public architecture-documentation home for the system
-management layer built around the Ostrya repository library and Composefs-based
-operating-system images.
+**Ostrya System Management Architecture** is the architecture and design
+specification for the administrative and boot-time management layer around the
+[Ostrya repository library](https://github.com/growler/ostrya).
 
-The architecture describes two cooperating components:
+Its central component, **Ostrya-admin**, is planned as a Rust library that
+provides system-management capabilities for Ostrya, comparable in scope to the
+administrative role of libostree in OSTree-based systems. It defines the
+management of Sysroots, States, Deployments, upgrades, next-boot activation,
+rollback, runtime protection, boot entries and artifacts, transactions,
+garbage collection, and recovery.
 
-- **Ostrya-admin** — a Rust library for managing an installation's Sysroot,
-  States, Deployments, upgrade and rollback lifecycle, runtime state, boot
-  entries, boot artifacts, locking, and garbage collection.
-- **Ostrya-bootup** — the boot-time component responsible for resolving the
-  selected Deployment and completing the boot and Composefs root-assembly
-  process from initramfs through `switch_root`.
+The architecture also defines **Ostrya-bootup**, a cooperating early-boot
+component that resolves the selected Deployment and assembles its Composefs
+root. Ostrya-admin and Ostrya-bootup use the Ostrya repository library rather
+than reimplementing its repository internals.
 
-The system uses the **Ostrya** library for repository and content operations.
-The management architecture orchestrates those capabilities rather than
-reimplementing repository internals.
+## Project status
 
-## Repository status
+This repository currently contains the Architecture Design Specification
+(ADS), research, architecture decisions, and validation plans. **Ostrya-admin
+and Ostrya-bootup are not implemented here yet.** The documents describe
+intended design and must not be read as evidence of implemented or tested
+behavior.
 
-This repository currently contains architecture documentation and design
-material. It is not, by itself, evidence that the documented system has been
-implemented. The Architecture Design Specification (ADS) is developed
-incrementally and remains subject to review.
+The architecture combines Rust, Ostrya's repository APIs, Composefs, Linux
+initramfs and OverlayFS, and relevant UAPI filesystem and boot specifications.
+It uses libostree as a behavioral reference, not as an implementation template:
+OSTree checkout, hardlink, and storage assumptions are not automatically
+applicable to the Composefs-based model.
 
-The documents distinguish confirmed project decisions, normative project
-requirements, external requirements, upstream behavior, proposed designs,
-and open questions. Decision status, evidence status, and implementation
-status are separate; a proposal or open question must not be treated as an
-accepted requirement.
+## Start here
 
-## Documentation
-
-The canonical English DocBake entry point is
-[`docs/en/index.md`](docs/en/index.md). The approved document taxonomy and
-package sequence are recorded in
-[`skills/agents/documentation-structure.md`](skills/agents/documentation-structure.md).
-The repository uses the authoring rules in
-[`skills/docbake-docs/SKILL.md`](skills/docbake-docs/SKILL.md).
+- [Read the project introduction](docs/en/introduction.md) for purpose,
+  responsibilities, problems addressed, and architectural foundations.
+- [Open the documentation site](https://emad1234-msoudi.github.io/ostrya-admin/)
+  for the complete Architecture Design Specification.
+- [Use the Reader Guide](docs/en/reader-guide.md) to navigate the ADS.
+- [Contribute to the architecture](docs/en/contributing.md) for the
+  documentation-specific contribution path.
+- [Read CONTRIBUTING.md](CONTRIBUTING.md) for GitHub workflow and contribution
+  rules.
+- [Read AGENTS.md](AGENTS.md) for repository-wide AI-agent instructions.
 
 ## Contributing
 
 Contributions are welcome, including architecture reviews, technical research,
-design improvements, missing-scenario reports, prototypes, tests, and
-implementation work. A contribution does not need to include code: a
-well-supported architecture review or improvement proposal is valuable.
+design improvements, missing-scenario reports, documentation, prototypes,
+tests, and future implementation work. Code is not required: a well-supported
+review or research contribution is valuable.
 
-Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md)
-before making substantial changes.
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md)
+before making substantial changes. AI-assisted contributions are welcome when
+the agent is given the complete project context and the contributor reviews
+the resulting work.
 
 ## Architectural authority
 
-Accepted project decisions define Ostrya's intended design. External
-standards define their own normative requirements, and upstream projects
-define their own APIs and implementation behavior. Project-specific choices
-must not be attributed to an external standard, and upstream behavior must
-not be claimed without evidence.
+Accepted project decisions define Ostrya's intended design. External standards
+define their own normative requirements, and upstream projects define their
+own APIs and implementation behavior. Project-specific choices must not be
+attributed to an external standard, and upstream behavior must not be claimed
+without evidence.
 
 The detailed ADS, specifications, and accepted decision records form the
-authoritative description of this project's architecture as they are
-completed and approved.
+authoritative description of this project's architecture as they are completed
+and approved.
 
 ## License
 
-This repository is distributed under the MIT License. See [`LICENSE`](LICENSE).
+This repository is distributed under the MIT License. See [LICENSE](LICENSE).

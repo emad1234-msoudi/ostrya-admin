@@ -1,24 +1,17 @@
 ---
 title: Ostrya System Management Architecture
-subtitle: Core architecture, administrative subsystem, and bootup design
+subtitle: Architecture and contribution guide for Ostrya-admin and Ostrya-bootup
 author: Ostrya Project
 version: 0.5.0-draft
 lang: en-US
-date: 2026-12-13
+date: 2026-12-14
 ---
 # Ostrya System Management Architecture
 
-This document set defines the intended architecture of the system-management
-layer built around the Ostrya repository library and a Composefs-based
-operating-system root.
-
-It is a living Architecture Design Specification. Its document packages are
-developed incrementally. Traceability, scenarios, acceptance criteria, and open
-questions describe the state of the design; they do not claim that the
-architecture has been implemented or runtime-validated.
-
 :::include
+# [Introduction](introduction.md)
 # [Reader Guide](reader-guide.md)
+# [Contributing](contributing.md)
 # [System Architecture](architecture/overview.md)
 ## [Project Scope and Goals](architecture/scope.md)
 ## [System Components and Responsibility Boundaries](architecture/system-boundaries.md)
