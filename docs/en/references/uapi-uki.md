@@ -3,12 +3,11 @@
 ## Review record
 
 - **Last reviewed:** 2026-12-14.
-- **Version/revision:** living UAPI.5 specification at the primary URL; the
-  published page does not expose an immutable revision or commit identifier.
-- **Exact source locations:** UKI required `.linux` section and optional
-  sections; PE Addon definition and required-section rules; Addon section
-  application, including `.initrd`; PE authentication and SBAT/PCR-related
-  material.
+- **Version/revision:** UAPI.5 version 1.0 (Initial Release), as published on
+  2026-12-14. The online page is mutable; no source commit is pinned.
+- **Exact source locations:** “UKI Components” (required `.linux` and
+  optional sections); “PE Addons” (Addon requirements, `.initrd` application,
+  and `.uname` matching); “Security” (PE signing and authentication).
 - **Claim boundary:** section requirements and Addon semantics are attributed
   to UAPI.5. Ostrya's exact-one-section profiles and signing responsibilities
   are stricter project policy, not general UAPI requirements.
