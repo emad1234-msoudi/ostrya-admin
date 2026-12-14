@@ -1,5 +1,18 @@
 # Linux Early Boot and Root Transition Reference {#linux-boot-reference}
 
+## Review record
+
+- **Last reviewed:** 2026-12-14.
+- **Version/revision:** online Linux kernel documentation; no minimum kernel
+  release or source commit is pinned in this reference.
+- **Exact source locations:** kernel documentation sections describing
+  initramfs extraction, rootfs, execution of `/init`, preparation of the real
+  root, and the transition to the new root/init process.
+- **Claim boundary:** this source establishes the general kernel early-userspace
+  model. Ostrya's storage discovery, mount sequence, Composefs assembly, and
+  root-transition contract are project-specific; exact helper behavior must be
+  checked against the selected kernel and initramfs environment.
+
 ## Source and scope
 
 Primary source: [Linux kernel documentation: ramfs, rootfs, and
