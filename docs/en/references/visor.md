@@ -1,5 +1,19 @@
 # Visor Boot Manager Reference {#visor-reference}
 
+## Review record
+
+- **Last reviewed:** 2026-12-14.
+- **Version/revision:** the public README and `boot.conf` example are mutable
+  upstream content; no release or commit is pinned here.
+- **Exact source locations:** upstream README capability description and the
+  documented boot configuration example, specifically its listed BLS-like
+  keys.
+- **Claim boundary:** documented capability descriptions are preliminary
+  upstream evidence. The direct-UKI test is owner-reported, but its Visor
+  revision, test environment, and reproducible test record are not captured in
+  this reference. Support for Type #1 `uki` plus `extra` PE Addon is not
+  established.
+
 ## Source and scope
 
 Candidate project: [Visor Boot
