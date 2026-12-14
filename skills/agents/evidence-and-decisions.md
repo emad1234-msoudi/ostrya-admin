@@ -23,11 +23,12 @@ Keep these distinct:
 - **Boot Manager behavior** — behavior of a specific implementation and version.
 - **Proposal** — a possible design not yet approved.
 
-In particular, do not treat systemd-boot behavior as a universal BLS requirement.
-Do not claim Visor compatibility without examining its actual specification and
-implementation. Verify the current UAPI BLS, UKI, and Linux filesystem hierarchy
-text directly. The BLS `extra` key is part of the UAPI specification; cite the
-exact current wording when describing its permitted use and behavior.
+In particular, do not treat systemd-boot behavior as a universal BLS
+requirement. Do not claim Visor compatibility without examining its actual
+specification and implementation. Verify the current UAPI BLS, UKI, and Linux
+filesystem hierarchy text directly. The BLS `extra` key is part of the UAPI
+specification; cite the exact current wording when describing its permitted use
+and behavior.
 
 ## 3. libostree research
 
@@ -46,13 +47,14 @@ For each relevant feature, record:
 - relevant compatibility or migration implications.
 
 Do not assume OSTree checkout, hardlink, mutable-root, or path semantics map to
-Composefs. A feature name shared with libostree does not prove equivalent behavior.
+Composefs. A feature name shared with libostree does not prove equivalent
+behavior.
 
 ## 4. Citation quality
 
-Every non-trivial external technical claim needs a nearby reference. Prefer exact
-links to normative sections, API items, source files, tests, and commit-pinned
-code. Record version context.
+Every non-trivial external technical claim needs a nearby reference. Prefer
+exact links to normative sections, API items, source files, tests, and
+commit-pinned code. Record version context.
 
 A useful reference entry states:
 
@@ -79,9 +81,9 @@ Use these statuses for project decisions and ADRs:
 - **Superseded** — replaced by a later accepted decision; retain its history.
 - **Deprecated** — no longer recommended or supported, with the reason recorded.
 
-Only the owner may accept a project decision unless authority has been explicitly
-delegated. A commit, implementation, or repeated statement does not itself accept
-a decision.
+Only the owner may accept a project decision unless authority has been
+explicitly delegated. A commit, implementation, or repeated statement does not
+itself accept a decision.
 
 ### Evidence status
 
@@ -95,9 +97,9 @@ Use these labels when evidence maturity needs to be stated:
 
 ### Implementation status
 
-Use **Not implemented** or **Implemented** only when useful. An Implemented claim
-must identify the relevant implementation revision or other concrete evidence.
-Implementation alone does not mean the behavior is test-verified.
+Use **Not implemented** or **Implemented** only when useful. An Implemented
+claim must identify the relevant implementation revision or other concrete
+evidence. Implementation alone does not mean the behavior is test-verified.
 
 ### Content authority labels
 
@@ -110,8 +112,8 @@ Where a reader could otherwise confuse different kinds of statements, use:
 - **Open question**
 - **TBD**
 
-These labels describe the authority or maturity of content, not the ADR lifecycle
-or implementation state.
+These labels describe the authority or maturity of content, not the ADR
+lifecycle or implementation state.
 
 ## 6. Architecture Decision Records
 
@@ -126,10 +128,10 @@ implementation. Each ADR should include:
 - consequences and trade-offs;
 - related canonical documents and references.
 
-Only the owner can move a project decision to Accepted. Keep superseded decisions
-for history and link them to their replacements. The ADR records why a decision
-was made; the canonical architecture or specification document describes its
-current consequences and requirements.
+Only the owner can move a project decision to Accepted. Keep superseded
+decisions for history and link them to their replacements. The ADR records why a
+decision was made; the canonical architecture or specification document
+describes its current consequences and requirements.
 
 ## 7. Handling uncertainty
 
