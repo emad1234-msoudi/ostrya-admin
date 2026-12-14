@@ -23,8 +23,8 @@ created.
 The target is the shortest text that communicates the complete and correct
 meaning, not the shortest possible document.
 
-- Remove repeated explanations, filler introductions, redundant conclusions,
-  and statements that add no requirement, rationale, or useful context.
+- Remove repeated explanations, filler introductions, redundant conclusions, and
+  statements that add no requirement, rationale, or useful context.
 - Prefer one precise paragraph or a short list over several paragraphs repeating
   the same idea.
 - Use a table only when it makes comparison, ownership, states, or traceability
@@ -38,7 +38,8 @@ meaning, not the shortest possible document.
 Before writing a section, identify the document that owns the topic.
 
 - Explain a rule fully in its canonical document.
-- In other documents, state only the local consequence and link to the full rule.
+- In other documents, state only the local consequence and link to the full
+  rule.
 - Do not copy the same workflow, definition, requirement list, or rationale into
   multiple files.
 - When two documents have genuinely different scopes, state the distinction
@@ -67,31 +68,32 @@ failure handling before explaining the normal operation unless the subject
 requires it.
 
 For a workflow, make the order explicit. Distinguish preparation, publication,
-activation, execution, success, and cleanup where those are separate stages.
-Use numbered steps only when order is meaningful.
+activation, execution, success, and cleanup where those are separate stages. Use
+numbered steps only when order is meaningful.
 
 ## 5. Make authority and uncertainty visible
 
 Distinguish these kinds of statements:
 
 - **Confirmed decision** — explicitly approved by the owner.
-- **Normative project requirement** — an approved rule implementations must obey.
-- **Upstream requirement/behavior** — established by a cited standard or upstream
-  implementation.
+- **Normative project requirement** — an approved rule implementations must
+  obey.
+- **Upstream requirement/behavior** — established by a cited standard or
+  upstream implementation.
 - **Proposed design** — a recommendation awaiting owner approval.
 - **Open question** — unresolved, with impact and evidence needed.
 - **TBD** — a detail not yet established.
 
 Use normative terms such as MUST, MUST NOT, SHOULD, and MAY only when their
-meaning is clear and justified. Do not use "should" ambiguously. A recommendation
-is not a requirement, and a standard's requirement is not automatically an
-Ostrya project decision.
+meaning is clear and justified. Do not use "should" ambiguously. A
+recommendation is not a requirement, and a standard's requirement is not
+automatically an Ostrya project decision.
 
 ## 6. Keep references useful and local
 
 Place a reference near the claim it supports. Prefer primary sources and exact
-links to the relevant standard section, API, source file, test, or pinned commit.
-Explain the relevance of the source when it is not self-evident.
+links to the relevant standard section, API, source file, test, or pinned
+commit. Explain the relevance of the source when it is not self-evident.
 
 Do not use a general project homepage to support a detailed API or behavioral
 claim when a primary source is available. Do not invent URLs, symbols, version
