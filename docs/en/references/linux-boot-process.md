@@ -3,11 +3,13 @@
 ## Review record
 
 - **Last reviewed:** 2026-12-14.
-- **Version/revision:** online Linux kernel documentation; no minimum kernel
-  release or source commit is pinned in this reference.
-- **Exact source locations:** kernel documentation sections describing
-  initramfs extraction, rootfs, execution of `/init`, preparation of the real
-  root, and the transition to the new root/init process.
+- **Version/revision:** Linux source snapshot
+  `0c2bc7e77f8a46125d6da37a048612fe7dd4be24` (Linux 7.4-rc7, 2026-12-13).
+  [Pinned kernel documentation](https://github.com/torvalds/linux/blob/0c2bc7e77f8a46125d6da37a048612fe7dd4be24/Documentation/filesystems/ramfs-rootfs-initramfs.rst).
+  The page itself retains its original 2005-10-17 authorship date.
+- **Exact source locations:** “What is rootfs?”, “What is initramfs?”, and
+  “External initramfs images” (archive extraction, `/init` execution, and
+  early-userspace responsibility for preparing and switching to the real root).
 - **Claim boundary:** this source establishes the general kernel early-userspace
   model. Ostrya's storage discovery, mount sequence, Composefs assembly, and
   root-transition contract are project-specific; exact helper behavior must be
