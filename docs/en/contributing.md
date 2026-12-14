@@ -145,8 +145,8 @@ In particular:
 - UAPI requirements must not be confused with stricter Ostrya project policy.
 - A Boot Manager's implementation behavior must not be described as a universal
   BLS guarantee.
-- Ostrya repository operations belong to the Ostrya library, not to
-  Ostrya-admin reimplemented internals.
+- Ostrya repository operations belong to the Ostrya library, not to Ostrya-admin
+  reimplemented internals.
 
 ## Review checklist
 
