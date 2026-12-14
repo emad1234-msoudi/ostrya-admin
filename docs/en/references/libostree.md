@@ -41,7 +41,7 @@ Primary sources:
 - [OstreeSysroot
   API](https://ostree.readthedocs.io/en/latest/ostree-OstreeSysroot/)
 - [libostree Sysroot
-  implementation](https://github.com/ostreedev/ostree/blob/main/src/libostree/ostree-sysroot.c)
+  implementation](https://github.com/ostreedev/ostree/blob/5e825f1304c727862642a518861d94306e6ab96d/src/libostree/ostree-sysroot.c)
 
 Ostrya-admin is intended to provide one Sysroot context per library instance.
 Its exact threading model, cross-process lock protocol, and transaction behavior
@@ -64,7 +64,7 @@ Ostrya's confirmed model differs in important ways:
 
 Primary sources:
 - [OSTree deployment
-  documentation](https://github.com/ostreedev/ostree/blob/main/docs/deployment.md)
+  documentation](https://github.com/ostreedev/ostree/blob/5e825f1304c727862642a518861d94306e6ab96d/docs/deployment.md)
 - [OstreeSysroot
   API](https://ostree.readthedocs.io/en/latest/ostree-OstreeSysroot/)
 
@@ -84,7 +84,7 @@ Primary sources:
 - [ostree-admin-deploy](https://ostreedev.github.io/ostree/man/ostree-admin-deploy.html)
 - [ostree-admin-upgrade](https://ostreedev.github.io/ostree/man/ostree-admin-upgrade.html)
 - [OSTree deployment
-  documentation](https://github.com/ostreedev/ostree/blob/main/docs/deployment.md)
+  documentation](https://github.com/ostreedev/ostree/blob/5e825f1304c727862642a518861d94306e6ab96d/docs/deployment.md)
 
 ## Booted deployment and status
 
@@ -125,7 +125,7 @@ atomicity, durability, and recovery. This is a project-specific design and must
 not be attributed to libostree.
 
 Primary source: [OSTree deployment
-documentation](https://github.com/ostreedev/ostree/blob/main/docs/deployment.md).
+documentation](https://github.com/ostreedev/ostree/blob/5e825f1304c727862642a518861d94306e6ab96d/docs/deployment.md).
 
 ## Early boot and root preparation
 
@@ -140,7 +140,7 @@ Primary sources:
 - [ostree-prepare-root
   manual](https://ostreedev.github.io/ostree/man/ostree-prepare-root.html)
 - [ostree-prepare-root
-  source](https://github.com/ostreedev/ostree/blob/main/src/switchroot/ostree-prepare-root.c)
+  source](https://github.com/ostreedev/ostree/blob/5e825f1304c727862642a518861d94306e6ab96d/src/switchroot/ostree-prepare-root.c)
 
 ## Initial feature mapping
 
