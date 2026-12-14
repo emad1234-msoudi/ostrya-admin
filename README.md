@@ -31,16 +31,20 @@ applicable to the Composefs-based model.
 
 ## Start here
 
-- [Read the project introduction](docs/en/introduction.md) for purpose,
-  responsibilities, problems addressed, and architectural foundations.
-- [Open the documentation site](https://emad1234-msoudi.github.io/ostrya-admin/)
-  for the complete Architecture Design Specification.
-- [Use the Reader Guide](docs/en/reader-guide.md) to navigate the ADS.
-- [Contribute to the architecture](docs/en/contributing.md) for the
-  documentation-specific contribution path.
-- [Read CONTRIBUTING.md](CONTRIBUTING.md) for GitHub workflow and contribution
-  rules.
-- [Read AGENTS.md](AGENTS.md) for repository-wide AI-agent instructions.
+1. [Read the project introduction](docs/en/introduction.md) for purpose,
+   responsibilities, problems addressed, and architectural foundations.
+2. [Use the Reader Guide](docs/en/reader-guide.md) to navigate the ADS and
+   understand its authority, maturity, and reading paths.
+3. [Open the System Architecture](docs/en/architecture/overview.md) for the
+   system-wide model and component boundaries.
+4. [Open the documentation site](https://emad1234-msoudi.github.io/ostrya-admin/)
+   for the complete, navigable Architecture Design Specification.
+5. [Contribute to the architecture](docs/en/contributing.md) for the
+   documentation-specific contribution path.
+
+Before making repository changes, also read [CONTRIBUTING.md](CONTRIBUTING.md)
+for GitHub workflow rules and [AGENTS.md](AGENTS.md) for repository-wide
+AI-agent instructions.
 
 ## Contributing
 
