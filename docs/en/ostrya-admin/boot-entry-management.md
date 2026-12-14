@@ -35,6 +35,7 @@ An illustrative entry is:
 ```ini
 title Ostrya - Deployment <deployment-id>
 version <kernel-version>
+architecture <efi-architecture>
 uki /EFI/Ostrya/Kernels/<kernel-artifact-id>.efi
 extra /EFI/Ostrya/Initramfs/<initramfs-artifact-id>.addon.efi
 options rd.ostrya.deployment=<deployment-id>

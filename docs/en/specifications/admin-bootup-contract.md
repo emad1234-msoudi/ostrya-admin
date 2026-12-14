@@ -34,7 +34,8 @@ revision](https://github.com/growler/ostrya/blob/43fe5f7960e47e66d665738fbd5e8c6
 Ostrya-admin owns one Sysroot per library instance and administrative lifecycle
 operations: State/Deployment creation and removal, metadata publication, upgrade
 orchestration, staging, activation, rollback selection, boot-entry and artifact
-management, runtime detection, locking, transactions, and GC coordination.
+management (including signing both finalized UKI and PE Addon artifacts before
+publication), runtime detection, locking, transactions, and GC coordination.
 
 It prepares persistent inputs required by bootup. Creating or preparing a
 Deployment does not itself change next-boot selection.
@@ -76,10 +77,11 @@ The handoff consists of:
 7. a valid BLS entry and its UKI/PE Addon references;
 8. a supported Physical Storage locator and mount arrangement.
 
-The illustrative selector is:
+The illustrative BLS entry carries the target EFI architecture and command line:
 
-~~~text
-rd.ostrya.deployment=<deployment-id>
+~~~ini
+architecture <efi-architecture>
+options rd.ostrya.deployment=<deployment-id>
 ~~~
 
 The final parameter grammar, source of the parameter, escaping, duplicate

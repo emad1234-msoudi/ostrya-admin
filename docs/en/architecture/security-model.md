@@ -34,8 +34,9 @@ configuration, but this must not be generalized into a claim that every BLS
 entry, option, or referenced mutable file is authenticated by the same
 mechanism.
 
-The design must separately analyze signatures and verification of UKI and PE
-Addon files, integrity and trust of BLS Type #1 entries, integrity of the
+Ostrya-admin must sign and verify both the Kernel UKI and PE Addon before
+publishing them as bootable artifacts. The design must separately analyze
+integrity and trust of BLS Type #1 entries and their `options`, integrity of the
 Deployment identifier passed to initramfs, binding between boot artifacts and
 Deployment metadata, repository and Composefs image verification, and
 rollback/downgrade policy.
