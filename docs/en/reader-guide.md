@@ -2,16 +2,18 @@
 
 ## Purpose
 
-This guide explains how to read the Ostrya System Management Architecture
-Design Specification (ADS), where its authority comes from, and how mature its
-contents are. The ADS describes the intended architecture of Ostrya-admin,
-Ostrya-bootup, and their shared contracts around the Ostrya repository library
-and Composefs-based operating-system images.
+This guide explains how to read the Ostrya System Management Architecture Design
+Specification (ADS), where its authority comes from, and how mature its contents
+are. The ADS describes the intended architecture of Ostrya-admin, Ostrya-bootup,
+and their shared contracts around the Ostrya repository library and
+Composefs-based operating-system images.
 
 For the project purpose and high-level component overview, start with the
 [Introduction](introduction.md). For contribution expectations, see
-[Contributing](contributing.md). The repository-level [README](https://github.com/emad1234-msoudi/ostrya-admin/blob/main/README.md)
-and [Contributing Guide](https://github.com/emad1234-msoudi/ostrya-admin/blob/main/CONTRIBUTING.md)
+[Contributing](contributing.md). The repository-level
+[README](https://github.com/emad1234-msoudi/ostrya-admin/blob/main/README.md)
+and [Contributing
+Guide](https://github.com/emad1234-msoudi/ostrya-admin/blob/main/CONTRIBUTING.md)
 describe the repository and practical GitHub workflow.
 
 ## Audience
@@ -87,5 +89,6 @@ terms where necessary, but must not redefine shared concepts.
 
 When proposing a correction, identify the affected requirement or decision,
 provide authoritative evidence, and update the canonical document rather than
-adding a parallel explanation. Follow the [documentation contribution guide](contributing.md)
-and the repository-level [Contributing Guide](https://github.com/emad1234-msoudi/ostrya-admin/blob/main/CONTRIBUTING.md).
+adding a parallel explanation. Follow the [documentation contribution
+guide](contributing.md) and the repository-level [Contributing
+Guide](https://github.com/emad1234-msoudi/ostrya-admin/blob/main/CONTRIBUTING.md).
