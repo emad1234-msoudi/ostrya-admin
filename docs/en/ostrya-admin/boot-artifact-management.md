@@ -49,7 +49,8 @@ The artifact model must distinguish at least:
 - hash of the initramfs payload section;
 - hash of the complete UKI PE file;
 - hash of the complete Addon PE file;
-- target architecture, external kernel/initramfs compatibility record, and final signature identity;
+- target architecture, external kernel/initramfs compatibility record, and final
+  signature identity;
 - signature identity and signing policy.
 
 A payload hash alone is insufficient to prove that two complete PE files are
@@ -69,8 +70,8 @@ validates the resulting signature before publication.
 
 For a new or changed Initramfs payload, Admin must determine whether a
 compatible, valid Addon already exists. If not, the build pipeline produces it;
-Admin validates the `.initrd` payload section, signs the completed PE image,
-and validates the resulting signature before publication.
+Admin validates the `.initrd` payload section, signs the completed PE image, and
+validates the resulting signature before publication.
 
 Before associating artifacts with a Deployment, validation must cover the BLS
 architecture, payload and final-file hashes, exact UAPI payload-section sets,
@@ -139,7 +140,8 @@ Primary references:
 
 - What is the canonical identity key and filename for each artifact type?
 - How are signing keys, signatures, and key rotation represented?
-- What external compatibility evidence is required before pairing a kernel and initramfs?
+- What external compatibility evidence is required before pairing a kernel and
+  initramfs?
 - Which tool or API builds the UKI and Addon, and which component owns that tool
   invocation?
 - Which bootloader/stub versions are supported and tested?
