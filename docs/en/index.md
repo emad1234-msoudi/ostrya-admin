@@ -8,8 +8,6 @@ date: 2026-12-14
 ---
 # Ostrya System Management Architecture
 
-# Ostrya System Management Architecture
-
 A documentation-first architecture for the system-management layer around
 [Ostrya](https://github.com/growler/ostrya), defining how an immutable,
 Composefs-based Linux installation is administered and brought into service.
@@ -37,11 +35,11 @@ behavior. Proposals and unresolved questions remain identified as such.
   component boundaries, technologies, and the problems it addresses.
 - [Reader Guide](reader-guide.md) — navigate the documentation and understand
   its authority, maturity, and reading paths.
+- [System Architecture](architecture/overview.md) — begin with the complete
+  system-wide design.
 - [Contributing](contributing.md) — learn how to contribute architecture,
   research, documentation, prototypes, tests, and future code, including with AI
   coding agents.
-- [System Architecture](architecture/overview.md) — begin with the complete
-  system-wide design.
 
 ## Main components
 
