@@ -81,8 +81,8 @@ When implementation or validation is part of the task:
 3. Run appropriate non-destructive local checks; a normal build or test does not
    require separate authorization for each command.
 4. Inspect the complete relevant output and exit status.
-5. If a check fails, diagnose the cause before deciding whether another run or
-   a code change is appropriate.
+5. If a check fails, diagnose the cause before deciding whether another run or a
+   code change is appropriate.
 6. Re-run affected checks after fixes.
 7. Report checks that were not run and why.
 
@@ -91,8 +91,8 @@ system configuration, use elevated privileges, access credentials, contact
 external services, or run commands with destructive or remote side effects
 without the authorization required by `AGENTS.md`.
 
-A successful build proves only that the relevant build completed. It does not
-by itself prove correctness, security, architectural compliance, or runtime
+A successful build proves only that the relevant build completed. It does not by
+itself prove correctness, security, architectural compliance, or runtime
 behavior.
 
 ### 5. Review the resulting change
