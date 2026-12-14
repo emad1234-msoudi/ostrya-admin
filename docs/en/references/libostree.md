@@ -1,5 +1,21 @@
 # libostree Reference {#libostree-reference}
 
+## Review record
+
+- **Last reviewed:** 2026-12-14.
+- **Version/revision:** no single libostree release or commit is pinned in this
+  document. The API manual uses a rolling `latest` URL and source links target
+  the mutable `main` branch; version-specific behavior must therefore be
+  rechecked before implementation.
+- **Exact source locations:** `OstreeSysroot` API reference;
+  `src/libostree/ostree-sysroot.c`; `docs/deployment.md`; the
+  `ostree-admin-deploy`, `ostree-admin-upgrade`,
+  `ostree-admin-status`, `ostree-admin-cleanup`, and
+  `ostree-prepare-root` manuals; `src/switchroot/ostree-prepare-root.c`.
+- **Claim boundary:** this is a behavioral research map, not a version-pinned
+  feature-parity statement. No implementation-level API or behavior should be
+  inferred until a target libostree revision is selected and inspected.
+
 ## Purpose and limits
 
 libostree is a primary behavioral reference for mature immutable-operating
