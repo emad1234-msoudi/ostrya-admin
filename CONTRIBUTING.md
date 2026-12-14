@@ -1,7 +1,7 @@
 # Contributing to Ostrya System Management Architecture
 
-Thank you for your interest in Ostrya. Contributions are welcome across the
-full project lifecycle: architecture design, technical research, documentation,
+Thank you for your interest in Ostrya. Contributions are welcome across the full
+project lifecycle: architecture design, technical research, documentation,
 prototypes, tests, and implementation.
 
 This repository is currently the public architecture-documentation home for
@@ -30,8 +30,8 @@ You are welcome to contribute:
 - Implementation work that follows the reviewed architecture.
 - Issue triage, pull-request review, examples, and other project support.
 
-A contribution does not need to contain code. Design feedback and research
-that improve correctness, clarity, safety, or maintainability are valuable.
+A contribution does not need to contain code. Design feedback and research that
+improve correctness, clarity, safety, or maintainability are valuable.
 
 ## Before proposing a substantial change
 
@@ -43,8 +43,8 @@ Please include the following where applicable:
 4. **Alternatives** — summarize other viable approaches and their trade-offs.
 5. **Impact** — identify affected components, interfaces, metadata, storage,
    boot behavior, compatibility, and documents.
-6. **Evidence** — provide authoritative specifications, upstream source,
-   tests, or reproducible experiments.
+6. **Evidence** — provide authoritative specifications, upstream source, tests,
+   or reproducible experiments.
 
 Small editorial corrections do not require this full structure.
 
@@ -67,22 +67,21 @@ pull request is not automatically an accepted architectural decision.
 
 ## Technical evidence
 
-Claims about UAPI, Linux, Composefs, Ostrya, libostree, systemd, or another
-Boot Manager must be supported by the relevant authoritative specification,
-official documentation, source code, tests, or reproducible experiments.
+Claims about UAPI, Linux, Composefs, Ostrya, libostree, systemd, or another Boot
+Manager must be supported by the relevant authoritative specification, official
+documentation, source code, tests, or reproducible experiments.
 
 Clearly distinguish normative requirements in a published standard, behavior
 implemented by a particular project or version, stricter policy chosen by
 Ostrya, and recommendations that have not been accepted.
 
-Do not assume that behavior of one Boot Manager applies to all BLS consumers.
-Do not assume that libostree paths, APIs, checkout mechanics, or storage
-semantics map directly to Ostrya's Composefs model.
+Do not assume that behavior of one Boot Manager applies to all BLS consumers. Do
+not assume that libostree paths, APIs, checkout mechanics, or storage semantics
+map directly to Ostrya's Composefs model.
 
 ## Documentation conventions
 
-The architecture documentation is written in English and assembled with
-DocBake.
+The architecture documentation is written in English and assembled with DocBake.
 
 - Follow [AGENTS.md](AGENTS.md) and the relevant Agent skill under
   [skills/agents/](skills/agents/).
@@ -95,49 +94,49 @@ DocBake.
 - Keep the root include tree synchronized with the approved document hierarchy.
 - Mark proposals, open questions, and unverified claims explicitly.
 
-Run DocBake validation when the repository owner authorizes tool execution
-and the required tooling is available. If validation is not run, state that
-clearly; never claim a build or link check passed without running it.
+Run DocBake validation when the repository owner authorizes tool execution and
+the required tooling is available. If validation is not run, state that clearly;
+never claim a build or link check passed without running it.
 
 ## Working with AI agents
 
 AI-assisted contributions are welcome, including research, architecture review,
-documentation, prototyping, tests, and implementation. An AI agent is a tool
-for the contributor, not an authority on project decisions. The human
-contributor remains responsible for the submitted change.
+documentation, prototyping, tests, and implementation. An AI agent is a tool for
+the contributor, not an authority on project decisions. The human contributor
+remains responsible for the submitted change.
 
 Before substantive work, give the agent access to the current repository and
 require it to read, in order:
 
 1. [AGENTS.md](AGENTS.md) — repository instructions and change control.
 2. [Agent skill](skills/agents/SKILL.md) — mandatory project workflow.
-3. [Architecture context](skills/agents/architecture-context.md) — owner-confirmed
-   decisions, component boundaries, and constraints.
+3. [Architecture context](skills/agents/architecture-context.md) —
+   owner-confirmed decisions, component boundaries, and constraints.
 4. [Documentation structure](skills/agents/documentation-structure.md) —
    canonical document ownership and reading order.
 5. [Writing guidelines](skills/agents/writing-guidelines.md) — human-readable
    technical writing rules.
-6. [Evidence and decisions](skills/agents/evidence-and-decisions.md) —
-   evidence hierarchy, uncertainty, and decision authority.
+6. [Evidence and decisions](skills/agents/evidence-and-decisions.md) — evidence
+   hierarchy, uncertainty, and decision authority.
 7. [DocBake skill](skills/docbake-docs/SKILL.md) — documentation authoring and
    validation rules.
 8. The relevant architecture documents and primary external sources.
 
 Do not ask an agent to work from a short project summary or chat history alone.
 It must inspect the current files and verify the details relevant to its task.
-It must not invent APIs, paths, metadata fields, decisions, or upstream behavior,
-and it must not treat a proposal as an accepted requirement.
+It must not invent APIs, paths, metadata fields, decisions, or upstream
+behavior, and it must not treat a proposal as an accepted requirement.
 
 For implementation work, the agent must first identify what is already
-implemented, what is specified, and what remains unresolved. If an interface
-or behavior is not defined, it must report the gap and propose options for
-review instead of silently choosing one. Agents must preserve the boundaries
-between the Ostrya repository library, Ostrya-admin, Ostrya-bootup, and the
-external Boot Manager.
+implemented, what is specified, and what remains unresolved. If an interface or
+behavior is not defined, it must report the gap and propose options for review
+instead of silently choosing one. Agents must preserve the boundaries between
+the Ostrya repository library, Ostrya-admin, Ostrya-bootup, and the external
+Boot Manager.
 
 AI-generated changes follow the same review, evidence, and change-control
-requirements as human-written changes. Review the complete diff, understand
-the result, and verify technical claims before submission. Never claim a build,
+requirements as human-written changes. Review the complete diff, understand the
+result, and verify technical claims before submission. Never claim a build,
 test, or deployment passed unless it actually ran and succeeded.
 
 ## Pull-request workflow
@@ -173,8 +172,8 @@ Substantial changes are subject to review. Maintainers may request revisions,
 additional evidence, narrower scope, or a decision record before accepting a
 change.
 
-For large architectural changes, start with an issue or discussion when
-possible so the proposal can be reviewed before extensive work begins.
+For large architectural changes, start with an issue or discussion when possible
+so the proposal can be reviewed before extensive work begins.
 
 Thank you for helping make Ostrya's architecture accurate, explicit, and
 implementable.
