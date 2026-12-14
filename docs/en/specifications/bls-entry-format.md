@@ -67,12 +67,12 @@ The project may use these keys where their semantics are required and verified:
 - `extra` — local PE Addon path(s);
 - `options` — kernel parameters, subject to command-line composition.
 
-The project profile requires `architecture` and `options`. The exact required
-or optional status of `version`, `machine-id`, and `sort-key` remains TBD. The
+The project profile requires `architecture` and `options`. The exact required or
+optional status of `version`, `machine-id`, and `sort-key` remains TBD. The
 project must not invent a machine-id merely to populate the field.
 
-The per-Deployment kernel command line is stored in the BLS `options` field.
-The Ostrya UKI profile forbids an embedded `.cmdline` section, so there is no
+The per-Deployment kernel command line is stored in the BLS `options` field. The
+Ostrya UKI profile forbids an embedded `.cmdline` section, so there is no
 embedded project command line to merge or override. The selected Boot Manager
 must pass `options` according to its verified UAPI.1 implementation and the
 platform's Secure Boot policy. Grammar, duplicate handling, and escaping remain
