@@ -27,12 +27,41 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
+      - name: Install DocBake CLI
+        env:
+          DOCBAKE_VERSION: v0.5.0
+        run: |
+          set -euo pipefail
+
+          bin="$RUNNER_TEMP/docbake-bin"
+          download="$RUNNER_TEMP/docbake-$DOCBAKE_VERSION"
+          url="https://github.com/growler/docbake/releases/download/$DOCBAKE_VERSION"
+
+          mkdir -p "$bin" "$download"
+
+          curl -fsSL --retry 3 --retry-all-errors \
+            -o "$download/docbake-linux-amd64.tar.gz" \
+            "$url/docbake-linux-amd64.tar.gz"
+          curl -fsSL --retry 3 --retry-all-errors \
+            -o "$download/SHA256SUMS" \
+            "$url/SHA256SUMS"
+
+          (
+            cd "$download"
+            grep ' docbake-linux-amd64.tar.gz$' SHA256SUMS | sha256sum -c -
+          )
+
+          tar xzf "$download/docbake-linux-amd64.tar.gz" -C "$bin"
+          echo "$bin" >> "$GITHUB_PATH"
+          "$bin/docbake" --version
+
       - name: Check Markdown formatting
         run: docbake fmt --check docs/en
 
       - name: Build documentation site
         uses: growler/docbake@v0.5.0
         with:
+          binary: ${{ runner.temp }}/docbake-bin/docbake
           format: site
           base: docs
           input: docs/en/index.md
