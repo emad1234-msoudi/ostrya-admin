@@ -4,13 +4,11 @@ on:
   push:
     branches: [main]
     paths:
-      - "*.md"
-      - "**/*.md"
+      - "docs/**"
       - ".github/workflows/docs.yml"
   pull_request:
     paths:
-      - "*.md"
-      - "**/*.md"
+      - "docs/**"
       - ".github/workflows/docs.yml"
   workflow_dispatch:
 
@@ -23,11 +21,14 @@ permissions:
 
 jobs:
   build:
-    name: Validate and build DocBake site
+    name: Format, validate, and build DocBake site
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+
+      - name: Check Markdown formatting
+        run: docbake fmt --check docs/en
 
       - name: Build documentation site
         uses: growler/docbake@v0.5.0
@@ -42,9 +43,6 @@ jobs:
           test -s _site/index.html
           grep -Fq 'Ostrya System Management Architecture' _site/index.html
           grep -Fq 'Start reading' _site/index.html
-
-      - name: Check Markdown formatting
-        run: docbake fmt --check .
 
       - name: Configure GitHub Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
