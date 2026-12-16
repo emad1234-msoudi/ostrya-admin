@@ -123,13 +123,17 @@ Physical Storage
     └── repo/
 ```
 
-The ESP is a separate EFI filesystem mounted at its designated location. The
-exact relationship between Physical Storage, `$BOOT`, ESP, and optional XBOOTLDR
-is specified in the shared storage and boot specifications.
+The ESP is a separate EFI filesystem. XBOOTLDR is mandatory for every supported
+Ostrya installation and is the UAPI `$BOOT` filesystem. The shared per-disk
+XBOOTLDR is mounted at Physical Storage `boot/`; it contains BLS entries,
+per-Sysroot boot inventory, success history, and UKI/Addon artifacts. The main
+repository and State data remain on Physical Storage.
 
-Sysroot opening must not assume that `boot/` is the ESP or that all boot
-artifacts reside on the same filesystem as State and repository data. It must
-represent the required filesystems as explicit storage resources.
+Each Sysroot has a human-readable Sysroot ID and stable Sysroot UUID. The UUID
+selects its namespace on shared XBOOTLDR; filesystem UUID, PARTUUID, and optional
+Btrfs subvolume locator identify physical storage location. Sysroot opening
+must validate the actual XBOOTLDR mount source rather than trusting its mount
+path alone. See [Storage Layout](../specifications/storage-layout.md).
 
 ## Filesystem compatibility
 
@@ -173,7 +177,7 @@ Primary references:
 
 - What exact path and discovery rules identify Physical Storage in offline and
   online contexts?
-- How are ESP and optional XBOOTLDR represented in the Sysroot object?
+- How is the required XBOOTLDR and its per-disk BootStore identity represented in the Sysroot object?
 - What runtime evidence and mount namespace rules are required for online
   mutation?
 - Which operations require elevated privileges, and how are capabilities
