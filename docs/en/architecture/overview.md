@@ -35,9 +35,8 @@ rollback policy; neither component reimplements Ostrya repository internals.
 
 The installation's Physical Storage is a persistent on-disk filesystem
 containing management data, State and Deployment data, boot-related resources,
-and the Ostrya repository. Its conceptual top-level layout and relationship to
-the ESP and optional XBOOTLDR are defined in [Physical
-Storage](physical-storage.md).
+and the Ostrya repository. Its top-level layout and mandatory shared XBOOTLDR relationship are defined in
+[Physical Storage](physical-storage.md) and [Storage Layout](../specifications/storage-layout.md).
 
 A **State** is an independent installation context. It owns one persistent var
 area shared by its Deployments and one State-level .etc-work/ directory for the
