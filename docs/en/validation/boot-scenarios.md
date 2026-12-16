@@ -28,6 +28,13 @@ Table: Required boot and lifecycle scenarios {#boot-scenario-matrix}
 | BOOT-014 | BLS profile unsupported by Boot Manager        | Loader lacks required uki/extra behavior                      | Compatibility test fails; platform is not declared supported                                        |
 | BOOT-015 | Boot success handoff                           | Root assembly and root transition complete                    | Bootup reports success at defined boundary; later service health is separate                        |
 | BOOT-016 | User-space service fails after root transition | Bootup already completed successfully                         | This does not retroactively change Bootup success                                                   |
+| BOOT-017 | Two Ostrya installations share one disk's XBOOTLDR | Distinct Sysroot UUIDs and Physical Storage roots             | Both entries/namespaces coexist; one Sysroot cannot mutate the other's resources                   |
+| BOOT-018 | XBOOTLDR detached during offline preparation   | Physical Storage boot/ exists but XBOOTLDR is not mounted     | Deployment/artifacts are staged locally; no files are written into the unmounted boot/ directory   |
+| BOOT-019 | Attach XBOOTLDR after offline preparation      | Staged transaction and expected BootStore identity exist     | Artifacts copy/verify, inventory publishes, BLS publishes last                                      |
+| BOOT-020 | Missing or mismatched mandatory XBOOTLDR       | Bootup or Admin cannot validate assigned partition            | Boot/publication fails closed; no ESP or underlying boot/ fallback                                  |
+| BOOT-021 | Two Sysroots publish concurrently to one store | Both target same shared XBOOTLDR                              | BootStore coordination serializes shared directory mutations                                       |
+| BOOT-022 | Multi-disk BootStore copies disagree           | Sysroot requires more than one bootable disk                   | GC uses union of references; unavailable/stale store prevents destructive collection               |
+| BOOT-023 | Inventory and BLS disagree                     | Inventory references entry missing or with mismatched content | Report inconsistency; retain referenced artifacts and require recovery                              |
 
 ## Detailed execution notes
 
