@@ -6,6 +6,36 @@ This catalogue defines failures the implementation and recovery protocol must
 tolerate. A failure is safely handled only when protected boot paths and
 referenced data remain intact and the resulting Sysroot is inspectable.
 
+## XBOOTLDR and multi-installation failure cases
+
+The following cases are required additions to the original failure matrix:
+
+- **Shared XBOOTLDR collision:** two Sysroots publish entries with the same
+  case-insensitive filename. The second publication must fail before replacing
+  the first entry or artifact.
+- **Foreign namespace deletion attempt:** GC for one Sysroot encounters another
+  Sysroot UUID namespace. It must preserve that namespace and all entries not
+  positively owned by the caller.
+- **Detached XBOOTLDR:** an offline transaction stages artifacts on Physical
+  Storage while `boot/` is unmounted. Recovery must not mistake the underlying
+  mount-point directory for the actual boot filesystem.
+- **Crash before BLS publication:** staged/published artifacts and inventory
+  may remain, but no final BLS entry is visible. Recovery may clean or resume
+  only after validating transaction ownership.
+- **Crash after inventory update but before BLS publication:** the inventory
+  conservatively protects artifacts even though the entry is not yet visible.
+- **Crash after BLS publication:** recovery validates the final entry, inventory,
+  and exact artifact bytes before marking the transaction committed.
+- **Required BootStore unavailable during GC:** GC fails closed for affected
+  resources; it must not infer that entries absent from one copy are dead.
+- **Stale BootStore copy:** GC computes the union of references across the
+  required set and retains anything present in a valid store until repair.
+- **VFAT write or sync failure:** publication does not advance to BLS visibility;
+  the journal remains recoverable and no artifact is declared published unless
+  target bytes and required synchronization succeeded.
+
+These are test requirements, not claims that fault-injection tests have run.
+
 ## Failure catalogue
 
 Table: Failure injection matrix {#failure-matrix}
