@@ -2,93 +2,79 @@
 
 ## Purpose and preconditions
 
-This document defines the logical sequence from initramfs entry through root
+This document defines the ordered path from initramfs entry through root
 transition. It excludes firmware BootOrder, Boot Manager menu policy, and
 administrative Deployment creation/activation.
 
-The boot chain is expected to provide a supported UEFI path, a compatible
-kernel/initramfs, required device and filesystem drivers, Composefs and
-OverlayFS support, a Deployment selector, and a deterministic Physical Storage
-locator. The illustrative selector is rd.ostrya.deployment=<deployment-id>; its
-grammar remains TBD.
+The external UEFI Boot Manager has already selected a BLS Type #1 entry and
+loaded the referenced Kernel UKI and Initramfs PE Addon. The kernel enters
+initramfs with the Deployment selector and Physical Storage locator supplied by
+the boot contract. Their exact kernel command-line grammar remains a separate
+specification item.
 
-## Logical sequence
+## Ordered procedure
 
-Figure: Ostrya-bootup sequence {#bootup-sequence}
+1. **Initialize initramfs.** Start the early userspace required for device
+   discovery, filesystem support, diagnostics, and mounting.
+2. **Parse boot inputs.** Validate the Sysroot identity/locator and Deployment
+   selector. Reject missing, duplicated, malformed, or contradictory values.
+3. **Discover Physical Storage.** Resolve exactly one installation and mount
+   its Physical Storage at `/sysroot`.
+4. **Discover mandatory XBOOTLDR.** Validate the assigned partition and mount it
+   at `/sysroot/boot`. Never use the underlying unmounted `boot/` directory
+   or fall back to ESP.
+5. **Resolve Sysroot boot inventory.** Read and validate
+   `/sysroot/boot/ostrya/<sysroot-uuid>/deployment.toml`; verify the selected
+   Deployment has the expected BLS/artifact association. The inventory is
+   authoritative metadata, not runtime Booted status.
+6. **Resolve Deployment and State.** Locate and validate the Deployment's
+   `deploy.toml`, confirm State ownership, and resolve its `var/`,
+   `.etc-work/`, and private `etc/` upper.
+7. **Resolve repository content.** Open the local Ostrya repository through
+   public Ostrya APIs, resolve the Commit and Composefs image, and verify
+   required backing content. Baseline boot performs no remote update fetch.
+8. **Assemble root.** Mount the Composefs image, attach State `var/`, and
+   construct the Deployment-specific `/etc` view using image `/usr/etc`,
+   Deployment `etc/` upper, and State `.etc-work/`.
+9. **Prepare runtime filesystems.** Prepare `/run`, `/dev`, `/proc`,
+   `/sys`, and other required runtime interfaces.
+10. **Preserve storage mounts.** Keep Physical Storage accessible at runtime
+    `/sysroot` and the same XBOOTLDR visible at final `/boot`; preserve the
+    ESP at `/efi` where required.
+11. **Transition root.** Make the assembled Composefs root the process root
+    and execute its designated init.
+12. **Publish boot success.** Only after successful root transition, publish
+    current Booted identity under `/run/ostrya/` and update durable historical
+    `boot-success.toml` on XBOOTLDR. Failure to persist historical success is
+    reported separately and does not undo a successful root transition.
 
-~~~mermaid
-flowchart TD
- A["Kernel starts initramfs"] --> B["Initialize early userspace"]
- B --> C["Parse and validate boot inputs"]
- C --> D["Discover and mount Physical Storage"]
- D --> E["Resolve Deployment and State"]
- E --> F["Validate deploy.toml"]
- F --> G["Open local Ostrya repository"]
- G --> H["Resolve Commit and Composefs image"]
- H --> I["Mount and validate Composefs root"]
- I --> J["Attach State var"]
- J --> K["Mount Deployment etc overlay"]
- K --> L["Prepare runtime/API filesystems"]
- L --> M["Preserve Physical Storage as /sysroot"]
- M --> N["Switch to final root and init"]
-~~~
+## Runtime identity and GC protection
 
-This is a dependency diagram, not a final mount table. Independent operations
-may be reordered without changing their required dependencies.
+Bootup owns current Booted identity publication. It must not write a persistent
+`booted = true` field into Deployment or XBOOTLDR inventory metadata. Admin
+uses the runtime evidence under `/run/ostrya/` to protect the running
+Deployment. The early-boot protection handoff must prevent GC from removing
+resources between initial resolution and publication of runtime identity.
 
-## Phases
+## Success boundary
 
-1. **Initramfs entry.** The kernel extracts initramfs and executes its initial
-   process when present. Bootup initializes only the early runtime needed for
-   device discovery, metadata access, diagnostics, and mounts. The final root,
-   State var, and Deployment etc must not be assumed mounted.
-2. **Input parsing.** Parse the selected Deployment ID and storage locator.
-   Reject missing, malformed, duplicated, or contradictory required inputs. Do
-   not confuse Deployment ID with Commit checksum.
-3. **Storage discovery.** Resolve exactly one Physical Storage installation.
-   Ambiguous or missing matches fail; enumeration order is not a selection
-   policy. See [Storage Discovery](storage-discovery.md).
-4. **Deployment resolution.** Locate and validate deploy.toml, establish State
-   ownership, and resolve var, .etc-work, and Deployment etc paths. See
-   [Deployment Resolution](deployment-resolution.md).
-5. **Repository resolution.** Open the local repository through Ostrya, resolve
-   the referenced Commit and Composefs image, and verify required backing
-   content. No remote fetch occurs during baseline boot. See [Commit and Image
-   Resolution](commit-and-image-resolution.md).
-6. **Root assembly.** Mount the Composefs image, attach State var, and assemble
-   etc from image usr/etc, Deployment etc upper, and State .etc-work. See
-   [Composefs Root Assembly](composefs-root-assembly.md) and [etc and var
-   Preparation](etc-and-var.md).
-7. **Runtime preparation.** Prepare /run, /dev, /proc, /sys, and other required
-   runtime interfaces. Exact propagation and mount namespace rules remain to be
-   specified.
-8. **Sysroot preservation.** Keep Physical Storage reachable through the
-   intended runtime /sysroot arrangement. /sysroot is a runtime mountpoint, not
-   an on-disk directory requirement.
-9. **Root transition.** Make the assembled Composefs root the process root and
-   execute its designated init. See [Final Root Transition](switch-root.md).
-
-## Success condition
-
-Bootup succeeds only after the selected Deployment and content are validated,
-Composefs is mounted, State and Deployment data are attached, runtime mounts are
-ready, Physical Storage remains accessible as specified, and the root transition
-completes.
-
-Later failure of an ordinary userspace service is not by itself a bootup failure
-under the current project definition.
+Bootup succeeds after the selected Deployment and content are validated,
+Composefs and persistent data are assembled, required mounts are ready, and
+root transition completes. Later failure of an ordinary userspace service is
+not by itself a Bootup failure.
 
 ## Failure behavior
 
-A fatal failure before transition leaves control in the initramfs error path.
-Bootup reports a classified failure and never silently selects another
-Deployment or Commit. Retry, menu selection, and automatic rollback belong to
-the external Boot Manager or a separately approved policy.
+A fatal failure before root transition leaves control in the initramfs error
+path. Bootup reports a classified failure and does not silently select another
+Deployment, Commit, Sysroot, or BootStore. Automatic fallback and rollback
+remain external Boot Manager or separately approved policy.
 
-## Open questions
+## Detailed contracts
 
-- Kernel command-line grammar and storage locator.
-- Initramfs framework and PID 1 arrangement.
-- Staging/final mount topology and Physical Storage mount policy.
-- Runtime /sysroot visibility and propagation.
-- Durable boot-success evidence and its writer/consumer.
+- [Physical Storage and BootStore Discovery](storage-discovery.md)
+- [Deployment and State Resolution](deployment-resolution.md)
+- [Commit and Image Resolution](commit-and-image-resolution.md)
+- [Composefs Root Assembly](composefs-root-assembly.md)
+- [etc and var Preparation](etc-and-var.md)
+- [Final Root Transition](switch-root.md)

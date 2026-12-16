@@ -2,106 +2,124 @@
 
 ## Purpose
 
-Physical Storage is the persistent on-disk filesystem context managed by
-Ostrya-admin and discovered by Ostrya-bootup. It contains the installation
-metadata, State and Deployment data, and the Ostrya repository required to
-assemble and maintain the system.
+Physical Storage is the persistent filesystem managed by one Ostrya-admin
+Sysroot. It contains State and Deployment data and the local Ostrya repository.
+It is distinct from the final Composefs root assembled during boot.
 
-It must be distinguished from the Logical Root mounted from the Composefs image
-during boot.
+The physical `boot/` directory is part of this layout. It is the required mount
+point for the installation's XBOOTLDR filesystem; it is not the ESP and is not
+a substitute boot store when XBOOTLDR is detached.
 
-## Agreed top-level layout
+## Canonical top-level layout
 
-The current conceptual layout at rest is:
-
-```text
-Physical Storage
-├── boot/
+~~~text
+Physical Storage/
+├── boot/                         # required XBOOTLDR mount point
 ├── state/
+│   └── <state-id>/
+│       ├── var/
+│       ├── .etc-work/
+│       └── deployments/
+│           └── <deployment-id>/
+│               ├── deploy.toml
+│               └── etc/
 └── ostrya/
-    └── repo/
-```
+    ├── repo/                     # Ostrya-owned repository
+    └── boot-staging/             # Admin-owned temporary build/cache data
+~~~
 
-This is the agreed top-level model, not yet the complete path-level storage ABI.
-The exact internal hierarchy, metadata locations, permissions, and partition
-relationships belong in the Storage Layout specification.
+The State and Deployment path grammar remains governed by the identity
+specification. The top-level ownership is fixed:
 
-The `ostrya/repo/` directory is the repository location used by the
-installation-management architecture. The repository's internal object layout
-remains owned by Ostrya and must not be redefined by Ostrya-admin.
+- Ostrya owns repository internals below `ostrya/repo/`.
+- Ostrya-admin owns State/Deployment metadata, private `etc/` uppers, and
+  `ostrya/boot-staging/`.
+- Each State owns exactly one independent `var/`, shared by its Deployments,
+  and one State-scoped `.etc-work/`.
+- Each Deployment owns its `deploy.toml` and private `etc/` upper.
+- `boot/` is the mount point for the assigned XBOOTLDR.
 
-## UEFI and boot filesystems
+## Sysroot identity
 
-The project currently supports UEFI firmware only. The `boot/` directory is part
-of the system's Physical Storage layout; it is not synonymous with the EFI
-System Partition.
+Each Sysroot has both a human-readable Sysroot ID and a stable Sysroot UUID.
+The Sysroot UUID identifies its private namespace on a shared XBOOTLDR and
+remains stable for the lifetime of that Sysroot. It is not derived from a
+Deployment ID or Commit checksum.
 
-The ESP is a separate EFI filesystem and is mounted into the running system at
-its designated mount point. The design must distinguish:
+The Physical Storage filesystem UUID, GPT partition PARTUUID, and optional
+Btrfs subvolume locator identify where the Sysroot is physically stored. They
+are locators, not replacements for the logical Sysroot UUID. A Btrfs subvolume
+may be used, but correctness must not depend on Btrfs-only features.
 
-- the system's `/boot` directory;
-- the UAPI `$BOOT` filesystem concept;
-- the EFI System Partition (ESP);
-- an optional Extended Boot Loader Partition (XBOOTLDR);
-- the runtime mount points through which those filesystems are accessed.
+## Relationship to ESP, XBOOTLDR, and $BOOT
 
-BLS Type #1 entries and EFI artifacts must be placed where the applicable UAPI
-specifications and the selected Boot Manager's verified capabilities require
-them. This architecture does not prematurely assign every artifact to the ESP or
-assume that the ESP is the Physical Storage filesystem.
+Ostrya supports UEFI only and requires XBOOTLDR for every supported
+installation. On GPT, UAPI.1 defines `$BOOT` as XBOOTLDR when present; therefore
+Ostrya's `$BOOT` is always the assigned XBOOTLDR. The ESP remains a separate
+partition containing the external Boot Manager and its required files.
 
-References: [UAPI Linux File System
-Hierarchy](https://uapi-group.org/specifications/specs/linux_file_system_hierarchy/)
-and [UAPI Boot Loader
-Specification](https://uapi-group.org/specifications/specs/boot_loader_specification/).
+The actual XBOOTLDR filesystem is mounted at Physical Storage `boot/`, visible
+as `/sysroot/boot` during early boot and as final `/boot` after root
+transition. When both partitions exist, the ESP is separately mounted at
+`/efi`.
 
-## Sysroot and runtime visibility
+UAPI defines one ESP and at most one XBOOTLDR of each type per GPT disk, shared
+by all operating systems installed on that disk. Ostrya follows this shared
+partition model; it does not create a private XBOOTLDR for every installation.
+Each Ostrya Sysroot instead owns a UUID-scoped namespace within the shared
+filesystem.
 
-Ostrya-admin manages the Physical Storage as a Sysroot context. It must support
-opening and managing an installation while it is not booted, as well as
-operating on the running installation under appropriate online safety rules.
+## Repository placement
 
-The intended boot model mounts the Physical Storage during initramfs preparation
-and preserves access to it through the runtime `/sysroot` arrangement after the
-root transition. `/sysroot` is a runtime mount location; it must not be confused
-with a requirement that a literal directory named `sysroot` be present at the
-top level of the powered-off filesystem.
+The primary Ostrya repository remains at Physical Storage `ostrya/repo/`.
+XBOOTLDR is a boot-resource filesystem containing BLS entries, UKI/Addon
+artifacts, and small Ostrya boot metadata. It is not the primary repository.
 
-The exact mount propagation, read/write policy, mount flags, and ownership of
-runtime modifications remain open for the detailed storage and boot
-specifications.
+The initial XBOOTLDR interoperability profile is VFAT. Do not assume POSIX
+ownership, permissions, symlinks, case sensitivity, hardlinks, repository
+locking, or native repository semantics on it.
 
-## Filesystem portability
+## Runtime visibility
 
-The architecture must not require Btrfs-specific subvolumes, snapshots, or other
-filesystem-only features as a condition of correctness.
+During early boot, Physical Storage is mounted at `/sysroot` and XBOOTLDR at
+`/sysroot/boot`. The final Composefs root must preserve Physical Storage as
+runtime `/sysroot` and expose the same XBOOTLDR as `/boot`. The ESP remains
+separate at `/efi` when present.
 
-The explicit compatibility targets include ext4 and Btrfs. Additional
-filesystems may be supported if they provide the required semantics. The
-implementation must define and test its assumptions about atomic rename,
-durability and `fsync`, directory operations, permissions, extended attributes,
-ACLs, OverlayFS upper/work requirements, and locking.
+This is not a temporary presentation of an unrelated filesystem: Physical
+Storage is the actual persistent Sysroot layout, and `/sysroot` is its runtime
+access path. Mount propagation and soft-reboot behavior must preserve the
+relationship.
 
-Where a required operation cannot be implemented safely on a supported
-filesystem, the limitation must be explicit rather than hidden behind a
-filesystem-specific assumption.
+## Offline preparation
 
-## Storage ownership
+Physical Storage `boot/` must exist as a mount-point directory even when
+XBOOTLDR is not currently mounted. A Deployment may be prepared offline and
+its kernel/initramfs-derived artifacts may be built or cached under
+`ostrya/boot-staging/`. Admin must never write published boot files into the
+underlying unmounted `boot/` directory.
 
-Ostrya owns the internal repository representation under `ostrya/repo/`.
-Ostrya-admin owns the system-level organization and lifecycle of State and
-Deployment metadata, configuration upper directories, and boot-entry references.
-Ostrya-bootup consumes the data required to assemble the selected root and must
-follow the storage contract.
+A Deployment prepared while XBOOTLDR is detached is not boot-published and
+cannot be activated for boot until the actual XBOOTLDR is mounted,
+identity-validated, and publication has completed. See the Storage Layout
+specification for the transaction sequence.
 
-## Open specification topics
+## Filesystem compatibility
 
-The following are intentionally not finalized here:
+Physical Storage targets ext4 and Btrfs without requiring Btrfs-only snapshots,
+subvolumes, or other Btrfs-only correctness mechanisms. XBOOTLDR has a separate
+firmware/Boot Manager compatibility profile, initially VFAT. Its case-insensitive
+filename behavior and restricted file types must be handled explicitly.
 
-- complete directory tree below `state/`, `boot/`, and `ostrya/`;
-- stable identifiers and directory naming;
-- ESP and XBOOTLDR discovery and mount policy;
-- exact BLS entry and artifact placement;
-- runtime `/sysroot` mount flags and write policy;
-- filesystem feature requirements and durability protocol;
-- storage migration and cross-device State transfer.
+## Invariants
+
+1. Physical Storage contains `boot/`, `state/`, and `ostrya/`.
+2. `boot/` always exists and is the required XBOOTLDR mount point.
+3. XBOOTLDR is mandatory for supported Ostrya installations.
+4. XBOOTLDR is shared by operating systems on the same GPT disk.
+5. Every Sysroot has a stable UUID namespace on XBOOTLDR.
+6. The primary Ostrya repository remains on Physical Storage.
+7. State `var/`, State `.etc-work/`, and Deployment `etc/` remain on Physical
+   Storage.
+8. Runtime `/sysroot`, `/sysroot/boot`, final `/boot`, and `/efi` preserve
+   the defined filesystem identities.

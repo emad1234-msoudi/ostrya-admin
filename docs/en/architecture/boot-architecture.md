@@ -1,131 +1,109 @@
-# UEFI Boot and Boot Artifact Architecture {#uefi-boot-architecture}
+# Boot Architecture {#boot-architecture}
 
-## UEFI-only support
+## Purpose and scope
 
-The current supported firmware architecture is UEFI. Legacy BIOS and CSM boot
-are not supported targets in this design.
+Ostrya uses UEFI boot and Composefs-native root assembly. This document defines
+the system-wide partition roles and responsibility boundaries. The exact
+on-disk layout and publication protocol are specified in
+[Storage Layout](../specifications/storage-layout.md).
 
-The external UEFI Boot Manager is an integration dependency, not a component
-owned by Ostrya-admin or Ostrya-bootup. The project does not install, build,
-patch, replace, or modify the Boot Manager binary or its private configuration.
+XBOOTLDR is mandatory in the supported Ostrya profile. Visor is a possible
+future Boot Manager, not a current dependency or a proven-compatible target.
 
-Ostrya-admin does manage the project's BLS entries and Deployment-associated
-boot artifacts using the applicable UAPI specifications.
+## Partition roles
 
-## Artifact separation
+A supported GPT installation has an ESP and an XBOOTLDR on the same disk:
 
-The agreed boot-artifact model separates three identities:
+- **ESP** contains the external Boot Manager executable and its required
+  Boot-Manager-specific files. It is mounted at `/efi` when XBOOTLDR is present.
+- **XBOOTLDR** is Ostrya's UAPI `$BOOT` filesystem. It contains shared BLS
+  Type #1 entries, Kernel UKIs, PE Addons, and per-Sysroot boot metadata. It is
+  mounted at `/boot` in the running OS.
+- **Physical Storage `boot/`** is the required mount-point directory for
+  XBOOTLDR. It appears as `/sysroot/boot` during early boot.
+- **Physical Storage** is mounted at runtime `/sysroot`; it also contains
+  `state/` and the main Ostrya repository at `ostrya/repo/`.
 
-1. **Kernel artifact** — a UKI containing the kernel payload.
-2. **Initramfs artifact** — a PE Addon containing the initramfs payload.
-3. **Deployment boot entry** — a BLS Type #1 entry associating a Deployment with
-   the required Kernel and Initramfs artifacts.
+UAPI makes XBOOTLDR optional in the general standard. Ostrya deliberately
+requires it, so there is no fallback to ESP as `$BOOT` in the supported
+installation profile.
 
-A Deployment selects one Kernel UKI and one Initramfs PE Addon in the baseline
-project policy. Multiple Deployments may share either artifact when their
-content identity and compatibility requirements permit it.
+## Shared-disk multi-installation model
 
-Figure: Independent artifact sharing {#artifact-sharing}
+UAPI.1 defines ESP and XBOOTLDR as shared resources for all OS installations on
+one disk. Ostrya follows this rule. If two Ostrya installations are installed on
+the same disk, they share that disk's ESP and XBOOTLDR; each installation keeps
+its own Physical Storage, State data, and repository.
 
-```mermaid
-flowchart TD
-    A["Deployment A"] --> K1["Kernel UKI K1"]
-    A --> I1["Initramfs Addon I1"]
-    B["Deployment B"] --> K1
-    B --> I2["Initramfs Addon I2"]
-    C["Deployment C"] --> K2["Kernel UKI K2"]
-    C --> I1
-```
+The shared XBOOTLDR has one standard `loader/entries/` directory. Each Ostrya
+Sysroot has a stable UUID and owns a separate
+`ostrya/<sysroot-uuid>/` namespace for its deployment inventory, boot-success
+record, and boot artifacts. Its BLS filenames include both Sysroot UUID and
+Deployment ID to avoid collisions. No installation may delete another
+Sysroot's namespace or entries.
 
-This separation is project architecture. It must not be confused with
-requirements imposed by UAPI or with behavior of a particular bootloader.
+A multi-disk Sysroot that must boot from more than one disk maintains a
+BootStore set: each bootable disk has its own ESP/XBOOTLDR pair and receives
+the required entries/artifacts. GC must consider the union of references across
+all required BootStores. A missing or stale required BootStore prevents
+destructive GC from treating resources absent there as orphaned.
 
-## BLS Type #1 and PE Addons
+## Boot Manager boundary
 
-The project uses UAPI Boot Loader Specification Type #1 entries. The UAPI
-specification defines the `extra` key for additional resources and recognizes PE
-Addon files with the `.addon.efi` suffix in the applicable UKI entry context.
-This is a UAPI-defined facility, not a claim specific to systemd-boot.
+Ostrya-admin manages Ostrya-owned BLS Type #1 entry files and referenced boot
+artifacts. It does not install, build, patch, internally configure, update,
+replace, or maintain the external Boot Manager. It does not manage firmware
+NVRAM BootOrder or private Boot Manager configuration.
 
-Illustrative entry:
+The architecture is Boot Manager-agnostic. A candidate is supported only after
+a version-pinned conformance test demonstrates support for the required BLS
+Type #1 `uki`, `extra *.addon.efi`, `architecture`, and `options` behavior.
+Visor may become the preferred target after those tests.
 
-```ini
-title Ostrya - Deployment <deployment-id>
-version <kernel-version>
-architecture <efi-architecture>
-uki /EFI/Ostrya/Kernels/<kernel-id>.efi
-extra /EFI/Ostrya/Initramfs/<initramfs-id>.addon.efi
-options rd.ostrya.deployment=<deployment-id>
-```
+## Artifact profile
 
-This is illustrative, not a finalized BLS template. Exact paths, entry
-placement, repeated-key handling, and bootloader integration constraints belong
-in the Boot Entry specification.
+Each bootable Deployment has a BLS Type #1 entry referencing one Kernel UKI
+through `uki` and one Initramfs PE Addon through `extra` ending in
+`.addon.efi`. The Kernel UKI contains exactly `.linux`; the Addon contains
+exactly `.initrd`. Per-Deployment kernel parameters are carried in BLS
+`options`, not an embedded `.cmdline` section.
 
-References: [UAPI Boot Loader
-Specification](https://uapi-group.org/specifications/specs/boot_loader_specification/)
-and [UAPI Unified Kernel
-Image](https://uapi-group.org/specifications/specs/unified_kernel_image/).
+The Kernel UKI is technically a PE UEFI executable and may be invoked
+independently. The Ostrya boot contract nevertheless requires the companion
+Addon to provide the initramfs payload. Do not claim that the UKI is technically
+non-executable.
 
-## UKI project profile
+## Boot and mount relationship
 
-The Ostrya Kernel UKI profile contains exactly one payload section: `.linux`. It
-deliberately omits `.osrel`, `.uname`, `.initrd`, and `.cmdline`. The UKI
-therefore carries the kernel, but not the initramfs, OS metadata, or a baked-in
-kernel command line.
+The external Boot Manager reads the BLS entry and loads the referenced UKI and
+Addon. The kernel enters initramfs. Bootup discovers Physical Storage, mounts
+it at `/sysroot`, mounts the assigned XBOOTLDR at `/sysroot/boot`, validates
+the selected Deployment, resolves the Composefs image through Ostrya, assembles
+the final root, preserves the Physical Storage and XBOOTLDR mounts, and
+transitions to the final root.
 
-This is a project profile, not a general UKI requirement. UAPI.5 requires
-`.linux` for a UKI and makes other sections optional. The target EFI
-architecture is recorded in the BLS entry's `architecture` key rather than
-duplicated in UKI metadata.
+After transition, Physical Storage remains accessible as `/sysroot` and the
+same XBOOTLDR is visible as `/boot`. The ESP is separately visible at
+`/efi`. The mount lifecycle must cover normal boot and supported soft-reboot
+paths.
 
-## Initramfs PE Addon project profile
+## Publication and runtime status
 
-The Initramfs artifact is a PE Addon containing exactly one payload section:
-`.initrd`. It excludes `.linux`, `.uname`, `.cmdline`, and other optional
-sections. Kernel/initramfs compatibility is validated by Ostrya-admin using
-build inputs and compatibility data external to the PE sections; `.uname` is not
-part of the current profile.
+Admin stages and validates Kernel UKI and Initramfs PE Addon artifacts before
+publishing them to XBOOTLDR. The per-Sysroot `deployment.toml` inventory maps
+Deployment IDs to their BLS entry and exact artifact references. It is the
+primary source for boot-resource GC; BLS files are checked against this
+inventory, not scanned to discover the authoritative Deployment set.
 
-Ostrya-admin signs both finalized PE artifacts before publication. The exact
-signing backend, trust roots, key custody, rotation, and revocation policy
-remain part of the security design. The actual Boot Manager and EFI-stub
-consumer behavior must still be tested.
+Current Booted identity is runtime evidence under `/run/ostrya/`, published by
+Bootup only after successful root transition. Durable last-success information
+is recorded separately in `boot-success.toml` on XBOOTLDR. No persistent
+Deployment inventory contains a mutable `booted = true` flag.
 
-## Artifact identity and reuse
+## Security and failure boundaries
 
-Artifact management must distinguish at least the hash of the kernel payload
-section, the hash of the initramfs payload section, the hash of the complete UKI
-or Addon PE file, and metadata/signature identity.
-
-Equal payload hashes alone do not prove that two PE artifacts are
-interchangeable. Architecture, metadata, section layout, compatibility, and
-signing policy must participate in reuse decisions.
-
-## Boot selection and bootloader independence
-
-A BLS entry describes a boot entry; creating or updating an entry does not
-automatically establish a universal persistent-default-selection mechanism.
-Ostrya-admin must use a documented, bootloader-compatible selection integration
-without modifying bootloader-private configuration.
-
-The compatibility contract must be evaluated separately for each external
-bootloader. systemd-boot is one possible implementation, not the normative owner
-of the architecture. Visor is a potential integration target whose capabilities
-must be established from its own specification and implementation.
-
-## Garbage-collection implications
-
-Artifact sharing requires reference-aware cleanup. Removing one Deployment must
-not delete a UKI or Addon still referenced by another protected Deployment. GC
-must also account for booted and next-boot Deployments, retained and pinned
-Deployments, BLS entries, in-progress operations, and recovery references.
-
-## Boot success boundary
-
-For Ostrya, boot success is reached when Ostrya-bootup has completed its
-required boot procedure and root assembly, including the root transition. Later
-userspace service health is outside this success definition.
-
-The exact durable success record and its relationship to runtime booted
-Deployment detection must be specified separately.
+A missing or mismatched XBOOTLDR is a fatal boot/publication condition. There is
+no fallback to ESP or the underlying unmounted Physical Storage `boot/`
+directory. Secure Boot signatures on PE artifacts do not automatically
+authenticate BLS text or its `options`; the BLS integrity and command-line
+trust model remains a separate security requirement.

@@ -1,90 +1,83 @@
-# Physical Storage Discovery {#ostrya-bootup-storage-discovery}
+# Physical Storage and BootStore Discovery {#ostrya-bootup-storage-discovery}
 
-## Purpose and storage model
+## Purpose
 
-Storage discovery identifies the Physical Storage belonging to the installation
-selected by the external boot chain. The conceptual top-level layout is:
+Bootup must discover the exact Physical Storage belonging to the selected
+Sysroot and the XBOOTLDR assigned to that installation. It must not infer the
+installation from enumeration order or from an unverified mount point.
 
-~~~text
-Physical Storage
-├── boot/
-├── state/
-└── ostrya/
-    └── repo/
-~~~
+## Physical Storage identity
 
-The complete hierarchy and partition/mount relationships belong to the Storage
-Layout specification. Ostrya owns the internal repository format; bootup
-accesses it through Ostrya APIs.
+Each Sysroot has a human-readable Sysroot ID and a stable Sysroot UUID.
+Physical Storage filesystem UUID and GPT PARTUUID are location identifiers;
+optional Btrfs subvolume information is an additional locator. These values
+must not be conflated.
 
-## Inputs and discovery procedure
+The selected Deployment input and storage locator must resolve to exactly one
+Sysroot. Missing, duplicate, contradictory, or ambiguous identity is fatal.
 
-Discovery requires the approved storage locator, selected Deployment ID,
-supported device/filesystem drivers, and expected installation structure. The
-locator is TBD. Filesystem UUID, PARTUUID, GPT partition type, label, or a
-kernel parameter are candidates, not decisions.
+## XBOOTLDR discovery
 
-Logical procedure:
+Every supported Ostrya installation requires XBOOTLDR. On GPT, Bootup must
+identify the XBOOTLDR assigned to the disk containing the active ESP and
+validate:
+- GPT type GUID for XBOOTLDR;
+- expected PARTUUID and filesystem identity;
+- same-disk relationship to the active ESP;
+- expected filesystem profile;
+- that the discovered filesystem is mounted from the expected device at
+  Physical Storage `boot/`.
 
-1. Parse the storage locator.
-2. Enumerate candidate devices and partitions.
-3. Resolve the locator to exactly one candidate.
-4. Verify filesystem type and expected installation structure.
-5. Mount at the designated initramfs staging location.
-6. Verify required top-level directories and metadata roots.
-7. Confirm that the selected Deployment belongs to this installation.
-8. Expose repository and State paths to later phases.
+A mount appearing at `/sysroot/boot` is not sufficient proof of identity.
+Bootup must verify the mount source and configured locator. A missing or
+mismatched XBOOTLDR is a fatal boot error; there is no fallback to ESP or the
+underlying unmounted directory.
 
-Zero matches, multiple matches, unsupported filesystems, invalid installation
-structure, or I/O errors cause failure. Bootup must not guess.
+## Mount sequence
 
-## Filesystem compatibility
+The required early-boot relationship is:
 
-The architecture explicitly targets ext4 and Btrfs without requiring Btrfs
-subvolumes, snapshots, or other Btrfs-only correctness dependencies. The
-supported filesystem profile must define requirements for permissions,
-ownership, xattrs, ACLs where needed, OverlayFS upper/work semantics, repository
-reads, and durability. Exact versions/features belong in the Storage Layout
-specification and validation matrix.
+1. discover and mount the installation's Physical Storage at `/sysroot`;
+2. validate the real `/sysroot/boot` mount-point directory;
+3. discover and mount the assigned XBOOTLDR at `/sysroot/boot`;
+4. validate the per-Sysroot UUID namespace and `deployment.toml` inventory;
+5. resolve the selected Deployment and its `deploy.toml`;
+6. preserve Physical Storage as runtime `/sysroot` and XBOOTLDR as final
+   `/boot` through root transition.
 
-## Mount policy
+The ESP remains separately available at `/efi` when required by the runtime
+mount contract. Bootup does not install or modify the Boot Manager.
 
-The project has not selected whether Physical Storage is mounted read-write from
-the beginning, mounted read-only and later remounted, or exposed through a
-granular arrangement. No mount flags are prescribed here.
+## Shared-disk and multi-disk cases
 
-Repository resolution must not mutate repository content; deploy.toml is not
-rewritten during boot; State var and .etc-work must be writable where required;
-Boot Manager private configuration is never modified by bootup.
+Two Ostrya installations on one GPT disk share that disk's ESP/XBOOTLDR but
+have distinct Physical Storage filesystems, Sysroot UUIDs, State data, and
+repositories. Bootup must select only the namespace named by the validated
+Sysroot identity.
 
-## ESP, XBOOTLDR, and boot/
+A Sysroot bootable from multiple disks has a required BootStore set. Bootup
+must identify the BootStore used for the current boot and validate the
+corresponding namespace. Admin publication and GC must maintain the full
+required set; Bootup must not treat one stale copy as authoritative for global
+liveness.
 
-Physical Storage boot/ is not automatically the ESP and does not define the UAPI
-$BOOT filesystem. UAPI distinguishes the ESP and optional XBOOTLDR. Ostrya-admin
-manages BLS entries and boot artifacts under the applicable contracts. The
-kernel and initramfs have already been loaded when bootup starts, so bootup does
-not mount or modify the ESP merely to assemble the root unless a separately
-specified requirement needs it.
+## Runtime visibility
 
-Reference: [UAPI Boot Loader
-Specification](https://uapi-group.org/specifications/specs/boot_loader_specification/).
-
-## Runtime Sysroot
-
-Physical Storage must remain reachable after root transition through the runtime
-/sysroot arrangement. /sysroot is a runtime mount location, not a top-level
-on-disk directory requirement. Exact mount graph, propagation, and write policy
-remain open.
+Physical Storage remains reachable after root transition through `/sysroot`.
+The actual XBOOTLDR mounted at `/sysroot/boot` remains visible as final
+`/boot`. The ESP is mounted separately at `/efi`. Mount propagation and
+soft-reboot lifecycle are part of the shared mount contract.
 
 ## Failure conditions
 
-Distinguish missing/malformed locator, no match, ambiguous match, device
-unavailable, unsupported filesystem, mount failure, missing required directory,
-invalid installation metadata, Deployment/installation mismatch, and I/O errors.
-Stable identifiers belong to the Boot Error specification.
+Classify missing Physical Storage, ambiguous Sysroot identity, unsupported
+filesystem, missing XBOOTLDR, wrong partition type, unexpected PARTUUID,
+wrong filesystem, incorrect same-disk relationship, mount failure, missing
+Sysroot namespace, invalid inventory, and I/O errors. Bootup must not silently
+select another Sysroot, State, Deployment, or BootStore.
 
-## Open questions
+## References
 
-Final locator and cmdline representation; supported filesystem feature matrix;
-staging mountpoint; mount/remount policy; multi-filesystem storage;
-encrypted-storage unlock contract; and runtime /sysroot topology.
+- [UAPI.1 Boot Loader Specification](https://uapi-group.org/specifications/specs/boot_loader_specification/)
+- [UAPI.2 Discoverable Partitions Specification](https://uapi-group.org/specifications/specs/discoverable_partitions_specification/)
+- [Physical Storage and Boot Storage Layout](../specifications/storage-layout.md)

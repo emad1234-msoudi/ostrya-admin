@@ -2,62 +2,76 @@
 
 ## Review record
 
-- **Last reviewed:** 2026-12-14.
-- **Version/revision:** UAPI.1 version 1.0 (Initial Release); specification
-  repository snapshot `791eb86a3b8636e0a8b21f714dcd822e7c459610` (2026-12-14).
-  [Pinned
-  source](https://github.com/uapi-group/specifications/blob/791eb86a3b8636e0a8b21f714dcd822e7c459610/specs/boot_loader_specification.md).
-- **Exact source locations:** “Type #1 Boot Loader Specification Entries” —
-  especially the `uki`, `architecture`, and `extra` key definitions, including
-  the `.addon.efi` suffix rule; “The Partitions” and “Mount Points” for
-  ESP/`$BOOT` handling (UAPI.1 sections 2–3).
-- **Claim boundary:** the key semantics are attributed to UAPI.1. Ostrya's
-  one-UKI/one-Addon cardinality, Deployment association, and selection workflow
-  are project policy. Boot Manager conformance remains unverified until tested
-  against a pinned consumer version.
+- **Last reviewed:** 2026-12-16.
+- **Specification:** UAPI.1 Boot Loader Specification, version 1.0.
+- **Primary source:** [UAPI.1 current specification](https://uapi-group.org/specifications/specs/boot_loader_specification/).
+- **Relevant locations:** “The Partitions”, “$BOOT Partition Placeholder”,
+  “Mount Points”, “Type #1 Boot Loader Specification Entries”, the `uki`,
+  `extra`, `options`, and `architecture` keys, “Recommended Directory
+  Layout for Additional Files”, and “Locating Boot Entries”.
+- **Claim boundary:** UAPI requirements are external facts. Mandatory XBOOTLDR,
+  Sysroot UUID namespaces, one UKI/one Addon cardinality, inventory semantics,
+  and publication ordering are stricter Ostrya project policy.
 
-## Source and scope
+## Partitions and $BOOT
 
-Primary source: [UAPI.1 Boot Loader
-Specification](https://uapi-group.org/specifications/specs/boot_loader_specification/).
+On GPT, UAPI.1 permits an ESP and optionally an XBOOTLDR. XBOOTLDR must be on
+the same disk as the ESP. Each partition type may occur only once per disk.
+UAPI explicitly states that ESP and XBOOTLDR are shared among all OS
+installations on the same disk.
 
-The project uses the Type #1 entry model as its baseline. The project profile is
-stricter than the general standard and must be distinguished from UAPI
-requirements.
+If XBOOTLDR exists, UAPI defines it as `$BOOT`; otherwise the ESP is `$BOOT`.
+UAPI recommends mounting `$BOOT` at `/boot` and mounting the ESP at `/efi`
+when both exist. From Linux, UAPI specifies restrictive mount flags including
+`MS_NOEXEC`, `MS_NODEV`, `MS_NOSUID`, and `MS_NOSYMFOLLOW`.
 
-## Type #1 entries and locations
+Ostrya adopts a stricter profile: XBOOTLDR is mandatory, so its `$BOOT` is
+always XBOOTLDR. The project follows UAPI's shared-per-disk partition model.
+The ESP remains the location for the external Boot Manager; XBOOTLDR contains
+Ostrya's BLS entries, UKI/Addon files, and per-Sysroot boot metadata.
 
-UAPI.1 defines Type #1 entries as text snippets, one .conf file per menu item,
-under $BOOT/loader/entries/. When ESP and $BOOT are separate, the specification
-describes how boot loaders may enumerate both locations. It also distinguishes
-the ESP and XBOOTLDR from the operating system's ordinary /boot directory.
+## Type #1 entries and paths
+
+UAPI.1 places Type #1 `.conf` files in `$BOOT/loader/entries/`, directly
+under the filesystem root. It recommends unique filenames to avoid collisions
+between OS installations and restricts filename characters to ASCII letters,
+digits, `+`, `-`, `_`, and `.`, with a 1–255 character length.
+
+Entry resource paths are rooted at the filesystem containing the entry.
+Applications should not assume case sensitivity. Ostrya therefore includes
+Sysroot UUID and Deployment ID in its entry names, validates normalized paths,
+and treats case-insensitive collisions as conflicts.
 
 ## UKI and PE Addon keys
 
-The Type #1 uki key refers to a Unified Kernel Image and informs the Boot
-Manager to apply UKI semantics even though the image is referenced through a
-Type #1 entry.
+UAPI.1 defines `uki` for a Type #1 entry referencing a UKI. The `extra` key
+references additional resources. The recognized `.addon.efi` suffix denotes
+a PE Addon and is applicable only when `uki` or `uki-url` is set. Multiple
+`extra` keys are allowed by UAPI; Ostrya's single Initramfs Addon is a project
+restriction.
 
-The extra key refers to additional resources. A path ending in .addon.efi is
-recognized as a PE Addon reference, applicable when uki or uki-url is set. The
-key may appear more than once. This is part of UAPI.1, not an Ostrya invention.
+UAPI.1 defines `options` as kernel parameters and allows multiple occurrences.
+Ostrya's command-line profile must define an unambiguous selector and duplicate
+handling.
 
-Paths are relative to the root of the filesystem containing the entry. The
-project must still validate actual loader behavior.
+## What UAPI does not decide
 
-## Project profile versus standard
+UAPI.1 does not require every system to have XBOOTLDR. It does not define
+Ostrya's Sysroot UUID namespace, deployment.toml inventory, boot-success
+record, transaction journal, artifact GC, lock protocol, or BLS publication
+ordering. Those are project-level decisions.
 
-The current Ostrya profile proposes one UKI reference through uki and one
-Initramfs PE Addon through extra for each Deployment. That cardinality and the
-chosen Deployment selector are project policy, not universal BLS rules.
+UAPI.1 also does not define a universal API for setting a persistent default
+entry or one-time selection. That requires a Boot Manager-specific documented
+integration interface.
 
-BLS does not provide a universal cross-bootloader API for changing persistent
-default selection. Entry creation and next-boot selection are separate
-operations in the Ostrya architecture.
+## Consequences for Ostrya
 
-## Compatibility boundary
+The standard provides a clean shared boot filesystem for multiple OS
+installations on one disk. It does not provide ownership metadata for a
+particular operating system's artifact tree. Ostrya therefore uses a
+per-Sysroot UUID namespace and a per-Sysroot deployment inventory, while
+preserving the standard shared BLS directory.
 
-A Boot Manager is compatible only after testing the exact profile, including
-uki, extra .addon.efi, command-line composition, path resolution, and Secure
-Boot behavior. Support for ordinary linux/efi BLS entries or direct UKI launch
-does not prove support for this profile.
+References: [UAPI.1](https://uapi-group.org/specifications/specs/boot_loader_specification/),
+[UAPI.2](https://uapi-group.org/specifications/specs/discoverable_partitions_specification/).

@@ -2,142 +2,113 @@
 
 ## Status and scope
 
-**Status: Draft specification.** This document defines the protection and
-reachability model required for safe cleanup of Deployments, States, boot
-entries, boot artifacts, and repository content.
+**Status: Draft specification.** This document defines the cross-component
+reference model for States, Deployments, boot inventory, BLS entries, boot
+artifacts, transactions, and repository content.
 
-Ostrya-admin owns system-level lifecycle and reference coordination. Ostrya owns
-the internal repository object model and repository-level garbage collection
-mechanisms.
+Ostrya-admin owns system-level references and lifecycle. Ostrya owns the
+repository's internal object graph and repository-level collection.
+
+## Authoritative inventory
+
+Each Sysroot has a stable UUID namespace on XBOOTLDR:
+`$BOOT/ostrya/<sysroot-uuid>/`. Its `deployment.toml` is the authoritative
+per-Sysroot boot inventory. It maps Deployment IDs to exact BLS filenames,
+Kernel UKI IDs/paths, Initramfs PE Addon IDs/paths, and required identity and
+integrity metadata.
+
+GC MUST load and validate this inventory as its primary source of boot
+references. It MUST NOT enumerate BLS entries to discover the live Deployment
+set. BLS files named by the inventory are checked for existence and agreement;
+they are not the source of truth.
+
+Unlisted, unknown, malformed, or foreign BLS files are preserved and reported.
+They may be removed only after a separate reconciliation operation proves
+ownership and safe disposition. The inventory itself must be integrity-checked
+against its Sysroot UUID and schema version.
 
 ## Resource graph
 
-The management layer must represent at least these relations:
+The graph includes:
+- Sysroot → State;
+- State → its single `var/`, `.etc-work/`, and Deployments;
+- Deployment → Commit and private `etc/` upper;
+- Deployment → inventory record;
+- inventory record → BLS entry, Kernel UKI, and Initramfs PE Addon;
+- transaction/recovery record → staged and published resources;
+- Booted runtime evidence → currently running Deployment;
+- BootStore set → all copies required for boot redundancy.
 
-- a State owns its `var/`, `.etc-work/`, and Deployments;
-- a Deployment belongs to exactly one State;
-- a Deployment references one Ostrya Commit;
-- a Commit may resolve to a Composefs image commit and backing content through
-  Ostrya;
-- a Deployment references its private `etc/` upper;
-- a Deployment boot association references a Kernel UKI and an Initramfs PE
-  Addon;
-- a BLS entry references the UKI and PE Addon paths required to boot its
-  Deployment;
-- multiple Deployments may share a Commit, UKI, or PE Addon.
-
-The graph must preserve resource identity separately from path names. A path
-that happens to exist is not proof that a resource remains live.
+A Commit or artifact may have multiple Deployment references within its
+permitted sharing scope. A shared resource remains live while any protected
+reference exists.
 
 ## Protection roots
 
-Ordinary GC must protect resources reachable from every applicable root:
+Ordinary GC protects:
+- the currently Booted Deployment, identified from runtime evidence under
+  `/run/ostrya/`;
+- the next-boot Deployment, determined through the approved Boot Manager
+  integration;
+- retained rollback and explicitly Pinned Deployments;
+- resources required by active/recoverable transactions;
+- resources held by Bootup's early-boot protection lease;
+- artifacts referenced by protected inventory records;
+- every required BootStore copy for a multi-disk bootable Sysroot.
 
-- the currently Booted Deployment;
-- the Default Deployment selected for ordinary next boot;
-- a Pending Deployment when the approved activation/test policy designates it as
-  a protection root; the exact policy semantics remain unresolved;
-- explicitly Pinned Deployments;
-- Deployments retained by rollback or recovery policy;
-- Deployments referenced by active or recoverable transactions;
-- BLS entries that remain valid boot choices;
-- boot artifacts referenced by protected Deployments or BLS entries;
-- State resources required by any protected Deployment;
-- resources held by an active boot or mount operation.
+The durable `boot-success.toml` is historical evidence of the last successful
+root transition. It is not proof of the currently Booted Deployment and is not
+a substitute for runtime protection.
 
-These roots are additive. A Deployment can be Booted and Pinned, Selected and
-Retained, or protected for several independent reasons. Removing one protection
-reason must not remove another.
+## Reachability and deletion
 
-## Reachability and deletion rules
+A resource is eligible only when no protection root or transaction references
+it and its ownership is proven. Deployment removal, BLS removal, artifact
+collection, and repository pruning are distinct operations.
 
-A resource is eligible for reclamation only when no protection root reaches it
-and no transaction or active mount can still use it.
+For a Deployment removal:
+1. record a recoverable removal transaction;
+2. remove the owned BLS entry;
+3. remove that Deployment's association from the inventory;
+4. collect artifacts only after no inventory or transaction references remain;
+5. release Commit/image references through Ostrya's public API;
+6. request repository GC only after the retention contract is satisfied.
 
-A shared resource must remain while at least one live reference exists. This
-applies to Commits, Composefs image commits/backing content, UKIs, and PE
-Addons.
+This ordering ensures a crash cannot leave a BLS entry pointing to resources
+already reclaimed. A crash after BLS deletion but before inventory update may
+leak resources temporarily, which is the safe outcome.
 
-Deployment removal and content collection are separate operations:
+## Multi-disk BootStore sets
 
-1. remove a Deployment only after its own protection checks pass;
-2. detach its administrative references and BLS association safely;
-3. retain shared resources while any other reference remains;
-4. collect unreferenced boot artifacts and repository content through their
-   respective owners.
+When a Sysroot is bootable from multiple disks, the required BootStore set
+contains every ESP/XBOOTLDR pair needed for independent boot. GC computes the
+union of references across every required XBOOTLDR. If one required store is
+unavailable, stale, or cannot be validated, GC must fail closed for affected
+resources. It must not infer global liveness from one store.
 
-Ostrya-admin must not implement a second parser or collector for Ostrya
-repository objects. It must invoke the supported Ostrya-level GC interface once
-its exact API and reference semantics are verified.
+This requirement addresses the failure documented by
+[bootc issue #2653](https://github.com/bootc-dev/bootc/issues/2653), where a
+single stale ESP was trusted as the full liveness set.
 
-## Boot entry and artifact safety
+## State protection
 
-A UKI or PE Addon must not be deleted while any protected Deployment or retained
-BLS entry references it.
+A State cannot be removed while it owns a protected Deployment. Its `var/`
+contains persistent data and is not removed merely because no Deployment is
+currently booted from that State. Its `.etc-work/` is protected while an
+OverlayFS mount or recovery transaction may use it.
 
-If an entry is removed, deletion must be durably published before the referenced
-artifact becomes eligible for collection. If the boot filesystem cannot provide
-required atomicity or durability, the implementation must use a recoverable
-journal/protocol.
+## Repository ownership
 
-An orphaned BLS entry is not automatically safe to delete: it may represent a
-Deployment whose metadata is temporarily unavailable or an interrupted
-transaction. Reconciliation must first classify the entry and its references.
-Unknown entries not owned by Ostrya-admin must be preserved.
-
-## State and etc workdir protection
-
-A State cannot be removed while any Deployment or protected reference belongs to
-it.
-
-The State's `.etc-work/` must be protected while an OverlayFS mount uses it or
-while a boot/administrative transaction may mount it. It must never be cleaned
-as ordinary temporary data while an overlay is active. Stale-work recovery is a
-dedicated, lock-coordinated action, not ordinary GC deletion.
-
-The State's `var/` is persistent user/system data and must not be collected
-merely because no current Deployment is booted from the State. State deletion
-requires explicit administrative intent and full reference checks.
-
-## Transaction and crash safety
-
-GC must account for:
-
-- transactions with staged resources but unpublished references;
-- transactions that published some references but did not commit;
-- interrupted BLS entry creation or removal;
-- incomplete Deployment publication/removal;
-- active mounts and bootup;
-- stale or corrupt transaction records;
-- shared repository and boot-artifact resources.
-
-A crash must not turn an in-progress resource into an unreferenced resource
-merely because its final reference has not yet been published. The transaction
-protocol must expose a durable protection reference or recoverable journal state
-before GC may reclaim it.
-
-GC should be idempotent: repeating a completed or interrupted pass must converge
-without deleting protected data.
-
-## Ownership split
-
-Ostrya-admin owns references between States, Deployments, BLS entries, and boot
-artifacts. Ostrya owns references and reachability inside its repository,
-including Commits, image commits, and repository objects. Cross-boundary
-collection must coordinate without assuming that an Admin reference is
-automatically visible to Ostrya.
-
-The exact API used to pin or retain repository Commits during an administrative
-transaction must be verified against the linked Ostrya revision. Do not invent a
-ref name or GC API.
+Admin references to Commits and Composefs images must be made visible to
+Ostrya's public retention/GC API. Admin must not parse or delete Ostrya
+repository objects itself. Exact API semantics must be verified against the
+pinned Ostrya revision.
 
 ## Open items
 
-- Canonical reference database/manifest and its on-disk representation.
-- Exact protection semantics for Default and Pending.
-- Retention and pinning policy.
-- Transaction journal and crash reconciliation.
-- Ostrya API for repository-level retention and GC.
-- Boot artifact and BLS orphan reconciliation policy.
-- Active mount/boot lease representation.
-- State removal and `.etc-work` stale recovery protocol.
+- Exact `deployment.toml` schema and integrity policy.
+- Default/Pending/one-shot selection and next-boot reference authority.
+- Bootup lease and runtime evidence format/handoff.
+- Transaction journal schema and crash reconciliation.
+- Ostrya public API for Commit/image retention and pruning.
+- Required BootStore set discovery and synchronization.

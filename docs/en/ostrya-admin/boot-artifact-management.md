@@ -2,146 +2,109 @@
 
 ## Purpose
 
-Ostrya-admin manages the lifecycle and references of the boot artifacts required
-by Deployments. The baseline architecture separates Kernel UKIs, Initramfs PE
-Addons, and Deployment BLS entries.
+Ostrya-admin manages the lifecycle, validation, publication, references, and
+collection of the boot artifacts required by Deployments. The baseline
+architecture separates Kernel UKIs, Initramfs PE Addons, and Deployment BLS
+entries.
 
-The library manages these project-owned files and their metadata. It does not
-build, install, or modify the external bootloader.
+## Artifact layers and placement
 
-## Artifact layers
+The three layers are:
 
-The architecture has three layers:
+1. **Kernel Artifact:** a UKI containing the kernel payload.
+2. **Initramfs Artifact:** a PE Addon containing the initramfs payload.
+3. **Deployment Boot Association:** a BLS Type #1 entry associating one
+   Deployment with its selected Kernel UKI and Initramfs Addon.
 
-1. **Kernel Artifact Layer:** independently stored UKI files carrying the kernel
-   payload.
-2. **Initramfs Artifact Layer:** independently stored PE Addon files carrying
-   the initramfs payload.
-3. **Deployment Boot Layer:** BLS Type #1 entries associating one Deployment
-   with one Kernel artifact and one Initramfs artifact.
+Published artifacts are stored on XBOOTLDR under the owning Sysroot UUID
+namespace:
 
-Each Deployment selects exactly one Kernel UKI and one Initramfs PE Addon in the
-baseline policy. Multiple Deployments may share an artifact when identity,
-architecture, compatibility, metadata, and signature requirements all permit
-reuse.
+~~~text
+$BOOT/ostrya/<sysroot-uuid>/artifacts/
+├── kernels/
+└── initrds/
+~~~
 
-## Project profile
+The per-Sysroot `deployment.toml` inventory maps Deployments to exact artifact
+identities and BLS entries. The primary Ostrya repository remains on Physical
+Storage; artifact files are not repository objects.
 
-The accepted Ostrya artifact profile is deliberately minimal:
+## Project artifact profile
 
-- the Kernel UKI contains exactly `.linux`;
-- the Kernel UKI omits `.osrel`, `.uname`, `.initrd`, and `.cmdline`;
-- the Initramfs PE Addon contains exactly `.initrd`;
-- the Addon omits `.linux`, `.uname`, `.cmdline`, and other optional sections;
-- BLS carries the target `architecture` and per-Deployment kernel command line
+The Ostrya profile is intentionally narrower than UAPI.5:
+
+- Kernel UKI contains exactly `.linux`;
+- Kernel UKI omits `.osrel`, `.uname`, `.initrd`, and `.cmdline`;
+- Initramfs PE Addon contains exactly `.initrd`;
+- Addon omits `.linux`, `.uname`, `.cmdline`, and other optional sections;
+- BLS carries target `architecture` and per-Deployment kernel parameters
   through `options`;
-- Ostrya-admin signs both finalized PE artifacts before publication.
+- Admin signs both finalized PE artifacts before publication.
 
-These are project profile choices, not universal requirements of every UKI or PE
-file. UAPI supports a broader set of sections; Ostrya intentionally uses only
-the sections needed by its current boot contract.
+These are Ostrya project choices, not universal UKI/PE Addon requirements.
 
-## Artifact identity
+## Artifact identity and reuse
 
-The artifact model must distinguish at least:
+Artifact identity must distinguish payload bytes from complete signed PE bytes.
+The record must account for payload digest, final-file digest, architecture,
+kernel/initramfs compatibility evidence, section profile, and signing identity
+or policy. A matching kernel release string or payload digest alone does not
+prove two signed PE files are interchangeable.
 
-- hash of the kernel payload section;
-- hash of the initramfs payload section;
-- hash of the complete UKI PE file;
-- hash of the complete Addon PE file;
-- target architecture, external kernel/initramfs compatibility record, and final
-  signature identity;
-- signature identity and signing policy.
+Within one Sysroot, multiple Deployments may share a Kernel UKI or Addon when
+complete signed identity and compatibility checks match. Initial policy does
+not share artifacts across Sysroot UUID namespaces. Cross-Sysroot deduplication
+would require a global reference protocol and is outside this baseline.
 
-A payload hash alone is insufficient to prove that two complete PE files are
-interchangeable. Reuse decisions must account for architecture, metadata,
-section layout, compatibility, and signature policy.
+Exact canonical artifact IDs, filename grammar, digest algorithms, and
+sidecar/manifest representation remain to be specified.
 
-Artifact reuse must compare final signed PE bytes, relevant payload identity,
-target architecture, and the external compatibility record. A matching kernel
-release string alone is not proof of byte-level or ABI compatibility.
+## Build, cache, validation, and publication
 
-## Creation and validation
+When XBOOTLDR is detached, Admin may build or reuse kernel/initramfs inputs and
+generate/sign/cache artifacts under Physical Storage
+`ostrya/boot-staging/`. This is a staging/cache area, not a boot filesystem.
+When XBOOTLDR is attached, Admin validates its identity, copies staged files to
+temporary files on XBOOTLDR, verifies the copied bytes, publishes final
+artifact names, updates the per-Sysroot inventory, and publishes BLS last.
 
-For a new or changed Kernel payload, Admin must determine whether a compatible,
-valid UKI already exists. If not, the build pipeline produces it; Admin
-validates the `.linux` payload section, signs the completed PE image, and
-validates the resulting signature before publication.
+Before publication, validation covers PE/COFF structure, UEFI application
+subsystem, exact section profile, target architecture, compatibility evidence,
+payload and final-file digests, signature verification, and readability by the
+supported boot chain.
 
-For a new or changed Initramfs payload, Admin must determine whether a
-compatible, valid Addon already exists. If not, the build pipeline produces it;
-Admin validates the `.initrd` payload section, signs the completed PE image, and
-validates the resulting signature before publication.
+Admin owns artifact lifecycle and publication, not necessarily the low-level
+kernel or initramfs build tool invocation. The build-tool interface remains
+TBD.
 
-Before associating artifacts with a Deployment, validation must cover the BLS
-architecture, payload and final-file hashes, exact UAPI payload-section sets,
-external kernel/initramfs compatibility evidence, successful signatures, and
-storage readability by the supported boot chain.
+A cross-filesystem rename is not assumed atomic. Target-filesystem temporary
+files, synchronization, read-back verification, and final publication must be
+used according to the tested XBOOTLDR durability profile.
 
-The exact build toolchain and whether Admin invokes a separate artifact-builder
-interface remain open. Admin owns lifecycle and publication, not necessarily the
-low-level kernel or initramfs build process.
+## Sharing and garbage collection
 
-## Atomic publication
+A Deployment references one Kernel UKI and one Initramfs Addon; either artifact
+may be referenced by multiple Deployments in the same Sysroot. Removing one
+Deployment releases only its own references. Artifacts remain protected while
+referenced by any inventory record, transaction/recovery record, runtime
+protection, or required BootStore.
 
-Artifacts must be written to temporary names or a staging area, validated,
-synchronized according to the filesystem durability contract, and only then
-published under their final content identity.
+GC uses the per-Sysroot `deployment.toml` inventory as its primary reference
+source. BLS files are validated against that inventory but are not scanned to
+discover live Deployment references. Unknown BLS entries and foreign
+namespaces are preserved.
 
-A BLS entry must not refer to an artifact before that artifact is fully
-published. A failed build or signature operation must not leave a valid-looking
-artifact record pointing to incomplete bytes.
+## Secure Boot
 
-## Sharing and references
+Admin signs and verifies both finalized PE artifacts under the configured
+policy before they can be published. PE signatures do not authenticate the
+mutable BLS entry or its `options`. Trust roots, key custody, rotation,
+revocation, SBAT, PCR policy, reproducible builds, and development signing
+remain separate security decisions.
 
-An artifact may be shared by several Deployments. The reference model must
-therefore be many-to-many:
+## References
 
-- one Deployment references one Kernel UKI;
-- one Deployment references one Initramfs Addon;
-- one artifact may be referenced by multiple Deployments.
-
-Removing one Deployment releases only its references. The artifact may be
-removed only when no protected Deployment, BLS entry, in-progress transaction,
-or recovery record requires it.
-
-## Secure Boot and signatures
-
-Ostrya-admin must sign both the Kernel UKI and Initramfs Addon under the
-configured signing policy before they can be published as bootable artifacts.
-The design must distinguish each PE signature from the integrity of BLS entries
-and the trustworthiness of Deployment selection options.
-
-The selected systemd-stub or alternative consumer's actual PE Addon validation
-behavior must be verified by version and test. UAPI's definition of the BLS
-`extra` key does not, by itself, prove how every bootloader and stub loads or
-validates a referenced Addon.
-
-## libostree comparison
-
-libostree groups kernel and initramfs data using boot checksums and creates
-bootloader entries as part of Deployment management. Its current deployment
-model also includes boot artifact handling and bootloader integration.
-
-Ostrya adopts artifact sharing and the principle that boot artifacts have
-independent references from Deployments. It replaces OSTree's kernel/initramfs
-boot-checksum and deployment layout with the project's separate UKI and PE Addon
-layers. The exact UKI/Addon identity and validation rules are project-specific.
-
-Primary references:
-- [OSTree deployment
-  documentation](https://github.com/ostreedev/ostree/blob/main/docs/deployment.md)
-- [UAPI Unified Kernel
-  Image](https://uapi-group.org/specifications/specs/unified_kernel_image/)
-- [UAPI Boot Loader
-  Specification](https://uapi-group.org/specifications/specs/boot_loader_specification/)
-
-## Open questions
-
-- What is the canonical identity key and filename for each artifact type?
-- How are signing keys, signatures, and key rotation represented?
-- What external compatibility evidence is required before pairing a kernel and
-  initramfs?
-- Which tool or API builds the UKI and Addon, and which component owns that tool
-  invocation?
-- Which bootloader/stub versions are supported and tested?
+- [UAPI.5 Unified Kernel Images](https://uapi-group.org/specifications/specs/unified_kernel_image/)
+- [UAPI.1 Boot Loader Specification](https://uapi-group.org/specifications/specs/boot_loader_specification/)
+- [Boot Storage Layout](../specifications/storage-layout.md)
+- [Boot Artifact Format](../specifications/boot-artifact-format.md)

@@ -2,158 +2,116 @@
 
 ## Purpose
 
-Locking and transactions protect a Sysroot against conflicting administrative
-operations, concurrent processes, and interruption during multi-step changes.
+Ostrya-admin coordinates concurrent management of one Sysroot and publication
+to a shared per-disk XBOOTLDR. Transactions make multi-resource operations
+recoverable after process termination, I/O errors, or power loss. Ostrya
+repository locking and transactions remain owned by Ostrya.
 
-Ostrya-admin must support online and offline management without allowing two
-actors to corrupt the same installation state. The library is responsible for
-system-level coordination; repository-internal locking remains the
-responsibility of Ostrya.
+## Coordination domains
 
-## Concurrency domains
+The implementation must coordinate:
+- threads and Admin instances targeting one Sysroot;
+- independent processes targeting one Sysroot;
+- distinct Sysroots that share one XBOOTLDR;
+- Admin publication/removal overlapping with Bootup reads;
+- GC overlapping with Deployment creation, activation, artifact publication,
+  or removal;
+- Admin operations that also use Ostrya repository APIs.
 
-The implementation must distinguish at least:
+A per-object mutex is insufficient. Sysroot and shared BootStore coordination
+are separate logical scopes. The BootStore lock is needed because distinct
+Sysroots share the standard BLS directory and filesystem metadata.
 
-- concurrent calls within one OstryaAdmin instance;
-- multiple OstryaAdmin instances in one process targeting the same Sysroot;
-- independent processes targeting the same Sysroot;
-- Admin operations overlapping with boot-time reads by Ostrya-bootup;
-- Admin operations overlapping with repository operations performed through
-  Ostrya;
-- garbage collection overlapping with Deployment creation, activation, artifact
-  publication, or removal.
+## Locking contract
 
-A per-object mutex alone is insufficient because it cannot coordinate
-independent processes or distinct handles to the same installation.
+The Sysroot lock protects one installation's metadata and lifecycle. The
+BootStore lock serializes changes to one shared XBOOTLDR across all installations
+using it. The lock authority is a host runtime coordinator, not a lock file on
+VFAT. Exact primitive and paths remain implementation choices.
 
-## Lock scope
-
-The architectural requirement is Sysroot-scoped coordination. The final lock
-protocol must define the lock resource, ownership identity, exclusive/shared
-modes if any, acquisition order, timeout and cancellation behavior, stale-lock
-behavior, and crash release semantics.
-
-The design should avoid holding a global exclusive lock across long network
-transfers where doing so would unnecessarily block unrelated inspection or
-maintenance. If a workflow releases a lock during a long operation, it must
-reserve the resources it is constructing through a transaction record or
-equivalent protection mechanism before releasing the lock.
-
-## Lock hierarchy
-
-The detailed protocol must define a global acquisition order for locks covering:
-
-- Sysroot administrative metadata;
-- State or Deployment mutation;
-- boot-entry and boot-artifact storage;
-- Ostrya repository transactions and maintenance.
-
-Deadlock avoidance must be explicit. A callback invoked while holding a
-repository lock must not recursively call repository operations that wait for
-the same lock.
-
-Ostrya's repository library has its own transaction and lock model. Ostrya-admin
-must not bypass it by directly modifying repository internals.
+When both are needed, acquire BootStore locks in stable identity order, then
+Sysroot locks in Sysroot UUID order, then use Ostrya's own repository API. See
+[Sysroot and BootStore Lock Protocol](../specifications/lock-protocol.md).
 
 ## Transaction model
 
-A transaction is a logical administrative operation that may involve several
-filesystem and repository actions. It must define:
+Every multi-resource operation records:
+- transaction identity and operation type;
+- target Sysroot and required BootStore set;
+- affected Deployments and resources;
+- staged output locations and expected digests;
+- publication order and commit point;
+- durable progress and recovery decision;
+- temporary GC protections;
+- cleanup/abort behavior.
 
-- operation identity;
-- target Sysroot and affected resources;
-- staged outputs;
-- publication point;
-- commit or abort state;
-- durable progress sufficient for recovery;
-- references that protect staged resources from GC;
-- cleanup rules for abandoned work.
+The durable Admin transaction journal and build cache live on Physical Storage
+under `ostrya/boot-staging/`, so they remain available when XBOOTLDR is
+detached. The published per-Sysroot boot inventory and success history live on
+XBOOTLDR.
 
-A transaction must not be considered committed merely because one directory or
-metadata file was written. The success boundary is the point at which all
-required resources are durable, validated, and published according to that
-operation's contract.
+## Boot publication transaction
 
-## Conceptual transaction states
+The boot publication sequence is defined in [Storage Layout](../specifications/storage-layout.md).
+Its key ordering is:
 
-| State             | Meaning                                                       |
-| ----------------- | ------------------------------------------------------------- |
-| Planned           | Inputs and intended changes are recorded.                     |
-| Prepared          | Required resources have been staged or reserved.              |
-| Applying          | Persistent changes are being published.                       |
-| Committed         | The operation's defined commit point has been reached.        |
-| Cleanup pending   | The operation is committed, but temporary data remains.       |
-| Recovery required | The outcome cannot safely be inferred without reconciliation. |
-| Aborted           | The operation was safely cancelled before its commit point.   |
+1. reserve the transaction and stage/build/sign artifacts locally;
+2. acquire the required BootStore and Sysroot locks;
+3. validate the actual XBOOTLDR mount and identity;
+4. copy artifacts to temporary files on XBOOTLDR and verify them there;
+5. publish final artifact names;
+6. publish the per-Sysroot inventory;
+7. publish the BLS entry filename last;
+8. commit the journal and release locks.
 
-These are explanatory states, not a finalized journal schema or persistent enum.
-The exact transitions and recovery rules belong to the transaction
-specification.
+A cross-filesystem rename from Physical Storage to XBOOTLDR is not assumed
+atomic. BLS publication is the externally visible bootability commit point.
 
-## Publication and durability
+## Transaction states
 
-Persistent mutations should use staged construction followed by atomic
-publication where the filesystem supports the required operation. The
-implementation specification must state the exact synchronization protocol,
-including when file and directory metadata are synchronized and how supported
-filesystems provide the required guarantees.
+The following conceptual states are useful for recovery, but are not yet a
+frozen persistent enum:
 
-A rename may provide atomic namespace visibility on a filesystem, but it must
-not be treated as a complete power-loss durability guarantee without the
-required sync ordering.
+| State | Meaning |
+| --- | --- |
+| Planned | Inputs, targets, and intended changes are recorded. |
+| Prepared | Required resources are staged or reserved. |
+| Applying | Persistent resources are being published. |
+| Committed | The operation's commit point has been reached. |
+| Cleanup pending | Committed; temporary resources remain. |
+| Recovery required | Persistent state needs reconciliation. |
+| Aborted | Safely cancelled before the commit point. |
 
-The implementation must not assume Btrfs snapshots or subvolumes. ext4 and Btrfs
-are explicit compatibility targets.
+The journal schema, state transitions, and exact fsync protocol remain TBD.
 
-## Cancellation and process termination
+## Removal and GC
 
-Before the publication point, cancellation should abort the operation and leave
-only recoverable staging data. After publication begins, the operation must
-either finish the critical sequence or leave a durable recovery record that
-makes the outcome unambiguous.
+Removal uses a recoverable journal. Remove an owned BLS entry before dropping
+its inventory association; the inventory then continues protecting artifacts
+if a crash occurs between those steps. Delete artifacts only after all
+inventory, transaction, runtime, and multi-disk references are gone.
 
-Process termination releases kernel-managed file locks where applicable, but it
-does not automatically clean staged directories or undo already published files.
-Recovery must reconcile persistent transaction state.
+GC must hold the relevant coordination locks or use an equivalent generation
+protocol that prevents a stale scan from deleting a newly referenced resource.
 
-## Online versus offline locking
+## Durability and filesystem behavior
 
-Online and offline contexts share the same Sysroot-level coordination protocol.
-Online mode additionally protects resources used by the running system and may
-require mount namespace isolation for safe writes.
+Do not assume rename alone guarantees power-loss durability. The implementation
+must test file and directory synchronization, temporary-file replacement,
+VFAT behavior, and crash recovery on the supported boot filesystem. The main
+Physical Storage targets ext4 and Btrfs without Btrfs-only correctness
+dependencies.
 
-A process must not assume that opening the Sysroot grants exclusive access.
-Every mutation must follow the lock protocol, and read operations that depend on
-a consistent snapshot must specify whether they require a shared lock or a
-stable generation.
+## Ostrya integration
 
-## libostree comparison
+Ostrya owns repository-level transactions and locks. Admin must use public
+Ostrya APIs and must not bypass them by manipulating repository internals.
+The exact lock interaction must be checked against the pinned Ostrya version.
 
-The libostree Sysroot API explicitly states that the object is not inherently
-safe for concurrent use by threads or external processes and provides
-`ostree_sysroot_lock()`, `try_lock()`, and unlock operations. This is an
-important precedent for making concurrency an explicit contract rather than an
-incidental implementation detail.
+## Open items
 
-Ostrya adopts Sysroot-scoped locking as a requirement. The exact lock primitive
-and transaction journal are project-specific. Ostrya repository transactions
-must be used for repository writes and must not be conflated with Admin's
-multi-resource transaction.
-
-Primary references:
-- [OstreeSysroot
-  API](https://ostreedev.github.io/ostree/reference/ostree-Root-partition-mount-point.html)
-- [libostree Sysroot
-  implementation](https://github.com/ostreedev/ostree/blob/main/src/libostree/ostree-sysroot.c)
-- [Ostrya repository transaction
-  API](https://github.com/growler/ostrya/blob/43fe5f7960e47e66d665738fbd5e8c69dc701d0e/crates/ostrya/README.md)
-
-## Open questions
-
-- Which Linux locking primitive is selected for cross-process coordination?
-- Are shared locks required for status and inventory operations?
-- What is the transaction journal format and recovery state machine?
-- How are temporary GC roots registered and released?
-- What lock ordering is required between Admin and Ostrya repository operations?
-- How is Bootup protected from Admin mutations while it is resolving and
-  mounting a Deployment?
+- Transaction journal schema and crash-point matrix.
+- Exact lock primitive, path, and timeout policy.
+- Bootup lease handoff into runtime protection.
+- VFAT synchronization/rename guarantees and test results.
+- Ostrya repository lock and retention API integration.

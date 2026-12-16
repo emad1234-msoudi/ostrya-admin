@@ -1,130 +1,101 @@
 # Boot Entry Management {#boot-entry-management}
 
-## Purpose
+## Purpose and ownership
 
-Ostrya-admin owns the lifecycle of the project's BLS Type #1 entries. It
-creates, validates, updates, enumerates, and removes entries that associate
-Deployments with the boot artifacts required to start them.
+Ostrya-admin owns the lifecycle of Ostrya's BLS Type #1 entry files. It creates,
+validates, publishes, enumerates, updates, and removes only entries whose
+ownership is established by the per-Sysroot XBOOTLDR inventory.
 
-This responsibility does not make Ostrya-admin the bootloader installer or
-owner.
+This does not make Admin the Boot Manager installer or owner. Installing,
+building, internally configuring, updating, replacing, or maintaining the
+external Boot Manager, editing its private configuration, and managing firmware
+NVRAM BootOrder are outside project scope.
 
-## Ownership boundary
+## Entry location and shared ownership
 
-Ostrya-admin must not install, build, replace, patch, update, or internally
-configure an external UEFI bootloader. It must not rewrite bootloader-private
-configuration or generate vendor-specific configuration as a substitute for BLS.
+Every supported Ostrya installation uses a mandatory XBOOTLDR. On GPT,
+XBOOTLDR is the UAPI `$BOOT` filesystem. All OS installations on the same disk
+share the same ESP and XBOOTLDR. Therefore, the standard directory
+`$BOOT/loader/entries/` is shared by all installations.
 
-The external bootloader is selected and maintained outside this project. A
-compatible implementation may be systemd-boot, Visor, or another UEFI
-bootloader, provided its actual behavior satisfies the integration contract.
+Each Ostrya entry filename includes the stable Sysroot UUID and Deployment ID.
+The associated resources live under the owning Sysroot's
+`$BOOT/ostrya/<sysroot-uuid>/` namespace. A Sysroot may modify or remove only
+its own entries and resources. Filename comparison must account for
+case-insensitive filesystems.
 
-## BLS Type #1 entries
+## BLS Type #1 profile
 
-The project uses BLS Type #1 entries as the boot-entry representation. Entries
-associate a Deployment with one Kernel UKI and one Initramfs PE Addon in the
-baseline project profile.
+Each bootable Deployment has one Type #1 entry in the baseline project profile.
+It references one Kernel UKI through `uki` and one Initramfs PE Addon through
+one `extra` key whose path ends in `.addon.efi`. It includes a human-readable
+`title`, target `architecture`, and the per-Deployment kernel command line in
+`options`.
 
-The owner has explicitly confirmed that the UAPI BLS specification defines the
-`extra` key for additional EFI executable material, including PE Addon use. This
-is a standards-level facility; it must not be described as an invention specific
-to systemd-boot.
+Illustrative only:
 
-An illustrative entry is:
-
-```ini
+~~~ini
 title Ostrya - Deployment <deployment-id>
 version <kernel-version>
-architecture <efi-architecture>
-uki /EFI/Ostrya/Kernels/<kernel-artifact-id>.efi
-extra /EFI/Ostrya/Initramfs/<initramfs-artifact-id>.addon.efi
-options rd.ostrya.deployment=<deployment-id>
-```
+architecture x64
+uki /ostrya/<sysroot-uuid>/artifacts/kernels/<kernel-artifact>.efi
+extra /ostrya/<sysroot-uuid>/artifacts/initrds/<initrd-artifact>.addon.efi
+options rd.ostrya.sysroot=<sysroot-uuid> rd.ostrya.deployment=<deployment-id>
+~~~
 
-This example is not the final normative template. Exact path syntax, entry
-placement, version/sort behavior, options encoding, and boot counting are
-specified in the BLS Entry Format document.
+The selector grammar shown is illustrative, not yet a finalized command-line
+ABI. Exact field requirements, filename grammar, escaping, and validation are
+defined in the BLS and Admin/Bootup specifications.
 
-Primary standard: [UAPI Boot Loader
-Specification](https://uapi-group.org/specifications/specs/boot_loader_specification/).
+UAPI.1 defines `uki` and `extra`; `.addon.efi` is the recognized PE Addon
+suffix applicable when `uki` or `uki-url` is set. This is not a systemd-boot
+invention. UAPI permits multiple `extra` keys; Ostrya's one-Addon rule is
+project policy.
 
-## Entry lifecycle
+## Inventory association
 
-The Admin library must support:
+The per-Sysroot `deployment.toml` on XBOOTLDR is the authoritative inventory
+mapping Deployment IDs to exact BLS filenames and artifact identities. Admin
+loads the inventory first and validates each listed BLS entry against it.
+BLS enumeration is for validation and foreign/orphan diagnostics, not for
+discovering the authoritative Deployment set.
 
-- creating an entry for a fully prepared Deployment;
-- validating the entry's syntax and referenced artifacts;
-- associating an entry with the Deployment ID;
-- updating an entry through a safe replacement procedure;
-- enumerating project entries and detecting missing or orphaned references;
-- removing an entry when its Deployment is safely removed;
-- preserving entries required by the booted, next-boot, retained, pinned, or
-  recovery-protected Deployments.
+Unknown entries, entries belonging to other Sysroot UUIDs, and entries not
+positively proven to be Ostrya-owned must be preserved.
 
-A BLS entry must not be published before its referenced artifacts are durable
-and validated.
+## Publication and removal
+
+A BLS entry must not become visible before its referenced artifacts are
+published, validated, and represented in the per-Sysroot inventory. Publication
+order is: artifact bytes, inventory update, temporary BLS write/validation, and
+final BLS filename publication last.
+
+Removal uses the reverse safety ordering: record a recoverable transaction,
+remove the owned BLS entry first, then remove its inventory association, and
+only then allow unreferenced artifacts to become GC candidates. This avoids
+leaving a visible boot entry whose artifacts or Deployment metadata have been
+removed.
 
 ## Next-boot selection
 
-BLS entry creation and next-boot selection are distinct. BLS specifies entry
-data, but the mechanism that chooses a persistent default or one-time entry may
-differ between bootloader implementations.
+Creating a BLS entry and selecting it for next boot are distinct operations.
+BLS defines entry files but does not define a universal API for setting a
+persistent default or one-time selection. Admin must use a documented,
+non-private interface provided by the selected Boot Manager integration.
+A Boot Manager requiring private configuration edits is not compatible with
+that activation mode unless the project explicitly changes its boundary.
 
-Ostrya-admin must provide a bootloader integration boundary that can determine
-whether the selected implementation supports the required selection operation
-through a documented, non-private interface. The project must not claim a
-universal BLS API for changing the bootloader's persistent default.
+## Security
 
-If a bootloader cannot provide the required selection contract without private
-configuration modification, it is not compatible with that activation mode
-unless the owner approves a different integration boundary.
+Secure Boot authentication of a UKI or PE Addon must not be assumed to
+authenticate BLS text or its `options`. The effective Deployment selector
+must be parsed unambiguously by Bootup and bound to validated Sysroot and
+Deployment metadata. BLS files must be validated as UTF-8 Type #1 text with
+normalized paths and references confined to the same XBOOTLDR filesystem.
 
-## Entry integrity and trust
+## References
 
-The BLS entry is a mutable file and may contain the Deployment ID and kernel
-options consumed by initramfs. Secure Boot authentication of a UKI or PE Addon
-must not be assumed to authenticate the BLS text file or its options.
-
-The security specification must define how Admin validates entry contents, how
-the Deployment ID is bound to trusted metadata, and whether the platform
-requires protection against unauthorized edits to BLS entries.
-
-## Garbage-collection relationship
-
-A BLS entry is a reference to boot resources and a Deployment. GC must parse or
-otherwise account for the project's entry inventory, but must not rely on BLS
-files as the sole source of truth. Protected Deployments and in-progress
-operations must remain roots even if an entry is temporarily absent during a
-recoverable transaction.
-
-Orphaned entries must be reported and reconciled safely. GC must not silently
-delete an entry that may be the only valid boot path for the running or
-next-boot system.
-
-## libostree comparison
-
-OSTree generates BLS-style deployment entries and, depending on its configured
-bootloader integration, may also regenerate native configuration for bootloaders
-that do not consume BLS directly. That behavior is specific to OSTree's
-compatibility strategy.
-
-Ostrya adopts management of BLS entries but explicitly excludes bootloader
-installation and private bootloader configuration management. The project
-requires compatible bootloaders to consume the defined BLS and artifact profile.
-
-Primary references:
-- [UAPI Boot Loader
-  Specification](https://uapi-group.org/specifications/specs/boot_loader_specification/)
-- [OSTree deployment
-  documentation](https://github.com/ostreedev/ostree/blob/main/docs/deployment.md)
-- [OSTree Sysroot
-  API](https://ostreedev.github.io/ostree/reference/ostree-Root-partition-mount-point.html)
-
-## Open questions
-
-- What is the exact BLS entry filename and stable naming scheme?
-- Which UAPI fields are mandatory in the project profile?
-- Which bootloader-independent API selects the next-boot entry?
-- How is one-time boot selection represented?
-- What is the required policy for malformed, duplicated, or unknown BLS entries?
-- How are BLS entry updates made durable across power loss?
+- [UAPI.1 Boot Loader Specification](https://uapi-group.org/specifications/specs/boot_loader_specification/)
+- [UAPI.5 Unified Kernel Images](https://uapi-group.org/specifications/specs/unified_kernel_image/)
+- [Boot Storage Layout](../specifications/storage-layout.md)
+- [BLS Entry Format](../specifications/bls-entry-format.md)

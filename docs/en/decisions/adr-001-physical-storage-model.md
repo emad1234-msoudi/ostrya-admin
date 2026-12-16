@@ -1,6 +1,6 @@
 # ADR-001: Physical Storage Model {#adr-001}
 
-- **Status:** Accepted
+- **Status:** Accepted; boot-filesystem details superseded by ADR-007
 - **Date:** 2026-12-13
 - **Decision owner:** Project owner
 
@@ -12,7 +12,7 @@ during early boot.
 
 ## Decision
 
-The agreed top-level Physical Storage model contains:
+The agreed top-level Physical Storage model is:
 
 ~~~text
 Physical Storage
@@ -23,36 +23,40 @@ Physical Storage
 ~~~
 
 The final operating-system root is assembled from a Composefs image. Runtime
-/sysroot is a visibility/access convention for Physical Storage; it does not
-imply a literal top-level sysroot directory on disk.
+`/sysroot` is the access path to the real Physical Storage filesystem; it does
+not imply a literal top-level `sysroot/` directory on disk.
 
-The current support scope is UEFI-only. Physical Storage's boot/ directory is
-not automatically the ESP or UAPI $BOOT. The ESP and optional XBOOTLDR are
-separate boot resources whose relationship to the layout must be specified
-explicitly.
+The project is UEFI-only and targets ext4 and Btrfs without requiring
+Btrfs-specific correctness features. Ostrya owns repository internals under
+`ostrya/repo/`.
 
-The storage design must not require Btrfs-only features; ext4 and Btrfs are
-explicit compatibility targets.
+## Boot-filesystem clarification
+
+This ADR originally left the ESP/XBOOTLDR relationship open. That part of the
+decision is superseded by [ADR-007](adr-007-xbootldr-architecture.md): XBOOTLDR
+is mandatory, shared per GPT disk, mounted at Physical Storage `boot/`, and
+used as UAPI `$BOOT`. The ESP remains separate for the external Boot Manager.
+
+The earlier uncertainty must not be used to describe XBOOTLDR as optional in
+the Ostrya supported profile.
 
 ## Alternatives considered
 
-- Treat the OSTree physical root layout as the required on-disk layout.
+- Treat the OSTree physical-root layout as the required on-disk layout.
 - Make the final Composefs root the only management storage.
-- Assume boot/ is always the ESP.
+- Assume Physical Storage `boot/` is always the ESP.
 
 These were rejected because they conflate repository/runtime models or make
 unsupported partition assumptions.
 
 ## Consequences
 
-The complete path mapping, mount topology, ESP/XBOOTLDR discovery, metadata
-placement, and filesystem durability protocol remain open. This ADR confirms the
-top-level model only; it does not ratify every proposed path in the Storage
-Layout specification.
+The top-level Physical Storage model is fixed. Exact State/Deployment path
+grammar, metadata schemas, mount propagation, filesystem durability, and
+storage migration remain specified in their owning documents.
 
 ## Related documents
 
 - [Physical Storage and Sysroot](../architecture/physical-storage.md)
 - [Storage Layout Specification](../specifications/storage-layout.md)
-- [UAPI filesystem hierarchy
-  reference](../references/uapi-filesystem-hierarchy.md)
+- [ADR-007: Mandatory Shared XBOOTLDR](adr-007-xbootldr-architecture.md)

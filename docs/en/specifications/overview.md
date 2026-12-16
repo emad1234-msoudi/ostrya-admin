@@ -3,44 +3,46 @@
 ## Purpose and authority
 
 This section defines the precise contracts shared by Ostrya-admin,
-Ostrya-bootup, and the storage and boot environment. It turns the system
-architecture into formats, identities, layouts, and behavioral invariants.
+Ostrya-bootup, and the storage/boot environment. It turns system architecture
+into formats, identities, layouts, and behavioral invariants.
 
-A specification is normative only where its statements are explicitly identified
-as approved project requirements or verified external requirements. A draft
-field, unresolved schema detail, or proposed behavior must not be treated as a
-finalized ABI.
+A specification is normative only where statements are explicitly identified
+as approved project requirements or verified external requirements. Draft
+schema details and unresolved behavior remain marked TBD.
 
 ## Document map
 
-- [Storage Layout](storage-layout.md) defines the conceptual on-disk
-  organization and the relationships among Physical Storage, State, Deployment,
-  boot resources, and repository data.
-- [Deployment Metadata Format](deploy-toml.md) defines the proposed deploy.toml
-  record and identifies unresolved schema details.
-- [State and Deployment Identity](deployment-identity.md) distinguishes State
-  IDs, Deployment IDs, and Commit checksums.
-- [Boot Artifact Format](boot-artifact-format.md) describes the project metadata
-  associated with Kernel UKIs and Initramfs PE Addons.
-- [BLS Type #1 Entry Format](bls-entry-format.md) defines the project's Boot
-  Loader Specification entry profile.
-- [Admin/Bootup Contract](admin-bootup-contract.md) specifies the handoff
-  between administrative preparation and early-boot consumption.
-- [GC Reference Model](gc-reference-model.md) defines the cross-component
-  resource-reference contract used to protect live and retained resources.
-- [Sysroot Lock Protocol](lock-protocol.md) defines coordination requirements
-  for operations that share a Sysroot.
+- [Storage Layout](storage-layout.md) defines Physical Storage, mandatory
+  XBOOTLDR, shared-disk ownership, per-Sysroot namespaces, offline staging,
+  publication, and multi-disk handling.
+- [Deployment Metadata Format](deploy-toml.md) defines each Deployment's
+  `deploy.toml` on Physical Storage.
+- [State and Deployment Identity](deployment-identity.md) distinguishes State,
+  Deployment, Sysroot, and Commit identities.
+- [Boot Artifact Format](boot-artifact-format.md) defines Kernel UKI and
+  Initramfs PE Addon profiles.
+- [BLS Type #1 Entry Format](bls-entry-format.md) defines the shared
+  `$BOOT/loader/entries/` profile.
+- [Admin/Bootup Contract](admin-bootup-contract.md) specifies the handoff from
+  administrative preparation to early-boot consumption.
+- [GC Reference Model](gc-reference-model.md) defines the authoritative
+  per-Sysroot boot inventory and cross-component protection roots.
+- [Sysroot and BootStore Lock Protocol](lock-protocol.md) defines coordination
+  for Sysroot mutation and shared XBOOTLDR publication.
 
 ## How the specifications fit together
 
-Storage Layout establishes where managed resources belong. Identity and
-deploy.toml define how States and Deployments are identified and described. Boot
-Artifact Format and BLS Type #1 Entry Format describe the boot resources
-associated with a Deployment. Admin/Bootup Contract connects the prepared
-installation to the boot-time consumer. GC Reference Model and Sysroot Lock
-Protocol protect those resources across concurrent operations and lifecycle
-changes.
+Storage Layout defines where persistent resources live and how the mandatory
+shared boot filesystem relates to each Physical Storage Sysroot. Deployment
+identity and `deploy.toml` define each Deployment. The per-Sysroot XBOOTLDR
+`deployment.toml` inventory maps those Deployments to BLS entries and boot
+artifacts; `boot-success.toml` records historical success, while runtime
+Booted identity lives under `/run/ostrya/`.
 
-The component documents explain why and when these contracts are used. This
-section owns the exact shared rules; it should not duplicate component workflows
-or external standards research.
+Boot Artifact Format and BLS Entry Format define the files. Admin/Bootup
+Contract defines the handoff. GC Reference Model and Lock Protocol protect
+those resources across concurrent operations, crashes, and multi-disk boot
+paths.
+
+Component documents explain workflows; this section owns exact shared
+contracts and should not duplicate external standards research.

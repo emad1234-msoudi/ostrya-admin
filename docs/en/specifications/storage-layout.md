@@ -1,51 +1,21 @@
-# Physical Storage Layout Specification {#storage-layout-specification}
+# Physical Storage and Boot Storage Layout {#storage-layout-specification}
 
 ## Status and scope
 
-**Status: Draft specification.** This document turns confirmed top-level storage
-decisions into a storage contract. Directory names and relationships explicitly
-marked TBD are not a frozen on-disk ABI.
+**Status: Draft specification with owner-confirmed architectural constraints.**
+This document is the canonical contract for Physical Storage, mandatory
+XBOOTLDR, shared-disk ownership, boot metadata, offline staging, and boot
+publication. Exact TOML schemas, identifier grammar, artifact identity grammar,
+and filesystem crash-durability details remain implementation-level
+specification work.
 
-## Confirmed top-level layout
+## 1. Physical Storage
 
-The Physical Storage filesystem has these required top-level areas:
-
-~~~text
-Physical Storage/
-├── boot/
-├── state/
-└── ostrya/
-    └── repo/
-~~~
-
-- `state/` owns State and Deployment management data.
-- `ostrya/repo/` is the installation's repository location. Ostrya owns the
-  internal layout and object semantics below it.
-- `boot/` is a Physical Storage directory, not automatically the ESP, XBOOTLDR,
-  or UAPI `$BOOT` filesystem.
-- The runtime Composefs root is distinct from Physical Storage.
-
-## State-owned areas
-
-Each State has exactly one independent persistent `var/` area, shared by all
-Deployments belonging to that State. Different States do not share it, and
-`var/` is not created per Deployment.
-
-Each State also has one `.etc-work/` directory reserved for the active
-Deployment's `/etc` OverlayFS mount. It is State-scoped, not user data, and must
-not be used by concurrent OverlayFS mounts.
-
-Each Deployment has its own `etc/` upper directory and one `deploy.toml`
-metadata file. The lower layer is `/usr/etc` from the selected Composefs image.
-
-## Proposed directory mapping
-
-The following tree is the proposed path mapping for these confirmed roles. The
-exact State and Deployment path ABI remains to be ratified.
+Each Sysroot has its own Physical Storage filesystem:
 
 ~~~text
 Physical Storage/
-├── boot/
+├── boot/                         # required XBOOTLDR mount point
 ├── state/
 │   └── <state-id>/
 │       ├── var/
@@ -55,97 +25,288 @@ Physical Storage/
 │               ├── deploy.toml
 │               └── etc/
 └── ostrya/
-    └── repo/
+    ├── repo/                     # Ostrya-owned repository
+    └── boot-staging/             # Admin-owned staging/cache/transactions
 ~~~
 
-The State and Deployment directory names must resolve unambiguously to their
-metadata identities. Path components must never be constructed from unchecked
-input. The final identifier grammar and path-encoding rules are specified in
-[Deployment Identity](deployment-identity.md).
+The Physical Storage `boot/` directory is a real directory and MUST exist for
+every valid Sysroot. It is the mount point for the assigned XBOOTLDR. When the
+filesystem is unmounted, the underlying directory is not a boot store and MUST
+NOT receive published boot resources.
 
-This proposed hierarchy does not permit moving repository internals or placing
-State data inside a Deployment directory.
+The main Ostrya repository remains at `ostrya/repo/`. Ostrya owns its internal
+object layout and repository transactions. XBOOTLDR is not the primary
+repository.
 
-## UEFI boot filesystems
+State owns exactly one independent `var/`, shared by its Deployments. Each
+State owns one `.etc-work/` for the active OverlayFS workdir. Each Deployment
+owns its `deploy.toml` and private `etc/` upper. The upper and work directories
+must be on the same filesystem.
 
-The project is UEFI-only. These concepts are distinct:
+## 2. Sysroot identity and locators
 
-- Physical Storage's `boot/` directory;
-- the UAPI `$BOOT` filesystem;
-- the EFI System Partition (ESP);
-- an optional Extended Boot Loader Partition (XBOOTLDR);
-- runtime mount points such as `/boot` and `/efi`.
+Each Sysroot has both:
+- a human-readable **Sysroot ID** for display and administration;
+- a stable **Sysroot UUID** for logical identity and its XBOOTLDR namespace.
 
-Under UAPI.1, `$BOOT` is XBOOTLDR when present on GPT, otherwise the ESP. UAPI
-recommends mounting `$BOOT` at `/boot`; when both XBOOTLDR and ESP exist, the
-ESP should be mounted at `/efi`. Operating systems write Type #1 entries to
-`$BOOT`. Physical Storage's `boot/` must not be assumed to be that filesystem.
+The Sysroot UUID is not the Physical Storage filesystem UUID, GPT PARTUUID,
+State ID, Deployment ID, or Commit checksum. It remains stable for the
+lifetime of the Sysroot.
 
-The exact partition discovery, mount arrangement, and relationship between
-Physical Storage's `boot/` and UAPI partitions remain TBD.
+The Physical Storage filesystem UUID and GPT PARTUUID identify storage
+locations. If Btrfs subvolumes are used, the subvolume locator is recorded as
+additional location information; it does not replace Sysroot UUID. Restoring or
+cloning a Sysroot must define explicit UUID regeneration/retention rules before
+implementation.
 
-Reference: [UAPI.1 — partitions and mount
-points](https://uapi-group.org/specifications/specs/boot_loader_specification/).
+## 3. Mandatory XBOOTLDR and shared-disk policy
 
-## Boot entry and artifact placement
+Ostrya is UEFI-only and requires XBOOTLDR for every supported installation.
+On GPT, XBOOTLDR has type GUID
+`bc13c2ff-59e6-4262-a352-b275fd6f7172`; the ESP has type GUID
+`c12a7328-f81f-11d2-ba4b-00a0c93ec93b`.
 
-The project BLS profile stores Type #1 snippets under `$BOOT/loader/entries/`.
-The UKI and each referenced PE Addon must resolve relative to the root of the
-filesystem containing the snippet. The baseline profile places the UKI and Addon
-on that same boot filesystem.
+UAPI.1 makes XBOOTLDR optional in the general standard, requires it to be on
+the same disk as the ESP when used, permits only one partition of each type per
+disk, and states that ESP/XBOOTLDR are shared by all OS installations on that
+disk. Ostrya adopts that shared-per-disk model but strengthens it by requiring
+XBOOTLDR.
 
-The exact directory names for the Kernel Artifact and Initramfs Artifact layers
-are TBD. Entry files and referenced artifacts must be published and removed as a
-consistent reference set. See [Boot Artifact Format](boot-artifact-format.md)
-and [BLS Entry Format](bls-entry-format.md).
+Therefore:
+- two Ostrya installations on one disk share that disk's ESP and XBOOTLDR;
+- each installation retains independent Physical Storage, State data, and
+  Ostrya repository;
+- an installation MUST NOT create or claim a private XBOOTLDR on a disk that
+  already has the disk's shared XBOOTLDR;
+- a separate disk has its own ESP/XBOOTLDR pair when it is independently
+  bootable;
+- multi-disk bootable roots maintain a set of required BootStores and publish
+  consistent boot resources to every store required for boot.
 
-## Filesystem requirements
+The initial XBOOTLDR compatibility profile is VFAT. Where firmware reads the
+filesystems directly, UAPI requires firmware-readable filesystems and the same
+filesystem type for ESP and XBOOTLDR. The project must validate this profile
+against the actual Boot Manager.
 
-The explicit compatibility targets are ext4 and Btrfs. Correctness must not
-depend on Btrfs subvolumes, snapshots, or other Btrfs-only features.
+Because Ostrya requires XBOOTLDR, UAPI `$BOOT` always resolves to XBOOTLDR for
+supported installations. ESP is separately mounted at `/efi`; XBOOTLDR is
+mounted at `/boot`.
 
-The filesystem profile must provide the semantics required by actual operations,
-including ownership, permissions, required extended attributes, OverlayFS
-upper/work support, atomic publication and durability, locking, and safe cleanup
-after interruption.
+## 4. XBOOTLDR layout and ownership
 
-OverlayFS requires `upperdir` and `workdir` to be on the same filesystem. The
-State-level `.etc-work/` placement must therefore share a filesystem with every
-Deployment `etc/` upper in that State. A layout that puts them on different
-filesystems is invalid.
+The shared XBOOTLDR contains one standard BLS directory and a separate
+namespace for each Sysroot:
 
-References: [Linux OverlayFS
-documentation](https://docs.kernel.org/filesystems/overlayfs.html), [UAPI.9 —
-Linux File System
-Hierarchy](https://uapi-group.org/specifications/specs/linux_file_system_hierarchy/).
+~~~text
+$BOOT/
+├── loader/
+│   └── entries/
+│       ├── ostrya-<sysroot-uuid-A>-<deployment-id>.conf
+│       ├── ostrya-<sysroot-uuid-B>-<deployment-id>.conf
+│       └── ...
+└── ostrya/
+    ├── <sysroot-uuid-A>/
+    │   ├── deployment.toml
+    │   ├── boot-success.toml
+    │   └── artifacts/
+    │       ├── kernels/
+    │       └── initrds/
+    ├── <sysroot-uuid-B>/
+    │   ├── deployment.toml
+    │   ├── boot-success.toml
+    │   └── artifacts/
+    │       ├── kernels/
+    │       └── initrds/
+    └── ...
+~~~
 
-## Mount and write policy
+The standard `loader/entries/` path is shared and MUST remain at the root of
+XBOOTLDR as required by UAPI.1. Ostrya entry filenames include Sysroot UUID and
+Deployment ID and must be unique under case-insensitive comparison. They must
+use the UAPI filename character set and length constraints.
 
-This document does not prescribe final mount flags or whether Physical Storage
-is initially mounted read-only, read-write, or through a staged arrangement.
-Bootup needs writable State data where required, while repository reads and
-metadata validation must not silently mutate persistent state.
+Each `ostrya/<sysroot-uuid>/` namespace is owned by exactly one Sysroot. Its
+`deployment.toml` is that Sysroot's authoritative boot inventory; its
+`boot-success.toml` stores durable last-success information; `artifacts/`
+contains the Kernel UKI and Initramfs PE Addon files referenced by its entries.
 
-The final policy must cover offline administration, online administration, early
-boot, runtime `/sysroot` visibility, and recovery.
+Initial policy forbids artifact sharing across Sysroot UUID namespaces.
+Deployments within one Sysroot may share an artifact only when complete signed
+identity, architecture, compatibility evidence, and signing policy permit it.
+The main Ostrya repository is never moved into XBOOTLDR.
 
-## Required invariants
+## 5. deployment.toml: per-Sysroot boot inventory
 
-1. A State's `var/` is unique to that State and shared by its Deployments.
-2. A Deployment's `etc/` upper is private to that Deployment.
-3. A State's `.etc-work/` is used only for the active etc overlay.
-4. `upperdir` and `workdir` are on the same filesystem.
-5. Concurrent overlays do not share or overlap the same upper/work paths.
-6. Ostrya owns the repository's internal format.
-7. Physical Storage's `boot/` is not conflated with ESP, XBOOTLDR, or `$BOOT`.
-8. Boot-entry resources remain valid for every protected Deployment.
+This file is distinct from each Deployment's `deploy.toml` on Physical
+Storage.
 
-## Open items
+The per-Sysroot XBOOTLDR `deployment.toml` records the relationship between
+Deployment IDs and boot resources. It is the primary reference source for
+Ostrya-admin boot-artifact GC. At minimum, its future schema must represent:
+- Sysroot UUID and inventory schema version;
+- Deployment ID and owning State ID;
+- referenced Commit identity;
+- the exact BLS entry filename associated with the Deployment;
+- exact Kernel UKI and Initramfs PE Addon artifact IDs and paths;
+- architecture, compatibility identity, content digests, and signature/policy
+  identity needed to validate those resources;
+- publication/transaction generation or equivalent consistency information.
 
-- Ratification of the proposed State/Deployment directory mapping.
-- Final State ID and Deployment ID path grammar.
-- Exact role and contents of Physical Storage's `boot/`.
-- ESP/XBOOTLDR discovery, mount points, and partition policy.
-- Filesystem feature/version matrix for ext4 and Btrfs.
-- Atomic write, fsync, rename, and crash-recovery requirements.
-- Physical Storage runtime `/sysroot` mount graph and write policy.
+The file is not a copy of the BLS directory and is not a mutable runtime status
+file. It MUST NOT contain an authoritative `booted = true` field. Current
+Booted identity is runtime evidence under `/run/ostrya/`; last successful boot
+is recorded in `boot-success.toml`.
+
+GC loads and validates this inventory first. It then verifies that each listed
+BLS entry exists and agrees with the inventory. It does not scan BLS entries to
+discover the authoritative Deployment set. Unknown or unlisted BLS entries are
+not assumed to be garbage and MUST be preserved for explicit reconciliation.
+
+Exact TOML key names, types, schema versioning, unknown-key policy, integrity
+protection, and migration behavior remain TBD.
+
+## 6. boot-success.toml and current runtime identity
+
+`boot-success.toml` records durable historical evidence written by Bootup
+after successful root transition. It identifies the last successful Sysroot,
+State, Deployment, Commit, and boot attempt according to a schema still to be
+specified.
+
+This record is historical; it does not prove which Deployment is running now.
+A successful root transition publishes current Booted identity under
+`/run/ostrya/` in the runtime environment. Bootup owns that publication.
+Admin reads runtime evidence to protect the running Deployment from mutation
+and GC. The exact runtime file format and validation protocol remain to be
+specified.
+
+A failure to persist the historical record after successful root transition
+must be reported, but does not retroactively invalidate the completed root
+transition.
+
+## 7. Attached and detached BootStore operation
+
+The Physical Storage `boot/` mount point exists in both modes.
+
+**Attached mode:** the expected XBOOTLDR is mounted at Physical Storage
+`boot/` and its identity is validated. Admin may publish boot resources to it.
+
+**Detached/offline mode:** XBOOTLDR is not mounted. Admin may create and prepare
+the Deployment and build/sign/cache UKI and Addon files under
+Physical Storage `ostrya/boot-staging/`. It MUST NOT write to the unmounted
+`boot/` directory. The Deployment is prepared but not boot-published and
+cannot be selected for boot.
+
+When XBOOTLDR becomes available, Admin validates its GPT type, PARTUUID,
+filesystem identity, disk relationship to ESP, and expected Sysroot namespace;
+then it copies and verifies staged resources and performs the publication
+transaction. An installer able to mount XBOOTLDR should use attached mode
+rather than staging unnecessarily.
+
+## 8. Boot publication transaction
+
+The transaction journal and offline cache live on Physical Storage so that
+preparation and recovery remain possible while XBOOTLDR is detached. XBOOTLDR
+holds the published inventory and success record.
+
+For each required BootStore, publication proceeds in this order:
+
+1. Acquire the short-lived BootStore coordination lock, then the Sysroot lock.
+2. Validate the mounted XBOOTLDR identity and the Sysroot namespace.
+3. Build or reuse kernel/initramfs inputs and artifacts in Physical Storage
+   staging; validate PE structure, sections, architecture, compatibility, and
+   signatures.
+4. Copy artifacts to unique temporary files on the target XBOOTLDR.
+5. Flush and read back/verify the copied bytes according to the tested
+   filesystem durability protocol.
+6. Publish final artifact names.
+7. Publish the updated per-Sysroot `deployment.toml` inventory so it protects
+   the new references.
+8. Write and validate a temporary BLS Type #1 entry.
+9. Publish the final BLS entry filename **last**. This is the externally
+   visible bootability commit point.
+10. Mark the transaction committed and release locks.
+
+A cross-filesystem rename from Physical Storage staging to XBOOTLDR is not
+assumed atomic. Copy to a temporary file on XBOOTLDR, synchronize and validate
+it there, then publish within XBOOTLDR.
+
+A crash before BLS publication may leave harmless staged or unreferenced files;
+the journal and inventory must protect anything needed for recovery. A crash
+after BLS publication requires recovery to validate the BLS entry, inventory,
+and exact artifact bytes before deciding whether the transaction committed.
+
+## 9. Removal and GC ordering
+
+For removal, Admin first records a recoverable removal transaction, then removes
+the owned BLS entry so it can no longer be selected. Only after BLS removal is
+durable may Admin remove that Deployment's inventory association. Artifacts
+remain protected by the inventory until that association is removed. An artifact
+is collected only when no remaining Deployment inventory entry, transaction,
+runtime protection, or required BootStore reference needs it.
+
+This order deliberately favors a harmless leaked artifact over a BLS entry
+pointing to missing boot resources after a crash.
+
+GC phases are: load and validate the per-Sysroot inventory; collect runtime,
+next-boot, retained, pinned, recovery, and transaction roots; verify listed BLS
+entries; compute artifact references from the inventory; revalidate the
+generation/lock; remove only resources whose ownership and unreferenced state
+are proven. Unknown BLS files and foreign Sysroot namespaces are preserved.
+
+For multi-disk BootStore sets, GC uses the union of references across all
+required stores. If a required store cannot be inspected or its generation is
+stale, affected resources are retained and destructive collection is skipped.
+
+## 10. Locking and multi-Sysroot coordination
+
+Admin requires a cross-process Sysroot lock for mutations, activation, recovery,
+and GC. Because several Sysroots share one XBOOTLDR and one BLS directory, boot
+publication/removal also requires a short-lived BootStore-scoped coordination
+lock to serialize shared-filesystem directory updates across installations.
+
+The lock authority must not be a lock file on VFAT. Use a host runtime lock
+coordinator (for example a stable lock file under `/run/lock` keyed by
+BootStore identity) and validate its behavior in online and offline management
+environments. The exact primitive and public Rust API remain implementation
+choices. Repository locking remains owned by Ostrya.
+
+## 11. Security requirements
+
+- Validate XBOOTLDR GPT type, PARTUUID, filesystem UUID, same-disk relationship
+  to ESP, and mount source before every mutation.
+- Never trust a mount solely because it appears at `/sysroot/boot`.
+- Use dirfd-relative operations and no-follow path resolution; reject traversal
+  and non-regular artifact files.
+- Handle VFAT case-insensitivity, restricted names, and regular-file/directory
+  constraints.
+- Apply UAPI mount restrictions (`nodev`, `nosuid`, `noexec`,
+  `nosymfollow`) where compatible with the verified Boot Manager and Linux
+  access model.
+- Validate PE/COFF structure, target architecture, exact project sections,
+  digest, and signature before publication.
+- Secure Boot signatures on PE files do not authenticate mutable BLS text or its
+  `options`; the BLS command-line trust model remains a separate security
+  requirement.
+- A Sysroot may delete only resources whose ownership it positively proves.
+
+## 12. Multi-disk behavior
+
+For a single-disk installation, one ESP/XBOOTLDR pair is used. If a Sysroot
+spans multiple disks and must boot from any of them, every bootable disk's
+ESP/XBOOTLDR pair is a required BootStore member. Admin publishes the same
+Sysroot's bootable Deployment set to each required XBOOTLDR, and GC computes
+liveness from the union across the set.
+
+A missing required BootStore, failed write to a present store, or inconsistent
+generation prevents GC from declaring resources orphaned. The implementation
+must report degraded boot redundancy and require repair/synchronization.
+
+## 13. Remaining specification work
+
+The following details are not settled by the architecture: exact Sysroot UUID
+generation and clone/restore rules; State/Deployment path grammar; exact
+`deployment.toml`, `boot-success.toml`, and transaction journal schemas;
+artifact IDs and canonical filenames; signing/key lifecycle; kernel command-line
+grammar and BLS options integrity; exact lock primitive; VFAT fsync/rename/crash
+matrix; multi-disk discovery and synchronization implementation; and tested
+Boot Manager versions.

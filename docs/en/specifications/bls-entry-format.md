@@ -2,143 +2,118 @@
 
 ## Status and scope
 
-**Status: Draft specification.** This document defines the Ostrya project
-profile for UAPI.1 Type #1 entries. UAPI requirements and project-specific
-restrictions are distinguished below.
+**Status: Draft specification with an owner-confirmed storage profile.** This
+document defines Ostrya's Type #1 entry contract and distinguishes UAPI.1
+requirements from stricter project policy.
 
-Ostrya-admin manages entry files and their referenced artifact lifecycle. It
-does not install, configure internally, update, or modify the external Boot
-Manager.
+## Location and shared directory
 
-## Entry location and format
-
-The project uses UAPI.1 Type #1 Boot Loader Specification entries.
-
-The primary directory is:
+Ostrya requires XBOOTLDR. On GPT, XBOOTLDR is therefore the UAPI `$BOOT`
+filesystem. Type #1 entries are stored at:
 
 ~~~text
 $BOOT/loader/entries/
 ~~~
 
-Each menu entry is a UTF-8 UNIX-style text file with the `.conf` suffix. UAPI
-requires the directory to be directly below the root of the ESP or XBOOTLDR
-filesystem, not below `/EFI/`.
-
-On GPT, UAPI defines `$BOOT` as XBOOTLDR when present, otherwise the ESP. If
-both partitions exist, the ESP may also contain entries for compatibility, but
-operating systems should write entries to `$BOOT`.
-
-Reference: [UAPI.1 — partitions and Type #1
-entries](https://uapi-group.org/specifications/specs/boot_loader_specification/).
+The directory must be directly below the root of XBOOTLDR, not under
+`/EFI/`. UAPI defines this directory as shared by all OS installations on the
+same disk. Ostrya uses unique filenames containing Sysroot UUID and Deployment
+ID, so two Ostrya installations can safely publish entries into the same
+directory.
 
 ## Project entry profile
 
-Each bootable Deployment has one active Type #1 entry in the project profile.
-The entry must:
+Each bootable Deployment has one Type #1 entry in the baseline project profile.
+It must include:
+- `title`: human-readable menu label;
+- `architecture`: target EFI architecture;
+- `uki`: local path to the Kernel UKI;
+- exactly one `extra`: local path to the Initramfs PE Addon ending in
+  `.addon.efi`;
+- `options`: kernel command line containing the unambiguous Sysroot and
+  Deployment selectors.
 
-- use `uki` to reference the Deployment's selected UKI;
-- use exactly one `extra` key referencing its selected PE Addon;
-- include a human-readable `title`;
-- identify the target EFI architecture with the UAPI `architecture` key;
-- provide the kernel command line, including exactly one effective Deployment
-  selector, through `options`;
-- reference only artifacts already published and validated.
+Illustrative only:
 
-The `uki` key supplies UKI semantics in a Type #1 entry. The project profile
-must not also use `linux` or `initrd` to describe the same UKI payload. The
-`extra` value must be a local path ending in `.addon.efi`; UAPI identifies that
-suffix as a PE Addon resource and makes it applicable only with `uki` or
-`uki-url`.
+~~~ini
+title Ostrya - Deployment <deployment-id>
+architecture x64
+uki /ostrya/<sysroot-uuid>/artifacts/kernels/<kernel-artifact>.efi
+extra /ostrya/<sysroot-uuid>/artifacts/initrds/<initrd-artifact>.addon.efi
+options rd.ostrya.sysroot=<sysroot-uuid> rd.ostrya.deployment=<deployment-id>
+~~~
 
-UAPI permits multiple `extra` keys. The single-Addon rule is a project-specific
-baseline restriction.
+The selector grammar is illustrative and is not yet a finalized kernel
+command-line ABI. The exact required/optional status of `version`,
+`machine-id`, and `sort-key` remains to be specified. Do not invent a
+machine-id solely to populate an optional key.
 
-## Recognized UAPI keys
+## UAPI key semantics
 
-The project may use these keys where their semantics are required and verified:
+UAPI.1 defines `uki` as a Type #1 reference that instructs the Boot Manager to
+apply UKI semantics. UAPI.1 defines `extra` for additional resources and
+recognizes `.addon.efi` as a PE Addon suffix; it is applicable only when
+`uki` or `uki-url` is set. UAPI permits multiple `extra` keys. Ostrya's
+exactly-one-Addon rule is project policy.
 
-- `title` — human-readable menu label;
-- `version` — human-readable version/sort information;
-- `machine-id` — UAPI machine identifier, if the project has a compatible
-  machine identity;
-- `sort-key` — menu sorting key;
-- `architecture` — target EFI architecture;
-- `uki` — local UKI path;
-- `extra` — local PE Addon path(s);
-- `options` — kernel parameters, subject to command-line composition.
+UAPI.1 defines `options` as kernel parameters and permits it to appear more
+than once. Ostrya's project profile requires one unambiguous effective
+Deployment selector and must define duplicate/concatenation behavior in the
+Admin/Bootup command-line contract.
 
-The project profile requires `architecture` and `options`. The exact required or
-optional status of `version`, `machine-id`, and `sort-key` remains TBD. The
-project must not invent a machine-id merely to populate the field.
+## Paths and filenames
 
-The per-Deployment kernel command line is stored in the BLS `options` field. The
-Ostrya UKI profile forbids an embedded `.cmdline` section, so there is no
-embedded project command line to merge or override. The selected Boot Manager
-must pass `options` according to its verified UAPI.1 implementation and the
-platform's Secure Boot policy. Grammar, duplicate handling, and escaping remain
-defined by the Admin/Bootup contract.
+Resource paths are interpreted relative to the root of the filesystem
+containing the BLS entry. Ostrya uses local paths, not `uki-url`, in the
+baseline profile. Paths must be normalized, must not contain traversal
+components, and must resolve to regular files on the same XBOOTLDR as the
+entry.
 
-## Path rules
+UAPI says applications must not assume case-sensitive filesystems. Ostrya must
+compare names accordingly while preserving the actual stored casing in emitted
+paths.
 
-UAPI paths are interpreted relative to the root of the filesystem containing the
-entry snippet. The `uki` and `extra` references must therefore resolve against
-that filesystem, not the running system's root directory.
+UAPI recommends BLS filenames from ASCII letters, digits, `+`, `-`, `_`,
+and `.`, with a length of 1–255 characters including suffix. Ostrya's filename
+must be collision-free under case-insensitive comparison and include the stable
+Sysroot UUID and Deployment ID in a bounded encoding.
 
-The project profile requires:
+## Publication and ownership
 
-- local, non-URL paths for the baseline deployment model;
-- normalized paths with no `.` or `..` components;
-- no path traversal or symlink escape during administrative validation;
-- the referenced file to exist and be a regular file;
-- exact filename casing to match the stored path;
-- the referenced artifact to be on the same boot filesystem as the entry
-  snippet.
+The per-Sysroot `deployment.toml` inventory on XBOOTLDR is the authoritative
+mapping from Deployment to BLS filename and artifact references. Admin loads
+that inventory first and validates each listed BLS file. BLS enumeration is
+used for consistency checks and foreign/orphan diagnostics, not to discover
+the authoritative Deployment set.
 
-UAPI explicitly documents normalization for several Type #1 resource paths; the
-project applies the same safe-path requirement to `uki` and `extra` references.
+Publication order is artifacts, inventory, temporary BLS file, then final BLS
+filename last. Removal first removes the owned BLS entry, then drops its
+inventory association, and only then makes artifacts eligible for GC.
 
-## Entry filenames
+Unknown or unlisted BLS entries and entries owned by other Sysroots must be
+preserved unless a separate reconciliation proves ownership and safe removal.
 
-UAPI recommends unique entry filenames and restricts characters to ASCII
-letters, digits, `+`, `-`, `_`, and `.`, with a length between 1 and 255
-characters including the suffix.
+## Next-boot selection
 
-Ostrya-admin must generate a stable, collision-free filename for each Deployment
-entry. The exact mapping from Deployment ID to BLS filename is TBD and must be
-defined together with Deployment ID encoding. The filename is an implementation
-identity, not the user-facing title.
+Creating a BLS entry and selecting it for next boot are distinct. UAPI.1 does
+not define a universal interface for persistent default or one-time selection.
+Admin must use a documented non-private interface provided by the selected
+Boot Manager. Editing Boot Manager-private configuration or firmware NVRAM is
+outside the project boundary.
 
-## Lifecycle and publication
+## Security and interoperability
 
-The entry must not become visible before all referenced artifacts are published
-and validated. Removal must not delete a referenced artifact while any protected
-entry or Deployment still needs it.
+A PE signature does not automatically authenticate the mutable BLS text or its
+`options`. The selector must be validated by Bootup and bound to the correct
+Sysroot and Deployment metadata.
 
-The exact write protocol, temporary filename, atomic replacement semantics on
-the selected boot filesystem, and crash reconciliation are governed by the Lock
-Protocol and GC Reference Model.
+The exact `uki` + `extra *.addon.efi` + `options` combination must pass a
+version-pinned Boot Manager/EFI-stub conformance test. Visor is a future
+candidate, not a proven-compatible mandatory dependency.
 
-Ostrya-admin may manage BLS entry files and references. It must not rewrite Boot
-Manager binaries, internal configuration, firmware NVRAM BootOrder, or the Boot
-Manager's own installation.
+## References
 
-## Boot Manager interoperability
-
-The BLS specification defines the file contract; it does not guarantee that
-every Boot Manager implements every optional key or the same UKI and PE Addon
-behavior.
-
-The selected Boot Manager must pass a conformance test for this profile,
-including `uki`, `extra *.addon.efi`, and the effective kernel command line.
-Visor is the proposed preferred Boot Manager, not a mandatory runtime
-dependency. Its compatibility with this exact profile remains unverified.
-
-## Open items
-
-- Exact required/optional key set.
-- Effective kernel command-line source and duplicate handling.
-- Deployment ID to BLS filename mapping.
-- Artifact directory and filename mapping.
-- Whether `machine-id` is used and its source.
-- Boot filesystem discovery and publication semantics.
-- Visor conformance results.
+- [UAPI.1 Boot Loader Specification](https://uapi-group.org/specifications/specs/boot_loader_specification/)
+- [UAPI.5 Unified Kernel Images](https://uapi-group.org/specifications/specs/unified_kernel_image/)
+- [Boot Storage Layout](storage-layout.md)
+- [GC Reference Model](gc-reference-model.md)
