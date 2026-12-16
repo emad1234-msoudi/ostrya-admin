@@ -19,8 +19,9 @@ UKI/PE Addon artifact lifecycle. This does not grant authority over Boot Manager
 binaries, private configuration, or firmware NVRAM BootOrder. A compatible
 external Boot Manager consumes the published project contract.
 
-Visor is a proposed preferred candidate, not a mandatory dependency. A candidate
-is compatible only after its actual behavior passes profile tests.
+Visor is a possible future candidate, not a currently selected or mandatory
+dependency. A candidate is compatible only after its actual behavior passes
+profile tests.
 
 ## Alternatives considered
 
