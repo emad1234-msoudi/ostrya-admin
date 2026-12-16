@@ -84,8 +84,12 @@ UKIs and PE Addons are independently managed resources. Their identity must not
 be inferred solely from a Deployment ID because artifacts may be shared by
 multiple Deployments.
 
-The artifact ID format, content-addressing strategy, storage directories, file
-naming, metadata sidecars, and relationship to the Ostrya repository remain TBD.
+The published artifact directories are fixed by the boot-storage decision:
+`$BOOT/ostrya/<sysroot-uuid>/artifacts/kernels/` for Kernel UKIs and
+`$BOOT/ostrya/<sysroot-uuid>/artifacts/initrds/` for Initramfs PE Addons. The
+per-Sysroot `deployment.toml` inventory records the exact artifact references.
+The canonical artifact ID format, content-addressing strategy, filename
+encoding, digest algorithm, and sidecar metadata remain TBD.
 The implementation must nevertheless be able to answer:
 
 - which exact artifact bytes a Deployment references;
@@ -94,9 +98,10 @@ The implementation must nevertheless be able to answer:
 - which Deployments and BLS entries reference it;
 - whether it is safe to remove.
 
-BLS paths must resolve on the filesystem containing the entry. Artifact
-publication must complete and validate before an entry referencing it becomes
-visible.
+BLS paths must resolve on the same XBOOTLDR filesystem containing the entry.
+Artifact publication must complete and validate before an entry referencing it
+becomes visible. The primary Ostrya repository remains on Physical Storage under
+`ostrya/repo/`; XBOOTLDR is not a repository object store.
 
 ## Integrity and Secure Boot
 
