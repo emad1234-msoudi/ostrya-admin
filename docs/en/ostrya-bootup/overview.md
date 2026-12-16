@@ -25,26 +25,21 @@ Ostrya-bootup consumes a prepared local installation. It does not create
 Deployments, fetch upgrades, select a persistent default, or perform GC.
 Repository internals remain owned by Ostrya.
 
-## Proposed external Boot Manager: Visor
+## External Boot Manager candidates
 
-**Visor is the project's proposed preferred external UEFI Boot Manager.** The
-project owner has tested UKI booting with Visor. Its upstream README describes
-EFI-stub kernel and UKI booting, and discovery of BLS/OSTree deployments.
+The architecture does not currently select a mandatory Boot Manager. Visor is
+a possible future candidate, not a required dependency or a proven-compatible
+target. The owner has reported direct UKI boot testing with Visor, but that does
+not establish support for the exact BLS Type #1 `uki` plus `extra .addon.efi`
+profile or the required selection interface.
 
-This recommendation does not make Visor a dependency of Ostrya-admin or
-Ostrya-bootup. Installing, building, patching, internally configuring, updating,
-or modifying the Boot Manager itself is outside both components'
-responsibilities.
+Installing, building, patching, internally configuring, updating, or modifying
+the Boot Manager itself is outside Ostrya-admin and Ostrya-bootup.
+Compatibility requires a pinned source revision and reproducible UEFI tests for
+BLS parsing, Addon handoff, effective command line, Secure Boot, XBOOTLDR path
+resolution, and next-boot selection.
 
-General UKI support is not proof of compatibility with the exact Ostrya BLS Type
-#1 profile, including the UAPI uki and extra fields and the project's PE Addon
-handoff. That integration remains unverified and requires a dedicated test.
-Other UEFI Boot Managers remain possible if they satisfy the project's boot
-contract.
-
-References: [Visor upstream
-README](https://github.com/IO-ZetZor/Visor-BootManager/blob/main/README.md),
-[UAPI Boot Loader
+References: [Visor reference](../references/visor.md), [UAPI Boot Loader
 Specification](https://uapi-group.org/specifications/specs/boot_loader_specification/).
 
 ## Inputs and outputs
