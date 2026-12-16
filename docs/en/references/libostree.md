@@ -2,7 +2,7 @@
 
 ## Review record
 
-- **Last reviewed:** 2026-12-14.
+- **Last reviewed:** 2026-12-16.
 - **Version/revision:** source snapshot
   `5e825f1304c727862642a518861d94306e6ab96d` (2026-12-11). [Pinned upstream
   source](https://github.com/ostreedev/ostree/tree/5e825f1304c727862642a518861d94306e6ab96d).
@@ -190,3 +190,28 @@ safety.
 
 This checklist identifies research topics; it does not require Ostrya to copy
 every libostree feature.
+
+
+## Separate Sysroot and boot filesystem descriptors
+
+The pinned `ostree-sysroot.c` source maintains separate `sysroot_fd` and
+`boot_fd` descriptors. This is a useful architectural precedent: the physical
+root and its boot filesystem are distinct storage resources even when the
+runtime mount graph makes one appear below the other.
+
+The same pinned source's `validate_boot_fd()` currently rejects VFAT with the
+error that `/boot cannot currently be a vfat filesystem`. This is an OSTree
+implementation constraint, not a UAPI prohibition on VFAT XBOOTLDR. It is
+associated with OSTree's own boot filesystem model and must not be generalized
+to Ostrya. Ostrya's Composefs design uses ordinary BLS files and regular PE
+artifacts on XBOOTLDR, with a separate per-Sysroot inventory and transaction
+protocol. VFAT durability, synchronization, filename, and concurrency behavior
+must still be tested directly.
+
+The same source documents that an `OstreeSysroot` object is not inherently safe
+for concurrent threads or external processes and exposes explicit Sysroot
+locking. This supports Ostrya's requirement for cross-process coordination,
+but does not require copying libostree's exact locking implementation.
+
+Pinned evidence: [ostree-sysroot.c at
+5e825f1304c727862642a518861d94306e6ab96d](https://github.com/ostreedev/ostree/blob/5e825f1304c727862642a518861d94306e6ab96d/src/libostree/ostree-sysroot.c).
