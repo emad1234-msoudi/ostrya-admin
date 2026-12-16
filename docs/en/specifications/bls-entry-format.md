@@ -15,11 +15,10 @@ filesystem. Type #1 entries are stored at:
 $BOOT/loader/entries/
 ~~~
 
-The directory must be directly below the root of XBOOTLDR, not under
-`/EFI/`. UAPI defines this directory as shared by all OS installations on the
-same disk. Ostrya uses unique filenames containing Sysroot UUID and Deployment
-ID, so two Ostrya installations can safely publish entries into the same
-directory.
+The directory must be directly below the root of XBOOTLDR, not under `/EFI/`.
+UAPI defines this directory as shared by all OS installations on the same disk.
+Ostrya uses unique filenames containing Sysroot UUID and Deployment ID, so two
+Ostrya installations can safely publish entries into the same directory.
 
 ## Project entry profile
 
@@ -44,47 +43,46 @@ options rd.ostrya.sysroot=<sysroot-uuid> rd.ostrya.deployment=<deployment-id>
 ~~~
 
 The selector grammar is illustrative and is not yet a finalized kernel
-command-line ABI. The exact required/optional status of `version`,
-`machine-id`, and `sort-key` remains to be specified. Do not invent a
-machine-id solely to populate an optional key.
+command-line ABI. The exact required/optional status of `version`, `machine-id`,
+and `sort-key` remains to be specified. Do not invent a machine-id solely to
+populate an optional key.
 
 ## UAPI key semantics
 
 UAPI.1 defines `uki` as a Type #1 reference that instructs the Boot Manager to
 apply UKI semantics. UAPI.1 defines `extra` for additional resources and
-recognizes `.addon.efi` as a PE Addon suffix; it is applicable only when
-`uki` or `uki-url` is set. UAPI permits multiple `extra` keys. Ostrya's
+recognizes `.addon.efi` as a PE Addon suffix; it is applicable only when `uki`
+or `uki-url` is set. UAPI permits multiple `extra` keys. Ostrya's
 exactly-one-Addon rule is project policy.
 
-UAPI.1 defines `options` as kernel parameters and permits it to appear more
-than once. Ostrya's project profile requires one unambiguous effective
-Deployment selector and must define duplicate/concatenation behavior in the
-Admin/Bootup command-line contract.
+UAPI.1 defines `options` as kernel parameters and permits it to appear more than
+once. Ostrya's project profile requires one unambiguous effective Deployment
+selector and must define duplicate/concatenation behavior in the Admin/Bootup
+command-line contract.
 
 ## Paths and filenames
 
-Resource paths are interpreted relative to the root of the filesystem
-containing the BLS entry. Ostrya uses local paths, not `uki-url`, in the
-baseline profile. Paths must be normalized, must not contain traversal
-components, and must resolve to regular files on the same XBOOTLDR as the
-entry.
+Resource paths are interpreted relative to the root of the filesystem containing
+the BLS entry. Ostrya uses local paths, not `uki-url`, in the baseline profile.
+Paths must be normalized, must not contain traversal components, and must
+resolve to regular files on the same XBOOTLDR as the entry.
 
 UAPI says applications must not assume case-sensitive filesystems. Ostrya must
 compare names accordingly while preserving the actual stored casing in emitted
 paths.
 
-UAPI recommends BLS filenames from ASCII letters, digits, `+`, `-`, `_`,
-and `.`, with a length of 1–255 characters including suffix. Ostrya's filename
-must be collision-free under case-insensitive comparison and include the stable
+UAPI recommends BLS filenames from ASCII letters, digits, `+`, `-`, `_`, and
+`.`, with a length of 1–255 characters including suffix. Ostrya's filename must
+be collision-free under case-insensitive comparison and include the stable
 Sysroot UUID and Deployment ID in a bounded encoding.
 
 ## Publication and ownership
 
 The per-Sysroot `deployment.toml` inventory on XBOOTLDR is the authoritative
 mapping from Deployment to BLS filename and artifact references. Admin loads
-that inventory first and validates each listed BLS file. BLS enumeration is
-used for consistency checks and foreign/orphan diagnostics, not to discover
-the authoritative Deployment set.
+that inventory first and validates each listed BLS file. BLS enumeration is used
+for consistency checks and foreign/orphan diagnostics, not to discover the
+authoritative Deployment set.
 
 Publication order is artifacts, inventory, temporary BLS file, then final BLS
 filename last. Removal first removes the owned BLS entry, then drops its
@@ -97,9 +95,9 @@ preserved unless a separate reconciliation proves ownership and safe removal.
 
 Creating a BLS entry and selecting it for next boot are distinct. UAPI.1 does
 not define a universal interface for persistent default or one-time selection.
-Admin must use a documented non-private interface provided by the selected
-Boot Manager. Editing Boot Manager-private configuration or firmware NVRAM is
-outside the project boundary.
+Admin must use a documented non-private interface provided by the selected Boot
+Manager. Editing Boot Manager-private configuration or firmware NVRAM is outside
+the project boundary.
 
 ## Security and interoperability
 
@@ -113,7 +111,9 @@ candidate, not a proven-compatible mandatory dependency.
 
 ## References
 
-- [UAPI.1 Boot Loader Specification](https://uapi-group.org/specifications/specs/boot_loader_specification/)
-- [UAPI.5 Unified Kernel Images](https://uapi-group.org/specifications/specs/unified_kernel_image/)
+- [UAPI.1 Boot Loader
+  Specification](https://uapi-group.org/specifications/specs/boot_loader_specification/)
+- [UAPI.5 Unified Kernel
+  Images](https://uapi-group.org/specifications/specs/unified_kernel_image/)
 - [Boot Storage Layout](storage-layout.md)
 - [GC Reference Model](gc-reference-model.md)

@@ -18,7 +18,8 @@ architecture has been implemented.
 - [ADR-004: Boot artifact architecture](adr-004-boot-artifact-architecture.md)
 - [ADR-005: Bootloader independence](adr-005-bootloader-independence.md)
 - [ADR-006: Deployment etc management](adr-006-etc-management.md)
-- [ADR-007: Mandatory shared XBOOTLDR and per-Sysroot ownership](adr-007-xbootldr-architecture.md)
+- [ADR-007: Mandatory shared XBOOTLDR and per-Sysroot
+  ownership](adr-007-xbootldr-architecture.md)
 
 ## Decision maintenance
 

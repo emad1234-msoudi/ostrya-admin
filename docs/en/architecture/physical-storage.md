@@ -7,8 +7,8 @@ Sysroot. It contains State and Deployment data and the local Ostrya repository.
 It is distinct from the final Composefs root assembled during boot.
 
 The physical `boot/` directory is part of this layout. It is the required mount
-point for the installation's XBOOTLDR filesystem; it is not the ESP and is not
-a substitute boot store when XBOOTLDR is detached.
+point for the installation's XBOOTLDR filesystem; it is not the ESP and is not a
+substitute boot store when XBOOTLDR is detached.
 
 ## Canonical top-level layout
 
@@ -34,22 +34,22 @@ specification. The top-level ownership is fixed:
 - Ostrya owns repository internals below `ostrya/repo/`.
 - Ostrya-admin owns State/Deployment metadata, private `etc/` uppers, and
   `ostrya/boot-staging/`.
-- Each State owns exactly one independent `var/`, shared by its Deployments,
-  and one State-scoped `.etc-work/`.
+- Each State owns exactly one independent `var/`, shared by its Deployments, and
+  one State-scoped `.etc-work/`.
 - Each Deployment owns its `deploy.toml` and private `etc/` upper.
 - `boot/` is the mount point for the assigned XBOOTLDR.
 
 ## Sysroot identity
 
-Each Sysroot has both a human-readable Sysroot ID and a stable Sysroot UUID.
-The Sysroot UUID identifies its private namespace on a shared XBOOTLDR and
-remains stable for the lifetime of that Sysroot. It is not derived from a
-Deployment ID or Commit checksum.
+Each Sysroot has both a human-readable Sysroot ID and a stable Sysroot UUID. The
+Sysroot UUID identifies its private namespace on a shared XBOOTLDR and remains
+stable for the lifetime of that Sysroot. It is not derived from a Deployment ID
+or Commit checksum.
 
-The Physical Storage filesystem UUID, GPT partition PARTUUID, and optional
-Btrfs subvolume locator identify where the Sysroot is physically stored. They
-are locators, not replacements for the logical Sysroot UUID. A Btrfs subvolume
-may be used, but correctness must not depend on Btrfs-only features.
+The Physical Storage filesystem UUID, GPT partition PARTUUID, and optional Btrfs
+subvolume locator identify where the Sysroot is physically stored. They are
+locators, not replacements for the logical Sysroot UUID. A Btrfs subvolume may
+be used, but correctness must not depend on Btrfs-only features.
 
 ## Relationship to ESP, XBOOTLDR, and $BOOT
 
@@ -59,9 +59,8 @@ Ostrya's `$BOOT` is always the assigned XBOOTLDR. The ESP remains a separate
 partition containing the external Boot Manager and its required files.
 
 The actual XBOOTLDR filesystem is mounted at Physical Storage `boot/`, visible
-as `/sysroot/boot` during early boot and as final `/boot` after root
-transition. When both partitions exist, the ESP is separately mounted at
-`/efi`.
+as `/sysroot/boot` during early boot and as final `/boot` after root transition.
+When both partitions exist, the ESP is separately mounted at `/efi`.
 
 UAPI defines one ESP and at most one XBOOTLDR of each type per GPT disk, shared
 by all operating systems installed on that disk. Ostrya follows this shared
@@ -94,8 +93,8 @@ relationship.
 ## Offline preparation
 
 Physical Storage `boot/` must exist as a mount-point directory even when
-XBOOTLDR is not currently mounted. A Deployment may be prepared offline and
-its kernel/initramfs-derived artifacts may be built or cached under
+XBOOTLDR is not currently mounted. A Deployment may be prepared offline and its
+kernel/initramfs-derived artifacts may be built or cached under
 `ostrya/boot-staging/`. Admin must never write published boot files into the
 underlying unmounted `boot/` directory.
 
@@ -108,8 +107,9 @@ specification for the transaction sequence.
 
 Physical Storage targets ext4 and Btrfs without requiring Btrfs-only snapshots,
 subvolumes, or other Btrfs-only correctness mechanisms. XBOOTLDR has a separate
-firmware/Boot Manager compatibility profile, initially VFAT. Its case-insensitive
-filename behavior and restricted file types must be handled explicitly.
+firmware/Boot Manager compatibility profile, initially VFAT. Its
+case-insensitive filename behavior and restricted file types must be handled
+explicitly.
 
 ## Invariants
 
@@ -121,5 +121,5 @@ filename behavior and restricted file types must be handled explicitly.
 6. The primary Ostrya repository remains on Physical Storage.
 7. State `var/`, State `.etc-work/`, and Deployment `etc/` remain on Physical
    Storage.
-8. Runtime `/sysroot`, `/sysroot/boot`, final `/boot`, and `/efi` preserve
-   the defined filesystem identities.
+8. Runtime `/sysroot`, `/sysroot/boot`, final `/boot`, and `/efi` preserve the
+   defined filesystem identities.

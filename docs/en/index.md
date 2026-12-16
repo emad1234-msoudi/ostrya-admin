@@ -1,7 +1,6 @@
 ---
 title: Ostrya System Management Architecture
 ---
-
 # Ostrya System Management Architecture
 
 Ostrya System Management Architecture is the Architecture Design Specification
@@ -12,9 +11,9 @@ using the Ostrya repository library.
 ## Project status
 
 This repository contains architecture documentation, technical research,
-architecture decisions, and validation plans. Ostrya-admin and Ostrya-bootup
-are not yet implemented here. Documents describe intended behavior, not
-implemented or runtime-validated features.
+architecture decisions, and validation plans. Ostrya-admin and Ostrya-bootup are
+not yet implemented here. Documents describe intended behavior, not implemented
+or runtime-validated features.
 
 ## Start reading
 
@@ -25,12 +24,12 @@ implemented or runtime-validated features.
 
 ## Main components
 
-| Component | Responsibility |
-| --- | --- |
-| **Ostrya repository library** | Repository commits, objects, image data, and repository-level operations. |
-| **Ostrya-admin** | Lifecycle management for one Sysroot, boot entries/artifacts, transactions, and system-level GC. |
-| **Ostrya-bootup** | Early-boot Deployment resolution and Composefs root assembly. |
-| **External UEFI Boot Manager** | Starts the selected entry; installation and internal maintenance are outside project scope. |
+| Component                      | Responsibility                                                                                   |
+| ------------------------------ | ------------------------------------------------------------------------------------------------ |
+| **Ostrya repository library**  | Repository commits, objects, image data, and repository-level operations.                        |
+| **Ostrya-admin**               | Lifecycle management for one Sysroot, boot entries/artifacts, transactions, and system-level GC. |
+| **Ostrya-bootup**              | Early-boot Deployment resolution and Composefs root assembly.                                    |
+| **External UEFI Boot Manager** | Starts the selected entry; installation and internal maintenance are outside project scope.      |
 
 :::include
 # [Introduction](introduction.md)

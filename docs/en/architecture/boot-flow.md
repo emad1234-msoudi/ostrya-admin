@@ -43,21 +43,21 @@ flowchart TD
  N --> O["Running system"]
 ~~~
 
-The detailed phase ordering and failure behavior are defined by
-[Ostrya-bootup Boot Flow](../ostrya-bootup/boot-flow.md).
+The detailed phase ordering and failure behavior are defined by [Ostrya-bootup
+Boot Flow](../ostrya-bootup/boot-flow.md).
 
 ## Storage and mount ownership
 
 Physical Storage is a real on-disk filesystem with `boot/`, `state/`, and
-`ostrya/`. The `boot/` directory is the required XBOOTLDR mount point.
-During early boot, the Physical Storage filesystem is mounted at `/sysroot`
-and XBOOTLDR at `/sysroot/boot`. The final Composefs root must retain Physical
+`ostrya/`. The `boot/` directory is the required XBOOTLDR mount point. During
+early boot, the Physical Storage filesystem is mounted at `/sysroot` and
+XBOOTLDR at `/sysroot/boot`. The final Composefs root must retain Physical
 Storage at `/sysroot` and expose the same XBOOTLDR at `/boot`; the ESP is
 separate at `/efi`.
 
-The same XBOOTLDR is shared by all operating systems installed on the same
-disk. Ostrya isolates each installation with a Sysroot UUID namespace; it does
-not create a private boot partition for every installation.
+The same XBOOTLDR is shared by all operating systems installed on the same disk.
+Ostrya isolates each installation with a Sysroot UUID namespace; it does not
+create a private boot partition for every installation.
 
 ## Boot success boundary
 
@@ -74,7 +74,7 @@ successful root transition; it is reported separately.
 ## Failure behavior
 
 If XBOOTLDR is missing, has the wrong identity, or cannot be mounted at the
-required location, Bootup fails explicitly. If the selected Deployment cannot
-be resolved or assembled, Bootup does not silently select another Deployment.
+required location, Bootup fails explicitly. If the selected Deployment cannot be
+resolved or assembled, Bootup does not silently select another Deployment.
 Retry, menu selection, and automatic rollback belong to the external Boot
 Manager integration or a separately approved policy.

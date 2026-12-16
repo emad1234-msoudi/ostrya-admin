@@ -6,9 +6,9 @@ This section defines the precise contracts shared by Ostrya-admin,
 Ostrya-bootup, and the storage/boot environment. It turns system architecture
 into formats, identities, layouts, and behavioral invariants.
 
-A specification is normative only where statements are explicitly identified
-as approved project requirements or verified external requirements. Draft
-schema details and unresolved behavior remain marked TBD.
+A specification is normative only where statements are explicitly identified as
+approved project requirements or verified external requirements. Draft schema
+details and unresolved behavior remain marked TBD.
 
 ## Document map
 
@@ -36,13 +36,12 @@ Storage Layout defines where persistent resources live and how the mandatory
 shared boot filesystem relates to each Physical Storage Sysroot. Deployment
 identity and `deploy.toml` define each Deployment. The per-Sysroot XBOOTLDR
 `deployment.toml` inventory maps those Deployments to BLS entries and boot
-artifacts; `boot-success.toml` records historical success, while runtime
-Booted identity lives under `/run/ostrya/`.
+artifacts; `boot-success.toml` records historical success, while runtime Booted
+identity lives under `/run/ostrya/`.
 
 Boot Artifact Format and BLS Entry Format define the files. Admin/Bootup
-Contract defines the handoff. GC Reference Model and Lock Protocol protect
-those resources across concurrent operations, crashes, and multi-disk boot
-paths.
+Contract defines the handoff. GC Reference Model and Lock Protocol protect those
+resources across concurrent operations, crashes, and multi-disk boot paths.
 
-Component documents explain workflows; this section owns exact shared
-contracts and should not duplicate external standards research.
+Component documents explain workflows; this section owns exact shared contracts
+and should not duplicate external standards research.

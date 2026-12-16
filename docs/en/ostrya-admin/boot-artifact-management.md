@@ -37,8 +37,8 @@ The Ostrya profile is intentionally narrower than UAPI.5:
 - Kernel UKI omits `.osrel`, `.uname`, `.initrd`, and `.cmdline`;
 - Initramfs PE Addon contains exactly `.initrd`;
 - Addon omits `.linux`, `.uname`, `.cmdline`, and other optional sections;
-- BLS carries target `architecture` and per-Deployment kernel parameters
-  through `options`;
+- BLS carries target `architecture` and per-Deployment kernel parameters through
+  `options`;
 - Admin signs both finalized PE artifacts before publication.
 
 These are Ostrya project choices, not universal UKI/PE Addon requirements.
@@ -52,8 +52,8 @@ or policy. A matching kernel release string or payload digest alone does not
 prove two signed PE files are interchangeable.
 
 Within one Sysroot, multiple Deployments may share a Kernel UKI or Addon when
-complete signed identity and compatibility checks match. Initial policy does
-not share artifacts across Sysroot UUID namespaces. Cross-Sysroot deduplication
+complete signed identity and compatibility checks match. Initial policy does not
+share artifacts across Sysroot UUID namespaces. Cross-Sysroot deduplication
 would require a global reference protocol and is outside this baseline.
 
 Exact canonical artifact IDs, filename grammar, digest algorithms, and
@@ -62,11 +62,11 @@ sidecar/manifest representation remain to be specified.
 ## Build, cache, validation, and publication
 
 When XBOOTLDR is detached, Admin may build or reuse kernel/initramfs inputs and
-generate/sign/cache artifacts under Physical Storage
-`ostrya/boot-staging/`. This is a staging/cache area, not a boot filesystem.
-When XBOOTLDR is attached, Admin validates its identity, copies staged files to
-temporary files on XBOOTLDR, verifies the copied bytes, publishes final
-artifact names, updates the per-Sysroot inventory, and publishes BLS last.
+generate/sign/cache artifacts under Physical Storage `ostrya/boot-staging/`.
+This is a staging/cache area, not a boot filesystem. When XBOOTLDR is attached,
+Admin validates its identity, copies staged files to temporary files on
+XBOOTLDR, verifies the copied bytes, publishes final artifact names, updates the
+per-Sysroot inventory, and publishes BLS last.
 
 Before publication, validation covers PE/COFF structure, UEFI application
 subsystem, exact section profile, target architecture, compatibility evidence,
@@ -74,8 +74,7 @@ payload and final-file digests, signature verification, and readability by the
 supported boot chain.
 
 Admin owns artifact lifecycle and publication, not necessarily the low-level
-kernel or initramfs build tool invocation. The build-tool interface remains
-TBD.
+kernel or initramfs build tool invocation. The build-tool interface remains TBD.
 
 A cross-filesystem rename is not assumed atomic. Target-filesystem temporary
 files, synchronization, read-back verification, and final publication must be
@@ -91,20 +90,22 @@ protection, or required BootStore.
 
 GC uses the per-Sysroot `deployment.toml` inventory as its primary reference
 source. BLS files are validated against that inventory but are not scanned to
-discover live Deployment references. Unknown BLS entries and foreign
-namespaces are preserved.
+discover live Deployment references. Unknown BLS entries and foreign namespaces
+are preserved.
 
 ## Secure Boot
 
-Admin signs and verifies both finalized PE artifacts under the configured
-policy before they can be published. PE signatures do not authenticate the
-mutable BLS entry or its `options`. Trust roots, key custody, rotation,
-revocation, SBAT, PCR policy, reproducible builds, and development signing
-remain separate security decisions.
+Admin signs and verifies both finalized PE artifacts under the configured policy
+before they can be published. PE signatures do not authenticate the mutable BLS
+entry or its `options`. Trust roots, key custody, rotation, revocation, SBAT,
+PCR policy, reproducible builds, and development signing remain separate
+security decisions.
 
 ## References
 
-- [UAPI.5 Unified Kernel Images](https://uapi-group.org/specifications/specs/unified_kernel_image/)
-- [UAPI.1 Boot Loader Specification](https://uapi-group.org/specifications/specs/boot_loader_specification/)
+- [UAPI.5 Unified Kernel
+  Images](https://uapi-group.org/specifications/specs/unified_kernel_image/)
+- [UAPI.1 Boot Loader
+  Specification](https://uapi-group.org/specifications/specs/boot_loader_specification/)
 - [Boot Storage Layout](../specifications/storage-layout.md)
 - [Boot Artifact Format](../specifications/boot-artifact-format.md)

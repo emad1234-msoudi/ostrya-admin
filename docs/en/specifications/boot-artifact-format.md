@@ -89,8 +89,8 @@ The published artifact directories are fixed by the boot-storage decision:
 `$BOOT/ostrya/<sysroot-uuid>/artifacts/initrds/` for Initramfs PE Addons. The
 per-Sysroot `deployment.toml` inventory records the exact artifact references.
 The canonical artifact ID format, content-addressing strategy, filename
-encoding, digest algorithm, and sidecar metadata remain TBD.
-The implementation must nevertheless be able to answer:
+encoding, digest algorithm, and sidecar metadata remain TBD. The implementation
+must nevertheless be able to answer:
 
 - which exact artifact bytes a Deployment references;
 - which architecture and kernel release the artifact targets;
@@ -141,5 +141,6 @@ resources](https://uapi-group.org/specifications/specs/boot_loader_specification
 - UKI and Addon build pipeline and reproducibility requirements.
 - Kernel command-line grammar and Boot Manager handling of BLS `options`.
 - Signature, Secure Boot, SBAT, and PCR profile.
-- Version-pinned interoperability test for each candidate Boot Manager, including Visor, with `uki` plus `.addon.efi`.
+- Version-pinned interoperability test for each candidate Boot Manager,
+  including Visor, with `uki` plus `.addon.efi`.
 - Artifact publication and rollback protocol.

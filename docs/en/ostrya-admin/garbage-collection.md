@@ -19,26 +19,24 @@ GC must preserve every resource required by:
 - another Deployment sharing a Commit, Composefs image, UKI, or Addon.
 
 The Booted Deployment and next-boot Deployment are separate roots. Current
-Booted identity is runtime evidence under `/run/ostrya/`, not a mutable field
-in persistent Deployment metadata.
+Booted identity is runtime evidence under `/run/ostrya/`, not a mutable field in
+persistent Deployment metadata.
 
 ## Authoritative boot inventory
 
-For each Sysroot, XBOOTLDR contains
-`ostrya/<sysroot-uuid>/deployment.toml`. This per-Sysroot inventory is the
-primary authoritative mapping from Deployment IDs to BLS entry filenames and
-exact Kernel UKI/Initramfs PE Addon references.
+For each Sysroot, XBOOTLDR contains `ostrya/<sysroot-uuid>/deployment.toml`.
+This per-Sysroot inventory is the primary authoritative mapping from Deployment
+IDs to BLS entry filenames and exact Kernel UKI/Initramfs PE Addon references.
 
-GC MUST load and validate this inventory before inspecting BLS. It MUST NOT
-scan BLS files to discover the authoritative Deployment set. For every
-inventory association, GC validates that the expected BLS entry exists and
-agrees with the recorded Deployment and artifact identities. BLS is a
-consistency check and boot-interface artifact, not the primary liveness
-database.
+GC MUST load and validate this inventory before inspecting BLS. It MUST NOT scan
+BLS files to discover the authoritative Deployment set. For every inventory
+association, GC validates that the expected BLS entry exists and agrees with the
+recorded Deployment and artifact identities. BLS is a consistency check and
+boot-interface artifact, not the primary liveness database.
 
 Unknown, unlisted, malformed, or foreign BLS entries are not automatically
-garbage. They are reported for reconciliation and preserved unless ownership
-and safe removal are positively established. A Sysroot may never delete another
+garbage. They are reported for reconciliation and preserved unless ownership and
+safe removal are positively established. A Sysroot may never delete another
 Sysroot UUID namespace.
 
 ## Resource graph
@@ -52,9 +50,8 @@ The conceptual graph includes:
 - transaction/recovery record → staged and published resources;
 - BootStore set → copies required for each boot path.
 
-Commits and artifacts may be shared by multiple Deployments within their
-defined sharing scope. A resource remains live while any protected reference
-exists.
+Commits and artifacts may be shared by multiple Deployments within their defined
+sharing scope. A resource remains live while any protected reference exists.
 
 ## Collection procedure
 
@@ -80,10 +77,10 @@ specified and verified before implementation.
 
 ## Safe removal ordering
 
-For a Deployment being removed, record a recoverable removal transaction,
-remove its owned BLS entry first, and only then remove its inventory association.
-The inventory therefore continues protecting its artifacts if a crash occurs
-after BLS deletion. Artifacts become GC candidates only after the inventory
+For a Deployment being removed, record a recoverable removal transaction, remove
+its owned BLS entry first, and only then remove its inventory association. The
+inventory therefore continues protecting its artifacts if a crash occurs after
+BLS deletion. Artifacts become GC candidates only after the inventory
 association is removed and no other protection remains.
 
 This ordering prefers an orphaned artifact (space leak) over a visible BLS entry
@@ -93,13 +90,13 @@ whose referenced artifacts or Deployment have been deleted.
 
 A Sysroot bootable from multiple disks has a required BootStore set. GC must
 compute liveness from the union of inventory references across every required
-XBOOTLDR. If a required store is unavailable, stale, or cannot be validated,
-GC must fail closed for affected resources. It must not infer that a Deployment
-is dead because it is absent from only one copy.
+XBOOTLDR. If a required store is unavailable, stale, or cannot be validated, GC
+must fail closed for affected resources. It must not infer that a Deployment is
+dead because it is absent from only one copy.
 
-This is a critical lesson from
-[bootc issue #2653](https://github.com/bootc-dev/bootc/issues/2653), which
-documents data loss when GC trusted a single stale ESP in a multi-disk root.
+This is a critical lesson from [bootc issue
+#2653](https://github.com/bootc-dev/bootc/issues/2653), which documents data
+loss when GC trusted a single stale ESP in a multi-disk root.
 
 ## Repository GC boundary
 
@@ -117,12 +114,14 @@ eligible, the roots that retain resources, foreign/orphan BLS entries, and
 unavailable BootStores. It does not mutate metadata or repository refs.
 
 A real report distinguishes Deployment removal, BLS removal, artifact
-collection, repository pruning requested/completed, retained resources,
-degraded BootStores, and recovery errors.
+collection, repository pruning requested/completed, retained resources, degraded
+BootStores, and recovery errors.
 
 ## References
 
 - [GC Reference Model](../specifications/gc-reference-model.md)
 - [Boot Storage Layout](../specifications/storage-layout.md)
-- [Ostrya prune implementation at the pinned baseline](https://github.com/growler/ostrya/blob/43fe5f7960e47e66d665738fbd5e8c69dc701d0e/crates/ostrya/src/prune.rs)
-- [bootc issue #2653: stale ESPs and GC](https://github.com/bootc-dev/bootc/issues/2653)
+- [Ostrya prune implementation at the pinned
+  baseline](https://github.com/growler/ostrya/blob/43fe5f7960e47e66d665738fbd5e8c69dc701d0e/crates/ostrya/src/prune.rs)
+- [bootc issue #2653: stale ESPs and
+  GC](https://github.com/bootc-dev/bootc/issues/2653)

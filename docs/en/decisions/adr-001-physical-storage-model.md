@@ -34,11 +34,11 @@ Btrfs-specific correctness features. Ostrya owns repository internals under
 
 This ADR originally left the ESP/XBOOTLDR relationship open. That part of the
 decision is superseded by [ADR-007](adr-007-xbootldr-architecture.md): XBOOTLDR
-is mandatory, shared per GPT disk, mounted at Physical Storage `boot/`, and
-used as UAPI `$BOOT`. The ESP remains separate for the external Boot Manager.
+is mandatory, shared per GPT disk, mounted at Physical Storage `boot/`, and used
+as UAPI `$BOOT`. The ESP remains separate for the external Boot Manager.
 
-The earlier uncertainty must not be used to describe XBOOTLDR as optional in
-the Ostrya supported profile.
+The earlier uncertainty must not be used to describe XBOOTLDR as optional in the
+Ostrya supported profile.
 
 ## Alternatives considered
 
@@ -52,8 +52,8 @@ unsupported partition assumptions.
 ## Consequences
 
 The top-level Physical Storage model is fixed. Exact State/Deployment path
-grammar, metadata schemas, mount propagation, filesystem durability, and
-storage migration remain specified in their owning documents.
+grammar, metadata schemas, mount propagation, filesystem durability, and storage
+migration remain specified in their owning documents.
 
 ## Related documents
 

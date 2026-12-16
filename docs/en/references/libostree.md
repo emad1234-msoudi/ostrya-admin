@@ -191,7 +191,6 @@ safety.
 This checklist identifies research topics; it does not require Ostrya to copy
 every libostree feature.
 
-
 ## Separate Sysroot and boot filesystem descriptors
 
 The pinned `ostree-sysroot.c` source maintains separate `sysroot_fd` and
@@ -210,8 +209,8 @@ must still be tested directly.
 
 The same source documents that an `OstreeSysroot` object is not inherently safe
 for concurrent threads or external processes and exposes explicit Sysroot
-locking. This supports Ostrya's requirement for cross-process coordination,
-but does not require copying libostree's exact locking implementation.
+locking. This supports Ostrya's requirement for cross-process coordination, but
+does not require copying libostree's exact locking implementation.
 
 Pinned evidence: [ostree-sysroot.c at
 5e825f1304c727862642a518861d94306e6ab96d](https://github.com/ostreedev/ostree/blob/5e825f1304c727862642a518861d94306e6ab96d/src/libostree/ostree-sysroot.c).

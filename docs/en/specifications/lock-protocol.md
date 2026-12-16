@@ -45,12 +45,12 @@ When an operation affects both scopes, acquire locks in this order:
 
 1. BootStore coordination lock(s), sorted by stable BootStore identity;
 2. Sysroot lock(s), sorted by stable Sysroot UUID;
-3. invoke Ostrya repository operations using Ostrya's own public transaction
-   and locking API.
+3. invoke Ostrya repository operations using Ostrya's own public transaction and
+   locking API.
 
 If implementation research demonstrates that a different order is required by
-Ostrya's API, document and prove the revised order before implementation.
-Never reach into Ostrya's private paths to acquire its lock.
+Ostrya's API, document and prove the revised order before implementation. Never
+reach into Ostrya's private paths to acquire its lock.
 
 ## Critical sections
 
@@ -102,8 +102,8 @@ before new destructive operations proceed.
 libostree documents an explicit Sysroot locking API because a Sysroot object is
 not inherently safe against concurrent threads or external processes. This is
 evidence for the coordination requirement, not a mandate to copy its lock
-implementation:
-[libostree Sysroot source](https://github.com/ostreedev/ostree/blob/main/src/libostree/ostree-sysroot.c).
+implementation: [libostree Sysroot
+source](https://github.com/ostreedev/ostree/blob/main/src/libostree/ostree-sysroot.c).
 
 ## Open items
 

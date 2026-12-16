@@ -18,31 +18,31 @@ specification item.
    discovery, filesystem support, diagnostics, and mounting.
 2. **Parse boot inputs.** Validate the Sysroot identity/locator and Deployment
    selector. Reject missing, duplicated, malformed, or contradictory values.
-3. **Discover Physical Storage.** Resolve exactly one installation and mount
-   its Physical Storage at `/sysroot`.
+3. **Discover Physical Storage.** Resolve exactly one installation and mount its
+   Physical Storage at `/sysroot`.
 4. **Discover mandatory XBOOTLDR.** Validate the assigned partition and mount it
-   at `/sysroot/boot`. Never use the underlying unmounted `boot/` directory
-   or fall back to ESP.
+   at `/sysroot/boot`. Never use the underlying unmounted `boot/` directory or
+   fall back to ESP.
 5. **Resolve Sysroot boot inventory.** Read and validate
    `/sysroot/boot/ostrya/<sysroot-uuid>/deployment.toml`; verify the selected
    Deployment has the expected BLS/artifact association. The inventory is
    authoritative metadata, not runtime Booted status.
 6. **Resolve Deployment and State.** Locate and validate the Deployment's
-   `deploy.toml`, confirm State ownership, and resolve its `var/`,
-   `.etc-work/`, and private `etc/` upper.
+   `deploy.toml`, confirm State ownership, and resolve its `var/`, `.etc-work/`,
+   and private `etc/` upper.
 7. **Resolve repository content.** Open the local Ostrya repository through
    public Ostrya APIs, resolve the Commit and Composefs image, and verify
    required backing content. Baseline boot performs no remote update fetch.
 8. **Assemble root.** Mount the Composefs image, attach State `var/`, and
    construct the Deployment-specific `/etc` view using image `/usr/etc`,
    Deployment `etc/` upper, and State `.etc-work/`.
-9. **Prepare runtime filesystems.** Prepare `/run`, `/dev`, `/proc`,
-   `/sys`, and other required runtime interfaces.
+9. **Prepare runtime filesystems.** Prepare `/run`, `/dev`, `/proc`, `/sys`, and
+   other required runtime interfaces.
 10. **Preserve storage mounts.** Keep Physical Storage accessible at runtime
-    `/sysroot` and the same XBOOTLDR visible at final `/boot`; preserve the
-    ESP at `/efi` where required.
-11. **Transition root.** Make the assembled Composefs root the process root
-    and execute its designated init.
+    `/sysroot` and the same XBOOTLDR visible at final `/boot`; preserve the ESP
+    at `/efi` where required.
+11. **Transition root.** Make the assembled Composefs root the process root and
+    execute its designated init.
 12. **Publish boot success.** Only after successful root transition, publish
     current Booted identity under `/run/ostrya/` and update durable historical
     `boot-success.toml` on XBOOTLDR. Failure to persist historical success is
@@ -51,17 +51,17 @@ specification item.
 ## Runtime identity and GC protection
 
 Bootup owns current Booted identity publication. It must not write a persistent
-`booted = true` field into Deployment or XBOOTLDR inventory metadata. Admin
-uses the runtime evidence under `/run/ostrya/` to protect the running
-Deployment. The early-boot protection handoff must prevent GC from removing
-resources between initial resolution and publication of runtime identity.
+`booted = true` field into Deployment or XBOOTLDR inventory metadata. Admin uses
+the runtime evidence under `/run/ostrya/` to protect the running Deployment. The
+early-boot protection handoff must prevent GC from removing resources between
+initial resolution and publication of runtime identity.
 
 ## Success boundary
 
 Bootup succeeds after the selected Deployment and content are validated,
-Composefs and persistent data are assembled, required mounts are ready, and
-root transition completes. Later failure of an ordinary userspace service is
-not by itself a Bootup failure.
+Composefs and persistent data are assembled, required mounts are ready, and root
+transition completes. Later failure of an ordinary userspace service is not by
+itself a Bootup failure.
 
 ## Failure behavior
 

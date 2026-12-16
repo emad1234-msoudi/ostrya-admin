@@ -6,16 +6,17 @@
 - **Version/revision:** upstream snapshot
   `2b03e996a10ff9e82cd58feb094fa1b1376d3679` (2026-12-10). See the [pinned
   README](https://github.com/IO-ZetZor/Visor-BootManager/blob/2b03e996a10ff9e82cd58feb094fa1b1376d3679/README.md)
-  and [pinned boot.conf example](https://github.com/IO-ZetZor/Visor-BootManager/blob/2b03e996a10ff9e82cd58feb094fa1b1376d3679/boot.conf.example).
-- **Claim boundary:** documented capabilities are preliminary upstream
-  evidence. Direct-UKI testing is owner-reported; support for Ostrya's exact
-  Type #1 `uki` plus `extra` PE Addon profile is not established.
+  and [pinned boot.conf
+  example](https://github.com/IO-ZetZor/Visor-BootManager/blob/2b03e996a10ff9e82cd58feb094fa1b1376d3679/boot.conf.example).
+- **Claim boundary:** documented capabilities are preliminary upstream evidence.
+  Direct-UKI testing is owner-reported; support for Ostrya's exact Type #1 `uki`
+  plus `extra` PE Addon profile is not established.
 
 ## Candidate status
 
 Visor is a possible future external UEFI Boot Manager. It is not currently a
-mandatory dependency, selected implementation, or proven-compatible target.
-The architecture remains Boot Manager-independent.
+mandatory dependency, selected implementation, or proven-compatible target. The
+architecture remains Boot Manager-independent.
 
 ## Publicly described capabilities
 
@@ -25,8 +26,8 @@ applications, and discovering BLS/OSTree deployments. The public
 options, program, machine-id, architecture, and sort-key.
 
 That example does not establish support for UAPI Type #1 `uki` or `extra
-*.addon.efi`. Direct UKI launch does not prove that the Boot Manager passes a
-PE Addon to the EFI stub.
+*.addon.efi`. Direct UKI launch does not prove that the Boot Manager passes a PE
+Addon to the EFI stub.
 
 ## Ostrya compatibility requirements
 

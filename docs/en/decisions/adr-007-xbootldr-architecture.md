@@ -8,19 +8,19 @@
 
 Ostrya needs a deterministic location for BLS Type #1 entries, Kernel UKIs,
 Initramfs PE Addons, and boot metadata. It must support more than one Linux
-installation on a disk without overwriting another installation's boot
-resources or allowing GC to delete resources still needed by another boot path.
-The design must also support offline Deployment preparation.
+installation on a disk without overwriting another installation's boot resources
+or allowing GC to delete resources still needed by another boot path. The design
+must also support offline Deployment preparation.
 
 ## Decision
 
 1. Ostrya supports UEFI only and requires an XBOOTLDR partition for every
    supported installation.
-2. On GPT, XBOOTLDR is the UAPI `$BOOT` filesystem. The ESP remains separate
-   for the external Boot Manager and is mounted at `/efi` when XBOOTLDR exists.
+2. On GPT, XBOOTLDR is the UAPI `$BOOT` filesystem. The ESP remains separate for
+   the external Boot Manager and is mounted at `/efi` when XBOOTLDR exists.
 3. ESP and XBOOTLDR are shared by all operating systems installed on the same
-   disk, following UAPI.1/UAPI.2. A disk has at most one partition of each
-   type. Two Ostrya installations on one disk share those partitions.
+   disk, following UAPI.1/UAPI.2. A disk has at most one partition of each type.
+   Two Ostrya installations on one disk share those partitions.
 4. Each Sysroot has a human-readable Sysroot ID and a stable Sysroot UUID. The
    UUID selects its namespace under `$BOOT/ostrya/<sysroot-uuid>/`.
 5. The shared `$BOOT/loader/entries/` directory contains BLS Type #1 entries
@@ -35,11 +35,11 @@ The design must also support offline Deployment preparation.
    visible as final `/boot`. Physical Storage remains accessible as runtime
    `/sysroot`.
 9. Current Booted identity is runtime evidence under `/run/ostrya/`, published
-   by Bootup after successful root transition. No persistent inventory stores
-   an authoritative `booted = true` field.
+   by Bootup after successful root transition. No persistent inventory stores an
+   authoritative `booted = true` field.
 10. Offline preparation may stage/build/cache boot artifacts under Physical
-    Storage `ostrya/boot-staging/`; no boot files are written into the
-    unmounted `boot/` mount-point directory.
+    Storage `ostrya/boot-staging/`; no boot files are written into the unmounted
+    `boot/` mount-point directory.
 11. Boot publication is transactional: artifacts are validated and published,
     then the inventory is updated, and the final BLS entry is published last.
 12. GC uses the per-Sysroot inventory as its primary reference source, validates
@@ -71,8 +71,10 @@ signing policy, and Boot Manager conformance remain separate specification work.
 
 ## References
 
-- [UAPI.1 Boot Loader Specification](../references/uapi-boot-loader-specification.md)
-- [UAPI.2 Discoverable Partitions](../references/uapi-discoverable-partitions.md)
+- [UAPI.1 Boot Loader
+  Specification](../references/uapi-boot-loader-specification.md)
+- [UAPI.2 Discoverable
+  Partitions](../references/uapi-discoverable-partitions.md)
 - [bootc XBOOTLDR implementation](../references/bootc-xbootldr.md)
 - [Boot Storage Layout](../specifications/storage-layout.md)
 - [GC Reference Model](../specifications/gc-reference-model.md)

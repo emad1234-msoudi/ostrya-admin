@@ -3,13 +3,13 @@
 ## Review record
 
 - **Last reviewed:** 2026-12-16.
-- **Specification:** UAPI.9 Linux File System Hierarchy, version 0.1
-  (work in progress).
-- **Primary source:** [UAPI.9 current specification](https://uapi-group.org/specifications/specs/linux_file_system_hierarchy/).
-- **Relevant locations:** “General Structure” (`/boot`, `/efi`, `/etc`,
-  `/home`, `/root`); “Runtime Data” (`/run`); “Vendor-supplied Operating
-  System Resources” (`/usr`); and “Persistent Variable System Data”
-  (`/var`).
+- **Specification:** UAPI.9 Linux File System Hierarchy, version 0.1 (work in
+  progress).
+- **Primary source:** [UAPI.9 current
+  specification](https://uapi-group.org/specifications/specs/linux_file_system_hierarchy/).
+- **Relevant locations:** “General Structure” (`/boot`, `/efi`, `/etc`, `/home`,
+  `/root`); “Runtime Data” (`/run`); “Vendor-supplied Operating System
+  Resources” (`/usr`); and “Persistent Variable System Data” (`/var`).
 - **Claim boundary:** hierarchy semantics are external guidance. Ostrya's
   Physical Storage and State/Deployment ownership are project decisions.
 
@@ -17,11 +17,10 @@
 
 - `/boot` contains assets used to bring up the system. It may be a separate
   filesystem; its exact role depends on the boot partition model.
-- `/efi` is the conventional separate ESP mount point when another filesystem
-  is used for `/boot`.
+- `/efi` is the conventional separate ESP mount point when another filesystem is
+  used for `/boot`.
 - `/run` is runtime data, normally tmpfs and writable during operation.
-- `/var` is persistent variable system data; it is not synonymous with
-  `/home`.
+- `/var` is persistent variable system data; it is not synonymous with `/home`.
 - `/home` contains user home directories; `/root` is the root user's home.
 - `/usr` contains vendor-supplied operating-system resources.
 - `/etc` contains system-specific configuration.
@@ -33,12 +32,12 @@ XBOOTLDR, `$BOOT`, and the recommended `/boot` and `/efi` mount points.
 
 Ostrya's Physical Storage `boot/` is the required mount point for XBOOTLDR.
 During early boot the Physical Storage filesystem is mounted at `/sysroot` and
-XBOOTLDR at `/sysroot/boot`; the same XBOOTLDR remains visible as final
-`/boot`. ESP is separate at `/efi`.
+XBOOTLDR at `/sysroot/boot`; the same XBOOTLDR remains visible as final `/boot`.
+ESP is separate at `/efi`.
 
 The State-level `.etc-work` is persistent management storage for an OverlayFS
-workdir, not a replacement for `/run`. OverlayFS independently constrains
-the workdir's relationship to the upper directory.
+workdir, not a replacement for `/run`. OverlayFS independently constrains the
+workdir's relationship to the upper directory.
 
 The independent State `var/` model must define how the final root exposes
 `/var`. Placement of `/home`, `/root`, `/opt`, and other persistent paths

@@ -88,13 +88,13 @@ Table: Standards traceability {#standards-requirements}
 | STD-008 | OverlayFS workdir is on same filesystem as upperdir                                 | Linux OverlayFS documentation | Covered |
 | STD-009 | Selected Boot Manager supports exact project profile (uki + extra Addon)            | Conformance test              | Open    |
 | STD-010 | Visor supports required BLS fields and effective cmdline contract                   | Pinned source/version test    | Open    |
-| STD-011 | XBOOTLDR is mandatory in Ostrya and is the UAPI $BOOT filesystem                   | ADR-007; UAPI.1                | Covered |
-| STD-012 | ESP/XBOOTLDR are shared by all OS installations on one GPT disk                    | UAPI.1; UAPI.2                 | Covered |
-| STD-013 | Each Sysroot owns a UUID-scoped namespace and per-Sysroot boot inventory            | ADR-007; Storage Layout        | Covered |
-| STD-014 | Current Booted identity is runtime evidence, not a persistent booted flag           | Bootup contract; GC model      | Covered |
-| STD-015 | Offline preparation stages artifacts outside the unmounted boot/ mount point       | Storage Layout                 | Covered |
-| STD-016 | Boot artifacts and inventory publish before BLS; BLS is published last             | Storage Layout; Lock Protocol  | Covered |
-| STD-017 | Multi-disk GC computes the union of references across all required BootStores       | GC Reference Model             | Covered |
+| STD-011 | XBOOTLDR is mandatory in Ostrya and is the UAPI $BOOT filesystem                    | ADR-007; UAPI.1               | Covered |
+| STD-012 | ESP/XBOOTLDR are shared by all OS installations on one GPT disk                     | UAPI.1; UAPI.2                | Covered |
+| STD-013 | Each Sysroot owns a UUID-scoped namespace and per-Sysroot boot inventory            | ADR-007; Storage Layout       | Covered |
+| STD-014 | Current Booted identity is runtime evidence, not a persistent booted flag           | Bootup contract; GC model     | Covered |
+| STD-015 | Offline preparation stages artifacts outside the unmounted boot/ mount point        | Storage Layout                | Covered |
+| STD-016 | Boot artifacts and inventory publish before BLS; BLS is published last              | Storage Layout; Lock Protocol | Covered |
+| STD-017 | Multi-disk GC computes the union of references across all required BootStores       | GC Reference Model            | Covered |
 
 ## Validation evidence policy
 

@@ -57,13 +57,13 @@ Ordinary GC protects:
 - every required BootStore copy for a multi-disk bootable Sysroot.
 
 The durable `boot-success.toml` is historical evidence of the last successful
-root transition. It is not proof of the currently Booted Deployment and is not
-a substitute for runtime protection.
+root transition. It is not proof of the currently Booted Deployment and is not a
+substitute for runtime protection.
 
 ## Reachability and deletion
 
-A resource is eligible only when no protection root or transaction references
-it and its ownership is proven. Deployment removal, BLS removal, artifact
+A resource is eligible only when no protection root or transaction references it
+and its ownership is proven. Deployment removal, BLS removal, artifact
 collection, and repository pruning are distinct operations.
 
 For a Deployment removal:
@@ -86,9 +86,9 @@ union of references across every required XBOOTLDR. If one required store is
 unavailable, stale, or cannot be validated, GC must fail closed for affected
 resources. It must not infer global liveness from one store.
 
-This requirement addresses the failure documented by
-[bootc issue #2653](https://github.com/bootc-dev/bootc/issues/2653), where a
-single stale ESP was trusted as the full liveness set.
+This requirement addresses the failure documented by [bootc issue
+#2653](https://github.com/bootc-dev/bootc/issues/2653), where a single stale ESP
+was trusted as the full liveness set.
 
 ## State protection
 

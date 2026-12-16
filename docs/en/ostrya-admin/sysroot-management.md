@@ -130,10 +130,10 @@ per-Sysroot boot inventory, success history, and UKI/Addon artifacts. The main
 repository and State data remain on Physical Storage.
 
 Each Sysroot has a human-readable Sysroot ID and stable Sysroot UUID. The UUID
-selects its namespace on shared XBOOTLDR; filesystem UUID, PARTUUID, and optional
-Btrfs subvolume locator identify physical storage location. Sysroot opening
-must validate the actual XBOOTLDR mount source rather than trusting its mount
-path alone. See [Storage Layout](../specifications/storage-layout.md).
+selects its namespace on shared XBOOTLDR; filesystem UUID, PARTUUID, and
+optional Btrfs subvolume locator identify physical storage location. Sysroot
+opening must validate the actual XBOOTLDR mount source rather than trusting its
+mount path alone. See [Storage Layout](../specifications/storage-layout.md).
 
 ## Filesystem compatibility
 
@@ -177,7 +177,8 @@ Primary references:
 
 - What exact path and discovery rules identify Physical Storage in offline and
   online contexts?
-- How is the required XBOOTLDR and its per-disk BootStore identity represented in the Sysroot object?
+- How is the required XBOOTLDR and its per-disk BootStore identity represented
+  in the Sysroot object?
 - What runtime evidence and mount namespace rules are required for online
   mutation?
 - Which operations require elevated privileges, and how are capabilities

@@ -60,9 +60,9 @@ maintains retained Deployments and administrative rollback state. Automatic
 fallback must be explicitly defined by Boot Manager integration or separate
 project policy.
 
-Visor is a possible future candidate, not a selected or proven-compatible
-Boot Manager. Its documented OSTree deployment behavior must not be assumed to
-apply to Ostrya's Composefs model without an integration test.
+Visor is a possible future candidate, not a selected or proven-compatible Boot
+Manager. Its documented OSTree deployment behavior must not be assumed to apply
+to Ostrya's Composefs model without an integration test.
 
 ## Diagnostics and attempt outcomes
 

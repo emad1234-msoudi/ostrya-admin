@@ -2,8 +2,8 @@
 
 ## Purpose
 
-Ostrya-admin coordinates concurrent management of one Sysroot and publication
-to a shared per-disk XBOOTLDR. Transactions make multi-resource operations
+Ostrya-admin coordinates concurrent management of one Sysroot and publication to
+a shared per-disk XBOOTLDR. Transactions make multi-resource operations
 recoverable after process termination, I/O errors, or power loss. Ostrya
 repository locking and transactions remain owned by Ostrya.
 
@@ -14,8 +14,8 @@ The implementation must coordinate:
 - independent processes targeting one Sysroot;
 - distinct Sysroots that share one XBOOTLDR;
 - Admin publication/removal overlapping with Bootup reads;
-- GC overlapping with Deployment creation, activation, artifact publication,
-  or removal;
+- GC overlapping with Deployment creation, activation, artifact publication, or
+  removal;
 - Admin operations that also use Ostrya repository APIs.
 
 A per-object mutex is insufficient. Sysroot and shared BootStore coordination
@@ -25,9 +25,9 @@ Sysroots share the standard BLS directory and filesystem metadata.
 ## Locking contract
 
 The Sysroot lock protects one installation's metadata and lifecycle. The
-BootStore lock serializes changes to one shared XBOOTLDR across all installations
-using it. The lock authority is a host runtime coordinator, not a lock file on
-VFAT. Exact primitive and paths remain implementation choices.
+BootStore lock serializes changes to one shared XBOOTLDR across all
+installations using it. The lock authority is a host runtime coordinator, not a
+lock file on VFAT. Exact primitive and paths remain implementation choices.
 
 When both are needed, acquire BootStore locks in stable identity order, then
 Sysroot locks in Sysroot UUID order, then use Ostrya's own repository API. See
@@ -52,8 +52,8 @@ XBOOTLDR.
 
 ## Boot publication transaction
 
-The boot publication sequence is defined in [Storage Layout](../specifications/storage-layout.md).
-Its key ordering is:
+The boot publication sequence is defined in [Storage
+Layout](../specifications/storage-layout.md). Its key ordering is:
 
 1. reserve the transaction and stage/build/sign artifacts locally;
 2. acquire the required BootStore and Sysroot locks;
@@ -72,24 +72,24 @@ atomic. BLS publication is the externally visible bootability commit point.
 The following conceptual states are useful for recovery, but are not yet a
 frozen persistent enum:
 
-| State | Meaning |
-| --- | --- |
-| Planned | Inputs, targets, and intended changes are recorded. |
-| Prepared | Required resources are staged or reserved. |
-| Applying | Persistent resources are being published. |
-| Committed | The operation's commit point has been reached. |
-| Cleanup pending | Committed; temporary resources remain. |
-| Recovery required | Persistent state needs reconciliation. |
-| Aborted | Safely cancelled before the commit point. |
+| State             | Meaning                                             |
+| ----------------- | --------------------------------------------------- |
+| Planned           | Inputs, targets, and intended changes are recorded. |
+| Prepared          | Required resources are staged or reserved.          |
+| Applying          | Persistent resources are being published.           |
+| Committed         | The operation's commit point has been reached.      |
+| Cleanup pending   | Committed; temporary resources remain.              |
+| Recovery required | Persistent state needs reconciliation.              |
+| Aborted           | Safely cancelled before the commit point.           |
 
 The journal schema, state transitions, and exact fsync protocol remain TBD.
 
 ## Removal and GC
 
 Removal uses a recoverable journal. Remove an owned BLS entry before dropping
-its inventory association; the inventory then continues protecting artifacts
-if a crash occurs between those steps. Delete artifacts only after all
-inventory, transaction, runtime, and multi-disk references are gone.
+its inventory association; the inventory then continues protecting artifacts if
+a crash occurs between those steps. Delete artifacts only after all inventory,
+transaction, runtime, and multi-disk references are gone.
 
 GC must hold the relevant coordination locks or use an equivalent generation
 protocol that prevents a stale scan from deleting a newly referenced resource.
@@ -97,16 +97,15 @@ protocol that prevents a stale scan from deleting a newly referenced resource.
 ## Durability and filesystem behavior
 
 Do not assume rename alone guarantees power-loss durability. The implementation
-must test file and directory synchronization, temporary-file replacement,
-VFAT behavior, and crash recovery on the supported boot filesystem. The main
-Physical Storage targets ext4 and Btrfs without Btrfs-only correctness
-dependencies.
+must test file and directory synchronization, temporary-file replacement, VFAT
+behavior, and crash recovery on the supported boot filesystem. The main Physical
+Storage targets ext4 and Btrfs without Btrfs-only correctness dependencies.
 
 ## Ostrya integration
 
 Ostrya owns repository-level transactions and locks. Admin must use public
-Ostrya APIs and must not bypass them by manipulating repository internals.
-The exact lock interaction must be checked against the pinned Ostrya version.
+Ostrya APIs and must not bypass them by manipulating repository internals. The
+exact lock interaction must be checked against the pinned Ostrya version.
 
 ## Open items
 

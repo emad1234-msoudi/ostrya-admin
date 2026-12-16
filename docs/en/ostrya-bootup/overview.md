@@ -27,17 +27,17 @@ Repository internals remain owned by Ostrya.
 
 ## External Boot Manager candidates
 
-The architecture does not currently select a mandatory Boot Manager. Visor is
-a possible future candidate, not a required dependency or a proven-compatible
+The architecture does not currently select a mandatory Boot Manager. Visor is a
+possible future candidate, not a required dependency or a proven-compatible
 target. The owner has reported direct UKI boot testing with Visor, but that does
 not establish support for the exact BLS Type #1 `uki` plus `extra .addon.efi`
 profile or the required selection interface.
 
 Installing, building, patching, internally configuring, updating, or modifying
-the Boot Manager itself is outside Ostrya-admin and Ostrya-bootup.
-Compatibility requires a pinned source revision and reproducible UEFI tests for
-BLS parsing, Addon handoff, effective command line, Secure Boot, XBOOTLDR path
-resolution, and next-boot selection.
+the Boot Manager itself is outside Ostrya-admin and Ostrya-bootup. Compatibility
+requires a pinned source revision and reproducible UEFI tests for BLS parsing,
+Addon handoff, effective command line, Secure Boot, XBOOTLDR path resolution,
+and next-boot selection.
 
 References: [Visor reference](../references/visor.md), [UAPI Boot Loader
 Specification](https://uapi-group.org/specifications/specs/boot_loader_specification/).
