@@ -112,10 +112,10 @@ the mutable BLS entry or its `options` field.
 
 ## Boot Manager compatibility
 
-The project recommends Visor as its preferred external UEFI Boot Manager, but
-the architecture remains Boot Manager-agnostic. General UKI support does not
-prove support for this exact BLS Type #1 combination of `uki` and
-`extra *.addon.efi`.
+The architecture remains Boot Manager-agnostic and does not currently select a
+mandatory Boot Manager. Visor is a possible future candidate, not a proven
+compatible dependency. General UKI support does not prove support for this exact
+BLS Type #1 combination of `uki` and `extra *.addon.efi`.
 
 A compatibility test must demonstrate that the selected Boot Manager recognizes
 the BLS entry, loads the referenced UKI, makes the PE Addon available to the UKI
@@ -136,5 +136,5 @@ resources](https://uapi-group.org/specifications/specs/boot_loader_specification
 - UKI and Addon build pipeline and reproducibility requirements.
 - Kernel command-line grammar and Boot Manager handling of BLS `options`.
 - Signature, Secure Boot, SBAT, and PCR profile.
-- Visor interoperability test for `uki` plus `.addon.efi`.
+- Version-pinned interoperability test for each candidate Boot Manager, including Visor, with `uki` plus `.addon.efi`.
 - Artifact publication and rollback protocol.
