@@ -94,17 +94,20 @@ per-Deployment upper-copy algorithm in the current baseline.
 
 ## Inspection and status
 
-The State's `deployments.toml` records the durable outcome for each Deployment:
+The State's `deployments.toml` is the architectural location for Deployment
+membership and durable outcomes:
 
 - **Prepared:** complete and available, but not yet successfully booted.
 - **Booted successfully:** has crossed the Bootup success boundary at least
   once; this is historical, not current runtime identity.
-- **Incomplete:** its most recent identifiable boot attempt failed before the
-  success boundary.
+- **Incomplete:** an identifiable boot attempt did not reach the success
+  boundary.
 
 The currently Booted Deployment is identified only through runtime evidence
 under `/run/ostrya/`. The State registry must not be used as a current
-`booted = true` flag.
+`booted = true` flag. The exact registry schema, writer, and Admin/Bootup
+handoff remain open under OQ-035; this document does not prescribe which
+component updates the durable outcome.
 
 Selection for next boot, Retained, and Pinned are separate selection/protection
 facts and may overlap with a durable boot outcome. They are not additional
