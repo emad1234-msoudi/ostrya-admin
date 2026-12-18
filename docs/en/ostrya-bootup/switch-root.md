@@ -62,10 +62,10 @@ assembly failed.
 
 Durable Deployment outcomes belong to the owning State's `deployments.toml`;
 there is no separate XBOOTLDR `boot-success.toml` in the current model. The
-exact registry schema, reader/validation semantics, writer, and Admin/Bootup handoff remain open under
-OQ-035. A failure to persist an outcome must not undo a root transition that
-already succeeded. Do not assume the external Boot Manager interprets the State
-registry.
+exact registry schema, reader/validation semantics, writer, and Admin/Bootup
+handoff remain open under OQ-035. A failure to persist an outcome must not undo
+a root transition that already succeeded. Do not assume the external Boot
+Manager interprets the State registry.
 
 A failure before/during handoff must not be reported as success. Preserve the
 selected Deployment, failed phase, and underlying error in diagnostics. Never
