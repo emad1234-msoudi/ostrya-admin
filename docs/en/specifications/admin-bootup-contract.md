@@ -34,8 +34,7 @@ revision](https://github.com/growler/ostrya/blob/43fe5f7960e47e66d665738fbd5e8c6
 Ostrya-admin owns one Sysroot per library instance and administrative lifecycle
 operations: State/Deployment creation and removal, metadata publication, upgrade
 orchestration, staging, activation, rollback selection, boot-entry and artifact
-management (including signing both finalized Kernel and Initramfs artifacts before
-publication), runtime detection, locking, transactions, and GC coordination.
+management (including validation and publication of conventional Kernel and Initramfs artifacts), runtime detection, locking, transactions, and GC coordination.
 
 It prepares persistent inputs required by bootup. Creating or preparing a
 Deployment does not itself change next-boot selection.
