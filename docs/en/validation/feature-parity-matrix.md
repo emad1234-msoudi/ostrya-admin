@@ -81,4 +81,5 @@ revision and review the public API surface used by Admin.
 ## Primary references
 
 - [libostree evidence and pinned source baseline](../references/libostree.md)
-- [Ostrya 0.20.0 public API and source baseline](../references/ostrya-library.md)
+- [Ostrya 0.20.0 public API and source
+  baseline](../references/ostrya-library.md)
