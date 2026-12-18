@@ -97,9 +97,9 @@ XBOOTLDR. If a required store is unavailable, stale, or cannot be validated, GC
 must fail closed for affected resources. It must not infer that a Deployment is
 dead because it is absent from only one copy.
 
-This is a critical lesson from [bootc issue
-#2653](https://github.com/bootc-dev/bootc/issues/2653), which documents data
-loss when GC trusted a single stale ESP in a multi-disk root.
+This is a critical lesson from the [bootc XBOOTLDR and multi-disk reference](../references/bootc-xbootldr.md),
+which documents data loss when GC trusted a single stale ESP in a multi-disk
+root.
 
 ## Repository GC boundary
 
@@ -124,7 +124,5 @@ BootStores, and recovery errors.
 
 - [GC Reference Model](../specifications/gc-reference-model.md)
 - [Boot Storage Layout](../specifications/storage-layout.md)
-- [Ostrya prune implementation at the pinned
-  baseline](https://github.com/growler/ostrya/blob/43fe5f7960e47e66d665738fbd5e8c69dc701d0e/crates/ostrya/src/prune.rs)
-- [bootc issue #2653: stale ESPs and
-  GC](https://github.com/bootc-dev/bootc/issues/2653)
+- [Ostrya repository ownership and pinned prune API](../references/ostrya-library.md)
+- [bootc XBOOTLDR and multi-disk GC evidence](../references/bootc-xbootldr.md)
