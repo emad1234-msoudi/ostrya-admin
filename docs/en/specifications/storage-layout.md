@@ -130,8 +130,7 @@ Each `ostrya/<sysroot-uuid>/` namespace is owned by exactly one Sysroot. Its
 contains the Kernel and Initramfs files referenced by its entries.
 
 Initial policy forbids artifact sharing across Sysroot UUID namespaces.
-Deployments within one Sysroot may share an artifact only when complete signed
-identity, architecture, compatibility evidence, and integrity policy permit it.
+Deployments within one Sysroot may share an artifact only when artifact byte identity, architecture, compatibility evidence, and the applicable integrity policy permit it.
 The main Ostrya repository is never moved into XBOOTLDR.
 
 ## 5. deployment.toml: per-Sysroot boot inventory
@@ -146,8 +145,7 @@ Ostrya-admin boot-artifact GC. At minimum, its future schema must represent:
 - referenced Commit identity;
 - the exact BLS entry filename associated with the Deployment;
 - exact Kernel and Initramfs artifact IDs and paths;
-- architecture, compatibility identity, content digests, and signature/policy
-  identity needed to validate those resources;
+- architecture, kernel/build identity, compatibility evidence, content digests, and applicable integrity-policy metadata;
 - publication/transaction generation or equivalent consistency information.
 
 The file is not a copy of the BLS directory and is not a mutable runtime status
@@ -188,7 +186,7 @@ The Physical Storage `boot/` mount point exists in both modes.
 and its identity is validated. Admin may publish boot resources to it.
 
 **Detached/offline mode:** XBOOTLDR is not mounted. Admin may create and prepare
-the Deployment and build/sign/cache Kernel and initramfs files under Physical Storage
+the Deployment and build/cache Kernel and initramfs files under Physical Storage
 `ostrya/boot-staging/`. It MUST NOT write to the unmounted `boot/` directory.
 The Deployment is prepared but not boot-published and cannot be selected for
 boot.
@@ -209,9 +207,10 @@ For each required BootStore, publication proceeds in this order:
 
 1. Acquire the short-lived BootStore coordination lock, then the Sysroot lock.
 2. Validate the mounted XBOOTLDR identity and the Sysroot namespace.
-3. Build or reuse kernel/initramfs inputs and artifacts in Physical Storage
-   staging; validate PE structure, sections, architecture, compatibility, and
-   signatures.
+3. Build or reuse conventional kernel/initramfs files in Physical Storage
+   staging; validate regular-file type, safe paths, supported formats,
+   architecture, compatibility evidence, and content digests. Cryptographic
+   authentication is governed by the separate security contract.
 4. Copy artifacts to unique temporary files on the target XBOOTLDR.
 5. Flush and read back/verify the copied bytes according to the tested
    filesystem durability protocol.
@@ -299,7 +298,7 @@ must report degraded boot redundancy and require repair/synchronization.
 The following details are not settled by the architecture: exact Sysroot UUID
 generation and clone/restore rules; State/Deployment path grammar; exact
 `deployment.toml`, `boot-success.toml`, and transaction journal schemas;
-artifact IDs and canonical filenames; signing/key lifecycle; kernel command-line
+artifact IDs and canonical filenames; artifact-authentication/key lifecycle; kernel command-line
 grammar and BLS options integrity; exact lock primitive; VFAT fsync/rename/crash
 matrix; multi-disk discovery and synchronization implementation; and tested Boot
 Manager versions.
