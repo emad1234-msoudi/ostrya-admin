@@ -152,8 +152,9 @@ lifecycle, locking, deployment ordering, upgrade workflow, booted Deployment
 detection, pinning, cleanup, and recovery behavior.
 
 The mapping is selective. Ostrya uses a Composefs image as the runtime root,
-independent Deployment IDs, multiple Deployments per Commit, per-Deployment
-State-scoped `etc/` upper preserved across Deployment changes, separate Kernel
+independent Deployment IDs, multiple Deployments per Commit, one State-scoped
+`etc/` upper shared across Deployments and preserved across Deployment changes,
+separate Kernel
 and Initramfs artifacts, and an independent Ostrya-bootup component. OSTree
 checkout and hardlink assumptions must not be imported into this architecture.
 
