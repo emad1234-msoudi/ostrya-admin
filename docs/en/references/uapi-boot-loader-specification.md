@@ -11,7 +11,7 @@
   `extra`, `options`, and `architecture` keys, “Recommended Directory Layout for
   Additional Files”, and “Locating Boot Entries”.
 - **Claim boundary:** UAPI requirements are external facts. Mandatory XBOOTLDR,
-  Sysroot UUID namespaces, one UKI/one Addon cardinality, inventory semantics,
+  Sysroot UUID namespaces, conventional `linux`/`initrd` baseline, inventory semantics, and
   and publication ordering are stricter Ostrya project policy.
 
 ## Partitions and $BOOT
@@ -28,8 +28,7 @@ both exist. From Linux, UAPI specifies restrictive mount flags including
 
 Ostrya adopts a stricter profile: XBOOTLDR is mandatory, so its `$BOOT` is
 always XBOOTLDR. The project follows UAPI's shared-per-disk partition model. The
-ESP remains the location for the external Boot Manager; XBOOTLDR contains
-Ostrya's BLS entries, UKI/Addon files, and per-Sysroot boot metadata.
+ESP remains the location for the external Boot Manager; XBOOTLDR contains Ostrya's BLS entries, conventional Kernel/Initramfs artifacts, and per-Sysroot boot metadata.
 
 ## Type #1 entries and paths
 
@@ -48,8 +47,7 @@ and treats case-insensitive collisions as conflicts.
 UAPI.1 defines `uki` for a Type #1 entry referencing a UKI. The `extra` key
 references additional resources. The recognized `.addon.efi` suffix denotes a PE
 Addon and is applicable only when `uki` or `uki-url` is set. Multiple `extra`
-keys are allowed by UAPI; Ostrya's single Initramfs Addon is a project
-restriction.
+keys are allowed by UAPI. These UKI/PE Addon keys describe a deferred architecture in Ostrya; the current baseline uses `linux` and `initrd`.
 
 UAPI.1 defines `options` as kernel parameters and allows multiple occurrences.
 Ostrya's command-line profile must define an unambiguous selector and duplicate
