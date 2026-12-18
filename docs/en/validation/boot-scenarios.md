@@ -69,8 +69,7 @@ revision.
 ## Scenario execution record
 
 For each implementation run, record test ID and source revision; firmware,
-hardware or VM configuration; kernel, initramfs, Boot Manager, and EFI stub
-versions; filesystem and mount topology; fixture identities and hashes; expected
+hardware or VM configuration; kernel, initramfs, and Boot Manager versions; filesystem and mount topology; fixture identities and hashes; expected
 and actual observations; pass/fail result; and diagnostic logs.
 
 No scenario in this document is claimed to have been executed.
