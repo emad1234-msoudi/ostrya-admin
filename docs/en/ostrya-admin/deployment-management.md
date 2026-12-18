@@ -146,7 +146,7 @@ A successful deletion must coordinate:
 - its reference to the Commit and associated Composefs image;
 - any other resources introduced by later specifications.
 
-The shared Commit, Composefs image, Kernel Artifact, or Addon must remain while another
+The shared Commit, Composefs image, Kernel Artifact or Initramfs Artifact must remain while another
 protected Deployment requires it. Deletion of the Deployment record is not
 permission to directly unlink shared repository objects.
 
