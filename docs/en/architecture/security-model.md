@@ -68,7 +68,6 @@ metadata, and boot artifacts.
 - Pre-execution authentication of the separate Kernel and Initramfs artifacts.
 - Secure Boot trust configuration, key lifecycle, and revocation where applicable.
 - BLS entry and command-line integrity.
-- BLS entry and command-line integrity.
 - Deployment-to-artifact binding.
 - Repository and image verification requirements.
 - Downgrade, rollback, and recovery policy.
