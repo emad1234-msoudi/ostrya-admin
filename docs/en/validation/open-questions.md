@@ -121,15 +121,3 @@ line, and selection interface.
 Visor remains a possible future candidate, not a declared conformant Boot
 Manager, until its parser and runtime behavior pass the exact project profile.
 
-## Closure workflow
-
-1. Assign an OQ identifier to each newly discovered blocker.
-2. Identify the affected component and canonical document.
-3. Gather primary standard, source, and test evidence.
-4. Present project-specific choices to the owner.
-5. Update the ADR when a choice constrains multiple components.
-6. Update the specification and traceability matrix.
-7. Add or update acceptance and failure scenarios.
-8. Close the item only after the owner decision and required evidence exist.
-
-The remaining items are not claimed closed by this architectural update.
