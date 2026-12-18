@@ -105,9 +105,9 @@ membership and durable outcomes:
 
 The currently Booted Deployment is identified only through runtime evidence
 under `/run/ostrya/`. The State registry must not be used as a current
-`booted = true` flag. The exact registry schema, reader/validation semantics, writer, and Admin/Bootup
-handoff remain open under OQ-035; this document does not prescribe which
-component updates the durable outcome.
+`booted = true` flag. The exact registry schema, reader/validation semantics,
+writer, and Admin/Bootup handoff remain open under OQ-035; this document does
+not prescribe which component updates the durable outcome.
 
 Selection for next boot, Retained, and Pinned are separate selection/protection
 facts and may overlap with a durable boot outcome. They are not additional
