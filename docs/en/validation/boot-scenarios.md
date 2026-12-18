@@ -24,8 +24,8 @@ Table: Required boot and lifecycle scenarios {#boot-scenario-matrix}
 | BOOT-010 | Online Admin inspects current Sysroot              | Runtime boot identity evidence is available                   | Booted Deployment is reported from runtime evidence, not mutable metadata                           |
 | BOOT-011 | Composefs image resolution returns no image        | Commit has no supported image association                     | Boot fails explicitly; no fallback to another Commit or Deployment                                  |
 | BOOT-012 | Deployment metadata points to mismatched State     | Ownership relation is inconsistent                            | Bootup rejects metadata before attaching State data                                                 |
-| BOOT-013 | BLS entry references UKI and Addon                 | Exact profile supported by Boot Manager and stub              | UKI and Addon load and effective cmdline matches contract                                           |
-| BOOT-014 | BLS profile unsupported by Boot Manager            | Loader lacks required uki/extra behavior                      | Compatibility test fails; platform is not declared supported                                        |
+| BOOT-013 | BLS entry references conventional Kernel and Initramfs artifacts                 | Conventional linux/initrd profile supported by the selected Boot Manager              | Kernel and initramfs load and effective cmdline matches contract                                           |
+| BOOT-014 | Conventional BLS profile unsupported by Boot Manager            | Loader lacks required linux/initrd behavior                      | Compatibility test fails; platform is not declared supported                                        |
 | BOOT-015 | Boot success handoff                               | Root assembly and root transition complete                    | Bootup reports success at defined boundary; later service health is separate                        |
 | BOOT-016 | User-space service fails after root transition     | Bootup already completed successfully                         | This does not retroactively change Bootup success                                                   |
 | BOOT-017 | Two Ostrya installations share one disk's XBOOTLDR | Distinct Sysroot UUIDs and Physical Storage roots             | Both entries/namespaces coexist; one Sysroot cannot mutate the other's resources                    |
@@ -63,10 +63,8 @@ objects/image content it requires remain resolvable.
 
 ### BOOT-013 and BOOT-014: Boot Manager conformance
 
-Test the exact BLS Type #1 entry with uki and extra referencing a .addon.efi
-file. Do not infer support from direct UKI launch or ordinary linux/efi entries.
-Capture the actual kernel command line and prove which Addon sections were
-applied. Visor remains unverified until this test passes against a pinned
+Test the exact BLS Type #1 entry with linux and initrd referencing the conventional artifact formats. Do not infer support from a different BLS profile or a different kernel/initramfs format.
+Capture the actual kernel command line and verify the loaded kernel and initramfs identities. Visor remains unverified until this test passes against a pinned
 revision.
 
 ## Scenario execution record
