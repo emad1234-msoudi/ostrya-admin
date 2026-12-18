@@ -42,8 +42,7 @@ Table: Required boot and lifecycle scenarios {#boot-scenario-matrix}
 
 The fixture must include known State and Deployment IDs, metadata schema
 version, Commit checksum, resolvable Composefs image, etc upper, State var,
-State .etc-work, boot entry, UKI, and Addon. Record kernel, initramfs, Boot
-Manager, stub, filesystem, and UEFI firmware versions.
+State .etc-work, boot entry, conventional Kernel, and Initramfs artifacts. Record kernel, initramfs, Boot Manager, filesystem, and UEFI firmware versions.
 
 Assertions cover identity resolution, path containment, image integrity, mount
 ordering, OverlayFS same-filesystem requirements, final mount topology, and
