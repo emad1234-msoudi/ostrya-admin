@@ -101,7 +101,7 @@ Current Booted identity is not written as `booted = true` in the inventory,
 State registry, or Deployment metadata. Bootup publishes current runtime
 identity under `/run/ostrya/` only after successful root transition. Durable
 per-Deployment outcomes belong to the owning State's `deployments.toml`; the
-exact schema, writer, and Admin/Bootup handoff remain open under OQ-035. There is
+exact schema, reader/validation semantics, writer, and Admin/Bootup handoff remain open under OQ-035. There is
 no separate XBOOTLDR `boot-success.toml` record in the current model.
 
 ## 5. State and Deployment model
