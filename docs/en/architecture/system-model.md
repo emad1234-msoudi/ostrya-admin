@@ -46,9 +46,11 @@ state is stored separately and attached according to explicit ownership:
   `/run/ostrya/`.
 - Administrative metadata and repository data remain in Physical Storage.
 
-The precise mapping of conventional filesystem paths such as `/home`, `/root`,
-and `/opt` must be defined by the storage and filesystem hierarchy
-specification. This high-level model does not decide those mounts or symlinks.
+The supported persistent-path profile is defined in the [Storage Layout
+Specification](../specifications/storage-layout.md#state-var-and-fhs-path-mapping)
+and informed by the [libostree filesystem mapping
+reference](../references/libostree.md). This high-level model does not repeat
+those path and symlink details.
 
 ## Boot selection versus runtime identity
 
