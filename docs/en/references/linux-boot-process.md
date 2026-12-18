@@ -2,7 +2,7 @@
 
 ## Review record
 
-- **Last reviewed:** 2026-12-14.
+- **Last reviewed:** 2026-12-18.
 - **Version/revision:** Linux source snapshot
   `0c2bc7e77f8a46125d6da37a048612fe7dd4be24` (Linux 7.4-rc7, 2026-12-13).
   [Pinned kernel
@@ -43,4 +43,5 @@ attachment, /etc construction, runtime mount preparation, and final transition.
 
 The kernel's initramfs documentation establishes the general early-userspace
 role; it does not define Ostrya's storage locator, kernel command-line grammar,
-Composefs mount options, /sysroot preservation, or success-record format.
+Composefs mount options, `/sysroot` preservation, or the State registry's durable
+outcome semantics and Admin/Bootup update handoff.
