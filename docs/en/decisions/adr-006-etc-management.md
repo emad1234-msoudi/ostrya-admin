@@ -1,7 +1,12 @@
 # ADR-006: Deployment etc Management {#adr-006}
 
-- **Status:** Accepted
+- **Status:** Superseded by
+  [ADR-009](adr-009-state-scoped-etc-and-deployment-outcomes.md)
 - **Date:** 2026-12-13
+
+> Historical record only. This ADR preserves the former per-Deployment `/etc`
+> upper and copy-on-preparation decision. It is not the current architecture;
+> ADR-009 and the current State/Deployment specifications are authoritative.
 - **Decision owner:** Project owner
 
 ## Context
@@ -10,7 +15,7 @@ Each Deployment needs independent local configuration while vendor configuration
 is supplied by the immutable image. A new Deployment needs a defined starting
 point for local configuration.
 
-## Decision
+## Original decision (historical; superseded)
 
 Each Deployment owns its own etc upper data. The lower layer is /usr/etc from
 the Composefs image. When a new Deployment is created, Admin copies the etc

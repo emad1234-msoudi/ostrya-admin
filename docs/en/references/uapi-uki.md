@@ -2,7 +2,7 @@
 
 ## Review record
 
-- **Last reviewed:** 2026-12-14.
+- **Last reviewed:** 2026-12-18.
 - **Version/revision:** UAPI.5 version 1.0 (Initial Release); specification
   repository snapshot `791eb86a3b8636e0a8b21f714dcd822e7c459610` (2026-12-14).
   [Pinned
@@ -11,8 +11,9 @@
   sections); “PE Addons” (Addon requirements, `.initrd` application, and
   `.uname` matching); “Security” (PE signing and authentication).
 - **Claim boundary:** section requirements and Addon semantics are attributed to
-  UAPI.5. Ostrya's exact-one-section profiles and signing responsibilities are
-  stricter project policy, not general UAPI requirements.
+  UAPI.5. The former Ostrya exact-one-section profiles and signing
+  responsibilities were stricter project policy, not general UAPI requirements;
+  they are deferred and are not part of the current baseline.
 
 ## Source and scope
 
@@ -44,12 +45,13 @@ Addon to be accepted under the specified behavior.
 
 ## Historical Ostrya design (deferred)
 
-The former Ostrya profile used a minimal Kernel UKI containing the `.linux`
-UAPI payload section and a separate PE Addon containing the `.initrd` resource
+The former Ostrya profile used a minimal Kernel UKI containing the `.linux` UAPI
+payload section and a separate PE Addon containing the `.initrd` resource
 section. It kept the BLS command line outside the UKI and proposed independent
 signing of both PE files. This profile was superseded by ADR-008 and is not the
 current boot-artifact baseline. Its complete architecture is preserved in the
-[deferred UKI and PE Addon proposal](../proposals/uki-addon-boot-architecture.md).
+[deferred UKI and PE Addon
+proposal](../proposals/uki-addon-boot-architecture.md).
 
 The former profile was project-specific. UAPI.5 alone does not prove that every
 Boot Manager passes a Type #1 `extra` PE Addon to the EFI stub; that exact
@@ -57,9 +59,11 @@ integration would have required version-pinned conformance testing.
 
 ## Security notes
 
-UAPI.5 describes PE authentication and optional SBAT/PCR-related sections.
-Ostrya-admin is responsible for signing both finalized PE artifacts before
-publication. The project must separately define signing trust roots, key
-custody, rotation and revocation, PCR measurement, BLS text integrity, and
-command-line trust. A signed UKI or Addon does not automatically authenticate a
-mutable BLS entry or all external selection state.
+UAPI.5 describes PE authentication and optional SBAT/PCR-related sections. The
+former ADR-004 profile assigned Ostrya-admin responsibility for signing both
+finalized PE artifacts before publication. That assignment belongs only to the
+superseded UKI/PE Addon proposal and is not a requirement of the current
+conventional Kernel + Initramfs baseline. The project must separately define
+artifact authenticity, trust roots, key custody, rotation/revocation, BLS text
+integrity, and command-line trust. A signed UKI or Addon does not automatically
+authenticate a mutable BLS entry or all external selection state.

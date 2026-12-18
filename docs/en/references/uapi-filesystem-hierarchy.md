@@ -2,7 +2,7 @@
 
 ## Review record
 
-- **Last reviewed:** 2026-12-16.
+- **Last reviewed:** 2026-12-18.
 - **Specification:** UAPI.9 Linux File System Hierarchy, version 0.1 (work in
   progress).
 - **Primary source:** [UAPI.9 current
@@ -39,10 +39,12 @@ The State-level `.etc-work` is persistent management storage for an OverlayFS
 workdir, not a replacement for `/run`. OverlayFS independently constrains the
 workdir's relationship to the upper directory.
 
-The independent State `var/` model must define how the final root exposes
-`/var`. Placement of `/home`, `/root`, `/opt`, and other persistent paths
-requires explicit project policy; they must not be guessed by placing all of
-them below State `var/`.
+The supported Ostrya profile maps `/home` → `/var/home`, `/root` →
+`/var/roothome`, `/opt` → `/var/opt`, `/srv` → `/var/srv`, `/usr/local` →
+`/var/usrlocal`, and `/mnt` → `/var/mnt`. `/tmp` → `/sysroot/tmp` is transient
+and outside State `var/`. The Commit's `/var` must be empty; its targets are
+created inside the owning State's `var/` during boot. `/var/home` is a real
+State-local directory, not a symlink to global `/sysroot/home`.
 
 ## What this source does not decide
 

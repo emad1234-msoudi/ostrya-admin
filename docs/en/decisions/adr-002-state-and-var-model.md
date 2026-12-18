@@ -17,9 +17,9 @@ independent var/ directory. Deployments belonging to the same State share that
 var/. Different States never share var/, and var/ is not created per Deployment.
 A State may exist without any Deployment.
 
-The State also owns the .etc-work directory used by its active /etc OverlayFS
-mount. The workdir must be on the same filesystem as the selected Deployment's
-etc upper and must not be used by concurrent overlay mounts.
+The State also owns one persistent `etc/` upper and the `.etc-work/` directory
+used by its active `/etc` OverlayFS mount. The upper and workdir must be on the
+same filesystem and must not be used by concurrent overlay mounts.
 
 ## Alternatives considered
 
@@ -33,10 +33,15 @@ conflict with OverlayFS filesystem/lifetime constraints.
 
 ## Consequences
 
-The exact mapping of /var, /home, /root, /opt, and other FHS paths remains open.
-The physical location and metadata of State are also not fully fixed. The
-OverlayFS workdir lifecycle, lock ownership, and stale-work recovery require
-implementation-level specification and tests.
+The supported profile adopts the FHS mapping `/home` → `/var/home`, `/root` →
+`/var/roothome`, `/opt` → `/var/opt`, `/srv` → `/var/srv`, `/usr/local` →
+`/var/usrlocal`, and `/mnt` → `/var/mnt`; `/tmp` → `/sysroot/tmp` is transient
+and outside State `var/`. Commit `/var` is empty, and target directories are
+created in State `var/` during boot. `/var/home` is a real State-local
+directory, not a symlink to global `/sysroot/home`. The physical location and
+metadata of State are also not fully fixed. The OverlayFS workdir lifecycle,
+lock ownership, and stale-work recovery require implementation-level
+specification and tests.
 
 ## Related documents
 

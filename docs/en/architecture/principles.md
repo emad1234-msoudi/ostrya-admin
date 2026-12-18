@@ -34,8 +34,8 @@ switch of the root filesystem.
 
 ## 5. The booted deployment is protected
 
-The deployment currently backing the running system, its required commit and
-repository content, deployment configuration, per-deployment state, and boot
+The Deployment currently backing the running system, its required Commit and
+repository content, its owning State's shared `etc/` and `var/`, and its boot
 artifacts must be protected from accidental removal by garbage collection or
 conflicting administrative operations.
 
@@ -70,9 +70,10 @@ filesystem guarantees used.
 
 ## 10. Persistent state has explicit ownership
 
-Each State owns an independent `var/` directory shared by its deployments. A
-deployment owns its own `/etc` upper state. These scopes must not be silently
-widened or narrowed by implementation convenience.
+Each State owns an independent `var/` directory and one persistent `/etc` upper
+shared by its Deployments. Different States share neither. The selected image
+provides `/usr/etc` as lower; the State owns the OverlayFS upper and workdir.
+Rollback preserves State data.
 
 ## 11. Boot success has a bounded definition
 

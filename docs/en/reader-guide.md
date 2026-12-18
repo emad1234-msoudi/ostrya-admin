@@ -58,7 +58,7 @@ current requirements or a roadmap.
 
 The compiled ADS follows the system's conceptual structure:
 
-1. **Introduction and reader orientation** explain the project, its purpose,
+1. **Reader orientation and introduction** explain the project, its purpose,
    component roles, current maturity, and how to navigate the documentation.
 2. **System architecture** introduces scope, component boundaries, principles,
    storage, State and Deployment concepts, boot, security, and reliability.

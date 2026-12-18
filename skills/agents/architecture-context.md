@@ -43,14 +43,16 @@ Each Sysroot has its own Physical Storage filesystem:
 ~~~text
 Physical Storage/
 ├── boot/                         # required XBOOTLDR mount point
+├── tmp/                          # transient /tmp backing, outside State var
 ├── state/
 │   └── <state-id>/
 │       ├── var/
+│       ├── etc/                     # State-scoped OverlayFS upper
 │       ├── .etc-work/
+│       ├── deployments.toml         # State Deployment registry/outcomes
 │       └── deployments/
 │           └── <deployment-id>/
-│               ├── deploy.toml
-│               └── etc/
+│               └── deploy.toml
 └── ostrya/
     ├── repo/                     # Ostrya-owned repository
     └── boot-staging/             # Admin-owned build/cache/transaction area
@@ -73,14 +75,14 @@ Each Sysroot has both a human-readable Sysroot ID and a stable Sysroot UUID.
 The UUID selects its namespace under
 `$BOOT/ostrya/<sysroot-uuid>/`; it is not the filesystem UUID, PARTUUID, State
 ID, Deployment ID, or Commit checksum. Filesystem UUID, PARTUUID, and optional
-Btrfs subvolume locator identify physical storage location. Btrfs details are
-additional locators, not logical Sysroot identity.
+Btrfs subvolume locator identify physical storage location. An independent
+clone receives a new Sysroot UUID; a snapshot restore of the same logical
+Sysroot preserves its UUID.
 
 The shared XBOOTLDR contains:
 - the standard shared `loader/entries/` directory;
 - one `ostrya/<sysroot-uuid>/deployment.toml` authoritative boot inventory per
   Sysroot;
-- one `boot-success.toml` historical success record per Sysroot;
 - that Sysroot's conventional Kernel and Initramfs artifacts.
 
 The primary Ostrya repository remains on Physical Storage under
@@ -95,24 +97,32 @@ the primary boot-resource reference source for GC. GC validates listed BLS
 entries but does not scan BLS to discover authoritative Deployments. Unknown
 or foreign entries are preserved.
 
-Current Booted identity is not written as `booted = true` in the inventory or
-Deployment metadata. Bootup publishes current runtime identity under
-`/run/ostrya/` only after successful root transition. Durable historical
-last-success information is written separately to XBOOTLDR
-`boot-success.toml`.
+Current Booted identity is not written as `booted = true` in the inventory,
+State registry, or Deployment metadata. Bootup publishes current runtime
+identity under `/run/ostrya/` only after successful root transition. Durable
+per-Deployment outcomes belong to the owning State's `deployments.toml`; the
+exact schema, reader/validation semantics, writer, and Admin/Bootup handoff remain open under OQ-035. There is
+no separate XBOOTLDR `boot-success.toml` record in the current model.
 
 ## 5. State and Deployment model
 
-A State owns exactly one independent `var/`, shared by its Deployments.
-Different States do not share `var/`; it is not per-Deployment.
+A State owns exactly one independent `var/` and one persistent `etc/` upper,
+shared by its Deployments. Different States share neither. Each State also owns
+one `.etc-work/` for the active OverlayFS workdir and one `deployments.toml`
+registry. Deployments own
+`deploy.toml` metadata but no private `etc/` upper. The image's `/usr/etc` is
+the lower view. Deployment creation does not copy or fork configuration. A
+Deployment switch or Rollback changes Root/Commit while preserving State `etc/`
+and `var/`. The State upper and workdir must be on the same filesystem and
+cannot be shared by concurrent overlays.
 
-Each State also owns one `.etc-work/` for the active OverlayFS workdir. Each
-Deployment owns private `etc/` upper data and `deploy.toml`. The image's
-`/usr/etc` is the lower view. A new Deployment receives a copy of the selected
-source Deployment's `etc/` upper during creation, not during boot. Ostrya does
-not adopt OSTree's three-way `/etc` merge. The State workdir and selected
-Deployment upper must be on the same filesystem and cannot be shared by
-concurrent overlays.
+The supported profile's persistent FHS links are `/home` -> `/var/home`,
+`/root` -> `/var/roothome`, `/opt` -> `/var/opt`, `/srv` -> `/var/srv`,
+`/usr/local` -> `/var/usrlocal`, and `/mnt` -> `/var/mnt`. `/tmp` ->
+`/sysroot/tmp` is transient and outside State `var/`. Commit `/var` is empty;
+target directories are created in the owning State's `var/` during boot.
+`/var/home` is a real State-local directory, not a symlink to global
+`/sysroot/home`.
 
 A Deployment identity is independent of its Commit. Multiple Deployments may
 reference the same Ostrya Commit.
@@ -120,9 +130,12 @@ reference the same Ostrya Commit.
 ## 6. Boot artifacts and transactions
 
 The current baseline has three layers:
-- conventional Kernel Artifact referenced through BLS `linux`;
-- conventional Initramfs Artifact referenced through BLS `initrd`;
+- conventional EFI PE Kernel Artifact referenced through BLS `linux`;
+- separate conventional Initramfs Artifact referenced through BLS `initrd`;
 - Deployment-specific BLS Type #1 entry with `architecture` and `options`.
+
+The UEFI kernel is an EFI PE image but is not a project-specific UKI; the
+initramfs remains a separate artifact.
 
 Kernel and Initramfs artifacts have independent identities and may be shared
 independently by Deployments in the same Sysroot when byte identity and
@@ -131,7 +144,7 @@ security requirement; raw files do not inherit UKI/PE Addon signature coverage.
 
 The former Kernel UKI + PE Addon design is retained in
 `docs/en/proposals/uki-addon-boot-architecture.md` as a deferred historical
-proposal, not planned for current development.
+proposal, not part of the current baseline.
 
 Offline preparation may build/cache artifacts under Physical Storage
 `ostrya/boot-staging/`. It must not write into the unmounted `boot/`

@@ -2,7 +2,7 @@
 
 ## Review record
 
-- **Last reviewed:** 2026-12-16.
+- **Last reviewed:** 2026-12-18.
 - **Primary implementation evidence:** [bootc PR
   #2573](https://github.com/bootc-dev/bootc/pull/2573), merged 2026-11-11.
 - **Related failure analysis:** [bootc issue
@@ -54,9 +54,3 @@ by scanning BLS files.
 Ostrya remains Boot Manager-independent. The bootc PR is implementation evidence
 for the systemd-boot path only; the chosen Boot Manager must pass Ostrya's own
 version-pinned conformance tests.
-
-## Related upstream note
-
-The previously mentioned bootc issue/PR number 61 is not the XBOOTLDR
-implementation. The directly relevant merged change is PR #2573; the multi-disk
-GC failure analysis is issue #2653.

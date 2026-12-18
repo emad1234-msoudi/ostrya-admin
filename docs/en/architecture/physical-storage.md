@@ -18,11 +18,13 @@ Physical Storage/
 ├── state/
 │   └── <state-id>/
 │       ├── var/
+│       ├── etc/                     # State-scoped OverlayFS upper
 │       ├── .etc-work/
+│       ├── deployments.toml         # State Deployment registry/outcomes
 │       └── deployments/
 │           └── <deployment-id>/
-│               ├── deploy.toml
-│               └── etc/
+│               └── deploy.toml
+├── tmp/                          # transient backing for /tmp; not State data
 └── ostrya/
     ├── repo/                     # Ostrya-owned repository
     └── boot-staging/             # Admin-owned temporary build/cache data
@@ -32,11 +34,12 @@ The State and Deployment path grammar remains governed by the identity
 specification. The top-level ownership is fixed:
 
 - Ostrya owns repository internals below `ostrya/repo/`.
-- Ostrya-admin owns State/Deployment metadata, private `etc/` uppers, and
-  `ostrya/boot-staging/`.
-- Each State owns exactly one independent `var/`, shared by its Deployments, and
-  one State-scoped `.etc-work/`.
-- Each Deployment owns its `deploy.toml` and private `etc/` upper.
+- Ostrya-admin owns State/Deployment metadata, State `var/`, State `etc/`, State
+  `.etc-work/`, and `ostrya/boot-staging/`.
+- Each State owns exactly one independent `var/` and one persistent `etc/`
+  upper, shared by its Deployments, plus one `.etc-work/` and
+  `deployments.toml`.
+- Each Deployment owns only its `deploy.toml` metadata.
 - `boot/` is the mount point for the assigned XBOOTLDR.
 
 ## Sysroot identity
@@ -48,8 +51,10 @@ or Commit checksum.
 
 The Physical Storage filesystem UUID, GPT partition PARTUUID, and optional Btrfs
 subvolume locator identify where the Sysroot is physically stored. They are
-locators, not replacements for the logical Sysroot UUID. A Btrfs subvolume may
-be used, but correctness must not depend on Btrfs-only features.
+locators, not replacements for the logical Sysroot UUID. An independent clone
+receives a new Sysroot UUID; a snapshot restore of the same logical Sysroot
+preserves its UUID. A Btrfs subvolume may be used, but correctness must not
+depend on Btrfs-only features.
 
 ## Relationship to ESP, XBOOTLDR, and $BOOT
 
@@ -119,7 +124,7 @@ explicitly.
 4. XBOOTLDR is shared by operating systems on the same GPT disk.
 5. Every Sysroot has a stable UUID namespace on XBOOTLDR.
 6. The primary Ostrya repository remains on Physical Storage.
-7. State `var/`, State `.etc-work/`, and Deployment `etc/` remain on Physical
-   Storage.
+7. State `var/`, State `etc/`, State `.etc-work/`, its `deployments.toml`, and
+   Deployment metadata remain on Physical Storage.
 8. Runtime `/sysroot`, `/sysroot/boot`, final `/boot`, and `/efi` preserve the
    defined filesystem identities.

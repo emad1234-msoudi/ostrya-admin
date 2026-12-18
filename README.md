@@ -19,8 +19,8 @@ The architecture draws on Rust, Composefs, Linux initramfs, OverlayFS, and relev
 
 Follow this reading order:
 
-1. [Introduction](docs/en/introduction.md) — project purpose, responsibilities, and foundations.
-2. [Reader Guide](docs/en/reader-guide.md) — document structure, authority, maturity, and reading paths.
+1. [Reader Guide](docs/en/reader-guide.md) — document structure, authority, maturity, and reading paths.
+2. [Introduction](docs/en/introduction.md) — project purpose, responsibilities, and foundations.
 3. [System Architecture](docs/en/architecture/overview.md) — system model and component boundaries.
 4. [Documentation site](https://emad1234-msoudi.github.io/ostrya-admin/) — complete, navigable ADS.
 5. [Contributing to the architecture](docs/en/contributing.md) — documentation and architecture contribution guidance.

@@ -19,11 +19,13 @@ Physical Storage/
 ├── state/
 │   └── <state-id>/
 │       ├── var/
+│       ├── etc/                     # State-scoped OverlayFS upper
 │       ├── .etc-work/
+│       ├── deployments.toml         # State Deployment registry/outcomes
 │       └── deployments/
 │           └── <deployment-id>/
-│               ├── deploy.toml
-│               └── etc/
+│               └── deploy.toml
+├── tmp/                          # transient backing for /tmp; not State data
 └── ostrya/
     ├── repo/                     # Ostrya-owned repository
     └── boot-staging/             # Admin-owned staging/cache/transactions
@@ -38,10 +40,40 @@ The main Ostrya repository remains at `ostrya/repo/`. Ostrya owns its internal
 object layout and repository transactions. XBOOTLDR is not the primary
 repository.
 
-State owns exactly one independent `var/`, shared by its Deployments. Each State
-owns one `.etc-work/` for the active OverlayFS workdir. Each Deployment owns its
-`deploy.toml` and private `etc/` upper. The upper and work directories must be
-on the same filesystem.
+Each State owns exactly one independent `var/` area and one persistent `etc/`
+OverlayFS upper, both shared by its Deployments. Each State also owns one
+`.etc-work/` directory for the active OverlayFS workdir and one
+`deployments.toml` registry. A Deployment owns its `deploy.toml` metadata but
+does not own an `etc/` upper. The State's `etc/` upper and `.etc-work/` must
+reside on the same filesystem.
+
+### State var and FHS path mapping
+
+The supported Ostrya OS profile uses the following persistent-path mapping. The
+Commit contains the root-level symlinks shown below and an empty `/var`
+directory. The State's `var/` supplies the persistent targets after it is
+attached at `/var`.
+
+| Root path    | Commit entry               | State-owned target                                         | Meaning                                                                        |
+| ------------ | -------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `/var`       | Empty directory            | State `var/` mounted at `/var`                             | Persistent data shared by Deployments in the State.                            |
+| `/home`      | Symlink to `/var/home`     | Real directory `var/home/`                                 | User home directories; State-scoped, not redirected to global `/sysroot/home`. |
+| `/root`      | Symlink to `/var/roothome` | Real directory `var/roothome/`                             | Root user's home.                                                              |
+| `/opt`       | Symlink to `/var/opt`      | Real directory `var/opt/`                                  | Persistent optional software data.                                             |
+| `/srv`       | Symlink to `/var/srv`      | Real directory `var/srv/`                                  | Persistent service data.                                                       |
+| `/usr/local` | Symlink to `/var/usrlocal` | Real directory `var/usrlocal/`                             | Locally installed software and data.                                           |
+| `/mnt`       | Symlink to `/var/mnt`      | Real directory `var/mnt/`                                  | Persistent mount-point data where used.                                        |
+| `/tmp`       | Symlink to `/sysroot/tmp`  | Transient Physical-Storage-side path, outside State `var/` | Temporary data; not part of the State's persistent user-data set.              |
+
+The target directories under State `var/` are created during boot by the OS
+image's first-boot directory-population mechanism (for example, systemd tmpfiles
+where available). They are not seeded from Commit `/var`; Ostrya does not depend
+on libostree's optional initial-`/var` content-copy behavior.
+
+`/var/home` MUST be a real directory in the State's `var/`, not a symlink to
+`/sysroot/home`. This deliberately avoids OSTree's optional double-indirection
+arrangement and ensures user home data belongs to the State. The `/tmp` mapping
+is the explicit transient exception and is not stored in State `var/`.
 
 ## 2. Sysroot identity and locators
 
@@ -55,9 +87,13 @@ of the Sysroot.
 
 The Physical Storage filesystem UUID and GPT PARTUUID identify storage
 locations. If Btrfs subvolumes are used, the subvolume locator is recorded as
-additional location information; it does not replace Sysroot UUID. Restoring or
-cloning a Sysroot must define explicit UUID regeneration/retention rules before
-implementation.
+additional location information; it does not replace Sysroot UUID.
+
+Sysroot UUID lifecycle is an accepted project rule: an independent clone is a
+new logical Sysroot and receives a new UUID; restoring a snapshot of the same
+logical Sysroot preserves its existing UUID. A restore that is intentionally
+converted into an independent clone must follow the clone rule and regenerate
+the UUID.
 
 ## 3. Mandatory XBOOTLDR and shared-disk policy
 
@@ -106,13 +142,11 @@ $BOOT/
 └── ostrya/
     ├── <sysroot-uuid-A>/
     │   ├── deployment.toml
-    │   ├── boot-success.toml
     │   └── artifacts/
     │       ├── kernels/
     │       └── initrds/
     ├── <sysroot-uuid-B>/
     │   ├── deployment.toml
-    │   ├── boot-success.toml
     │   └── artifacts/
     │       ├── kernels/
     │       └── initrds/
@@ -125,13 +159,14 @@ Deployment ID and must be unique under case-insensitive comparison. They must
 use the UAPI filename character set and length constraints.
 
 Each `ostrya/<sysroot-uuid>/` namespace is owned by exactly one Sysroot. Its
-`deployment.toml` is that Sysroot's authoritative boot inventory; its
-`boot-success.toml` stores durable last-success information; `artifacts/`
-contains the Kernel and Initramfs files referenced by its entries.
+`deployment.toml` is that Sysroot's authoritative boot inventory. Durable
+Deployment outcomes are stored in the owning State's `deployments.toml`;
+`artifacts/` contains the Kernel and Initramfs files referenced by its entries.
 
 Initial policy forbids artifact sharing across Sysroot UUID namespaces.
-Deployments within one Sysroot may share an artifact only when artifact byte identity, architecture, compatibility evidence, and the applicable integrity policy permit it.
-The main Ostrya repository is never moved into XBOOTLDR.
+Deployments within one Sysroot may share an artifact only when artifact byte
+identity, architecture, compatibility evidence, and the applicable integrity
+policy permit it. The main Ostrya repository is never moved into XBOOTLDR.
 
 ## 5. deployment.toml: per-Sysroot boot inventory
 
@@ -145,13 +180,14 @@ Ostrya-admin boot-artifact GC. At minimum, its future schema must represent:
 - referenced Commit identity;
 - the exact BLS entry filename associated with the Deployment;
 - exact Kernel and Initramfs artifact IDs and paths;
-- architecture, kernel/build identity, compatibility evidence, content digests, and applicable integrity-policy metadata;
+- architecture, kernel/build identity, compatibility evidence, content digests,
+  and applicable integrity-policy metadata;
 - publication/transaction generation or equivalent consistency information.
 
 The file is not a copy of the BLS directory and is not a mutable runtime status
 file. It MUST NOT contain an authoritative `booted = true` field. Current Booted
-identity is runtime evidence under `/run/ostrya/`; last successful boot is
-recorded in `boot-success.toml`.
+identity is runtime evidence under `/run/ostrya/`; durable per-Deployment boot
+outcome is recorded in the owning State's `deployments.toml`.
 
 GC loads and validates this inventory first. It then verifies that each listed
 BLS entry exists and agrees with the inventory. It does not scan BLS entries to
@@ -161,22 +197,35 @@ not assumed to be garbage and MUST be preserved for explicit reconciliation.
 Exact TOML key names, types, schema versioning, unknown-key policy, integrity
 protection, and migration behavior remain TBD.
 
-## 6. boot-success.toml and current runtime identity
+## 6. Durable Deployment outcomes and current runtime identity
 
-`boot-success.toml` records durable historical evidence written by Bootup after
-successful root transition. It identifies the last successful Sysroot, State,
-Deployment, Commit, and boot attempt according to a schema still to be
-specified.
+Each State's `deployments.toml` records Deployment membership and durable boot
+outcome. Its conceptual outcome distinguishes:
 
-This record is historical; it does not prove which Deployment is running now. A
-successful root transition publishes current Booted identity under
-`/run/ostrya/` in the runtime environment. Bootup owns that publication. Admin
-reads runtime evidence to protect the running Deployment from mutation and GC.
-The exact runtime file format and validation protocol remain to be specified.
+- **Prepared:** the Deployment is complete and available but has not yet
+  completed a successful boot.
+- **Booted successfully:** the Deployment has crossed the Bootup success
+  boundary at least once. This is historical information.
+- **Incomplete:** the most recent identifiable boot attempt did not reach the
+  Bootup success boundary.
 
-A failure to persist the historical record after successful root transition must
-be reported, but does not retroactively invalidate the completed root
-transition.
+The State registry's durable outcomes are an accepted architectural requirement,
+but the exact schema, reader/validation semantics, writer, and Admin/Bootup
+handoff are not yet specified. This document therefore does not assign registry
+updates to Bootup or Admin. An attempt that fails before State discovery cannot
+update a State registry and remains a boot diagnostic; the treatment of later
+failures is part of OQ-035.
+
+Current Booted identity is published under `/run/ostrya/` only after successful
+root transition. It is the authoritative runtime fact used to protect the
+running Deployment. The State registry must not contain a mutable
+`booted = true` claim. The registry's historical successful-boot outcome is not
+proof that the Deployment is running now.
+
+The State registry is distinct from the per-Sysroot XBOOTLDR `deployment.toml`
+boot inventory. The State registry records Deployment membership and boot
+outcomes; the XBOOTLDR inventory maps Deployments to BLS entries and
+boot-artifact references for publication and GC.
 
 ## 7. Attached and detached BootStore operation
 
@@ -275,10 +324,17 @@ choices. Repository locking remains owned by Ostrya.
   and non-regular artifact files.
 - Handle VFAT case-insensitivity, restricted names, and regular-file/directory
   constraints.
-- Apply UAPI mount restrictions (`nodev`, `nosuid`, `noexec`, `nosymfollow`)
-  where compatible with the verified Boot Manager and Linux access model.
-- Validate regular-file type, safe paths, supported formats, target architecture, compatibility evidence, and content digests before publication. Cryptographic authentication is a separate unresolved requirement for the raw-artifact baseline.
-- Authentication of the separately stored kernel and initramfs, BLS text, and `options` requires a separately defined trust chain. A digest in mutable inventory is not proof of authenticity.
+- Mount ESP and XBOOTLDR from Linux with the UAPI-required restrictions
+  (`MS_NOEXEC`, `MS_NODEV`, `MS_NOSUID`, and `MS_NOSYMFOLLOW`). A Boot Manager
+  that cannot operate with this standard mount profile is not supported unless
+  an explicit owner-approved compatibility exception is documented.
+- Validate regular-file type, safe paths, supported formats, target
+  architecture, compatibility evidence, and content digests before publication.
+  Cryptographic authentication is a separate unresolved requirement for the
+  raw-artifact baseline.
+- Authentication of the separately stored kernel and initramfs, BLS text, and
+  `options` requires a separately defined trust chain. A digest in mutable
+  inventory is not proof of authenticity.
 - A Sysroot may delete only resources whose ownership it positively proves.
 
 ## 12. Multi-disk behavior
@@ -295,10 +351,10 @@ must report degraded boot redundancy and require repair/synchronization.
 
 ## 13. Remaining specification work
 
-The following details are not settled by the architecture: exact Sysroot UUID
-generation and clone/restore rules; State/Deployment path grammar; exact
-`deployment.toml`, `boot-success.toml`, and transaction journal schemas;
-artifact IDs and canonical filenames; artifact-authentication/key lifecycle; kernel command-line
-grammar and BLS options integrity; exact lock primitive; VFAT fsync/rename/crash
-matrix; multi-disk discovery and synchronization implementation; and tested Boot
-Manager versions.
+The following details are not settled by the architecture: State/Deployment path
+grammar; exact XBOOTLDR `deployment.toml`, State `deployments.toml`, and
+transaction journal schemas and update/handoff protocol (OQ-035); artifact IDs
+and canonical filenames; artifact-authentication/key lifecycle; kernel
+command-line grammar and BLS options integrity; exact lock primitive; VFAT
+fsync/rename/crash matrix; multi-disk discovery and synchronization
+implementation; and tested Boot Manager versions.

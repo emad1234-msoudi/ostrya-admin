@@ -36,16 +36,21 @@ topology and flags are a subject of the storage specification.
 The Composefs image supplies the immutable operating-system content. Mutable
 state is stored separately and attached according to explicit ownership:
 
-- State-level persistent `var/` is shared among Deployments in that State.
-- Deployment-level `etc/` upper state is private to one Deployment.
+- State-level persistent `var/` and `etc/` are shared among Deployments in that
+  State.
 - Each State has a `.etc-work/` directory reserved as the OverlayFS work
   directory for that State's active `/etc` overlay. It must reside on the same
-  filesystem as the selected Deployment's `etc/` upper.
+  filesystem as the State's `etc/` upper.
+- Each State has a `deployments.toml` registry for Deployment membership and
+  durable boot outcomes; current Booted identity remains runtime data under
+  `/run/ostrya/`.
 - Administrative metadata and repository data remain in Physical Storage.
 
-The precise mapping of conventional filesystem paths such as `/home`, `/root`,
-and `/opt` must be defined by the storage and filesystem hierarchy
-specification. This high-level model does not decide those mounts or symlinks.
+The supported persistent-path profile is defined in the [Storage Layout
+Specification](../specifications/storage-layout.md#state-var-and-fhs-path-mapping)
+and informed by the [libostree filesystem mapping
+reference](../references/libostree.md). This high-level model does not repeat
+those path and symlink details.
 
 ## Boot selection versus runtime identity
 
@@ -59,9 +64,9 @@ Ostrya-admin must be able to distinguish at least:
 - Deployments retained for rollback or policy reasons;
 - Deployments being created or modified by an in-progress operation.
 
-A persisted mutable flag in `deploy.toml` is not authoritative evidence that a
-Deployment is currently booted. Runtime identity must be established using the
-agreed boot-time and runtime evidence contract.
+A persisted mutable flag in `deploy.toml` or the State registry is not
+authoritative evidence that a Deployment is currently booted. Runtime identity
+must be established using the agreed boot-time and runtime evidence contract.
 
 ## Lifecycle overview
 

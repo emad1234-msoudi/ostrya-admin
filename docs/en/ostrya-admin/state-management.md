@@ -3,9 +3,8 @@
 ## Purpose
 
 A State is an independent operating-system installation context within a
-Sysroot. It groups Deployments that share one persistent `var/` area and
-provides a stable ownership boundary for Deployment lifecycle and persistent
-data.
+Sysroot. It groups Deployments and owns their shared persistent `var/` and
+`etc/` data, OverlayFS workdir, and Deployment registry.
 
 The concept is comparable to an OSTree stateroot, but the Ostrya State identity,
 paths, metadata, and management APIs are project-defined.
@@ -14,11 +13,13 @@ paths, metadata, and management APIs are project-defined.
 
 - A State has one unique identity within its Sysroot.
 - A State may exist with zero Deployments.
-- A State owns exactly one persistent `var/` area.
+- A State owns exactly one persistent `var/` area and one persistent `etc/`
+  upper.
+- A State owns one `.etc-work/` directory and one `deployments.toml` registry.
 - Every Deployment belongs to exactly one State.
-- Deployments in the same State share that State's `var/`.
-- Different States never share their `var/` areas.
-- A Deployment does not own a separate independent `var/`.
+- Deployments in the same State share that State's `var/` and `etc/`.
+- Different States never share their `var/` or `etc/` areas.
+- A Deployment does not own a separate `var/` or `etc/`.
 - A State is associated with the installation's Ostrya repository; the exact
   repository binding format remains a specification topic.
 
@@ -40,19 +41,52 @@ image.
 
 ## Persistent var ownership
 
-The State's `var/` is persistent across Deployment switches within that State.
-It is not copied when a new Deployment is created and is not garbage-collected
-as if it were a per-Deployment cache.
+The State's `var/` and `etc/` are persistent across Deployment switches within
+that State. Neither is copied when a new Deployment is created or collected as
+if it were per-Deployment data. The State's `etc/` is the OverlayFS upper; the
+selected image provides `/usr/etc` as lower, and `.etc-work/` is its workdir.
+All Deployments in the State use the same upper. Rollback changes Root/Commit
+only and preserves the current State `etc/` and `var/`.
 
-The final mount and path mapping must comply with the Linux filesystem hierarchy
-and the system image's directory policy. In particular, the mapping of `/var`,
-`/home`, `/root`, and `/opt` must be explicit. This document does not assume
-that every one of these paths is simply a child of the State's `var/` directory.
+The supported profile follows the OSTree-adapting FHS mapping: `/home` →
+`/var/home`, `/root` → `/var/roothome`, `/opt` → `/var/opt`, `/srv` →
+`/var/srv`, `/usr/local` → `/var/usrlocal`, and `/mnt` → `/var/mnt`. `/tmp` →
+`/sysroot/tmp` is transient and outside State `var/`. The Commit's `/var`
+directory is empty; the OS image's boot-time directory-population mechanism
+creates target directories inside the owning State's `var/`. `/var/home` must be
+a real State-local directory, not a symlink to global `/sysroot/home`. See
+[Storage
+Layout](../specifications/storage-layout.md#state-var-and-fhs-path-mapping).
 
 Ostrya-admin owns the lifecycle and protection of the State data. Ostrya-bootup
 consumes and attaches the selected State's persistent data during root assembly.
 Bootup does not create, delete, migrate, or garbage-collect States as an
 administrative action.
+
+## Deployment registry
+
+The State's `deployments.toml` is the persistent registry of its Deployment
+members and durable boot outcomes. The high-level outcome facts are Prepared
+(the Deployment is ready but has not yet completed a successful boot), Booted
+successfully (it has crossed the Bootup success boundary at least once), and
+Incomplete (an identifiable boot attempt did not reach that boundary). These
+labels do not define a complete mutually exclusive state machine: for example, a
+Deployment may have a prior successful boot and a later incomplete attempt. The
+precedence and history representation remain open under OQ-035.
+
+The historical Booted-successfully outcome does not mean that the Deployment is
+running now. Current Booted identity is runtime evidence under `/run/ostrya/`,
+published by Bootup after successful root transition. The registry must not
+contain a mutable current `booted = true` assertion.
+
+Ostrya-admin owns the architectural lifecycle of Deployment membership. Whether
+Bootup writes outcome information directly or reports it to Ostrya-admin for
+publication is not decided. The exact TOML schema, reader/validation semantics,
+writer, versioning, and Admin/Bootup handoff remain open under OQ-035.
+
+This State registry is distinct from the per-Sysroot XBOOTLDR `deployment.toml`
+boot inventory, which maps Deployment IDs to BLS entries and boot-artifact
+references for publication and GC.
 
 ## State removal
 
@@ -67,8 +101,8 @@ explicitly authorized recovery path when:
 - boot entries or boot artifacts still refer to Deployments in the State;
 - a recovery procedure still requires the State.
 
-A normal State removal includes all its Deployments and their private `etc/`
-upper directories, plus State-owned metadata and persistent data. Shared
+A normal State removal includes its `var/`, `etc/`, `.etc-work/`,
+`deployments.toml`, Deployment metadata, and Deployment directories. Shared
 repository objects and boot artifacts must be removed only through their own
 reference-aware lifecycle; they must not be blindly deleted with the State
 directory.
@@ -101,16 +135,15 @@ Ostrya adopts the State-scoped shared-`var` concept. It deliberately defines
 independent State identity and its own storage contract; the exact OSTree path
 `/ostree/deploy/$stateroot/var` is not prescribed for Ostrya.
 
-Primary reference: [OSTree deployment
-model](https://github.com/ostreedev/ostree/blob/main/docs/deployment.md).
+See the [canonical libostree reference](../references/libostree.md) for the
+upstream stateroot and shared-`var` model.
 
 ## Open questions
 
 - What metadata identifies a State, and how is its identity encoded?
 - Is State identity globally unique or unique only within one Sysroot?
 - What is the exact binding between a State and the Ostrya repository?
-- Which directory paths are physically stored under State `var/`, and which are
-  mounted or symlinked?
+
 - What are the consistency and recovery rules for State transfer?
 - Does State removal require an explicit destructive confirmation token in the
   library API?

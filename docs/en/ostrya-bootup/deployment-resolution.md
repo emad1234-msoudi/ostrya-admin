@@ -31,7 +31,7 @@ State/Deployment metadata roots, deploy.toml, and local repository context.
 5. Verify metadata ID matches the requested ID.
 6. Resolve the owning State and verify membership.
 7. Read the referenced Commit identity.
-8. Resolve Deployment etc upper and State var/.etc-work locations.
+8. Resolve State `etc/`, `var/`, and `.etc-work/` locations.
 9. Pass validated references to image resolution and root assembly.
 
 Directory name alone is not proof of identity. Metadata and path identity must
@@ -48,18 +48,20 @@ data from untrusted directory names.
 
 ## State and etc resolution
 
-Every Deployment belongs to exactly one State. The State owns one persistent var
-shared by its Deployments; var is not per Deployment and is not shared between
-States. After validating State membership, bootup resolves that State's var and
-.etc-work.
+Every Deployment belongs to exactly one State. The State owns one persistent
+`var/` and one persistent `etc/` upper shared by its Deployments; neither is
+per-Deployment or shared between States. After validating State membership,
+Bootup resolves that State's `var/`, `etc/`, `.etc-work/`, and
+`deployments.toml` registry.
 
-Each Deployment has independent etc upper data. The lower configuration tree
-comes from usr/etc in the selected Composefs image. Ostrya-admin copies the
-source Deployment's etc upper when creating a new Deployment. Bootup consumes
-the prepared upper; it performs neither the copy nor a three-way merge.
+The selected Composefs image supplies `/usr/etc` as the lower configuration
+tree. The owning State's `etc/` is the OverlayFS upper and its `.etc-work/` is
+the workdir. All Deployments in that State use the same upper. Deployment
+creation does not copy or fork configuration from a source Deployment. Switching
+or rolling back changes Root/Commit and the image lower, but preserves the
+State's current `etc/` and `var/`.
 
-The State-level .etc-work is the OverlayFS workdir used with the selected
-Deployment's etc upper. It must satisfy the same-filesystem and
+The State upper and workdir must satisfy the same-filesystem and
 single-active-mount constraints in [etc and var Preparation](etc-and-var.md).
 
 ## No implicit fallback
@@ -79,8 +81,10 @@ Deployment ID. Choosing another entry is a separate attempt.
   [Terminology](../architecture/terminology.md#terminology-status).
 
 Bootup resolves the selected identity; it does not decide these policies.
-Persistence and success/failure semantics belong to Ostrya-admin and the Boot
-Contract specification.
+Persistence and success/failure semantics belong to the State registry contract.
+The exact `deployments.toml` schema, reader/validation semantics, writer, and
+Admin/Bootup handoff remain open under OQ-035; this document does not prescribe
+a registry read/write sequence.
 
 ## Security and failures
 
@@ -91,11 +95,11 @@ signature format is prescribed here.
 
 Distinguish missing/duplicate selector, missing Deployment, unreadable or
 malformed metadata, unsupported schema, ID mismatch, invalid State reference,
-ownership mismatch, missing Commit, missing etc upper or .workdir, and unsafe
-paths.
+ownership mismatch, missing Commit, missing State etc upper or .workdir, and
+unsafe paths.
 
 ## Open questions
 
 Deployment ID syntax; exact paths; deploy.toml schema and integrity; State
-ownership proof; explicit versus derived etc-upper path; and safe recovery from
-stale .etc-work state.
+ownership proof; State etc-upper path; and safe recovery from stale .etc-work
+state.

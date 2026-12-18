@@ -2,7 +2,7 @@
 
 ## Review record
 
-- **Last reviewed:** 2026-12-16.
+- **Last reviewed:** 2026-12-18.
 - **Version/revision:** source snapshot
   `5e825f1304c727862642a518861d94306e6ab96d` (2026-12-11). [Pinned upstream
   source](https://github.com/ostreedev/ostree/tree/5e825f1304c727862642a518861d94306e6ab96d).
@@ -62,7 +62,8 @@ Ostrya's confirmed model differs in important ways:
 - multiple Deployments may reference the same Ostrya Commit;
 - the runtime root is assembled from a Composefs image rather than an OSTree
   checkout tree;
-- each Deployment owns its own `etc/` upper state.
+- the State owns one shared `etc/` upper across all its Deployments; this is an
+  Ostrya-specific extension, not libostree behavior.
 
 Primary sources:
 - [OSTree deployment
@@ -105,8 +106,9 @@ runtime evidence in the Ostrya design.
 
 OSTree's pinning and cleanup mechanisms are references for protecting
 Deployments from ordinary cleanup. Ostrya's GC has additional reference classes:
-Composefs image objects, UKI and PE Addon artifacts, BLS entries, and resources
-held by in-progress transactions.
+Composefs image objects, conventional Kernel and Initramfs artifacts, BLS
+entries, and resources held by in-progress transactions. The deferred UKI/PE
+Addon proposal is not part of the current artifact baseline.
 
 Primary source:
 [ostree-admin-cleanup](https://ostreedev.github.io/ostree/man/ostree-admin-cleanup.html).
@@ -117,14 +119,31 @@ concept.
 
 ## /etc behavior
 
-OSTree's deployment workflow includes configuration migration/merge behavior.
-Ostrya deliberately does not adopt a three-way `/etc` merge. Instead, each
-Deployment has a private `etc/` upper copied from a selected source Deployment
-during creation.
+The pinned OSTree deployment documentation describes `/etc` migration/merge
+behavior and one traditional `/var` per stateroot. Ostrya does not adopt the
+three-way `/etc` merge. Instead, Ostrya assigns one persistent OverlayFS upper
+to each State and shares it across that State's Deployments. The selected
+image's `/usr/etc` supplies the lower layer. This is an Ostrya-specific design,
+not libostree behavior.
 
-The copy protocol must preserve OverlayFS-specific metadata and define
-atomicity, durability, and recovery. This is a project-specific design and must
-not be attributed to libostree.
+OSTree's upstream [adapting existing distributions
+guide](https://ostreedev.github.io/ostree/adapting-existing/) provides a
+recommended FHS mapping: `/home` → `/var/home`, `/opt` → `/var/opt`, `/srv` →
+`/var/srv`, `/root` → `/var/roothome`, `/usr/local` → `/var/usrlocal`, `/mnt` →
+`/var/mnt`, and `/tmp` → `/sysroot/tmp`. The guide explicitly allows OSes to
+omit paths they do not support; this is a recommended OS adaptation, not a
+libostree-enforced ABI.
+
+Ostrya adopts this complete mapping for its supported profile, with one
+important State-isolation rule: `/var/home` is a real directory in the owning
+State's `var/`, not a symlink to global `/sysroot/home`. The guide documents a
+default double-indirection option that can make `/home` global across
+Deployments; Ostrya deliberately does not use it because user data belongs to
+the State. The upstream [OSTree and /var handling
+guide](https://ostreedev.github.io/ostree/var/) also documents optional initial
+`/var` content propagation from a Commit when the stateroot's `/var` is empty.
+Ostrya's profile instead requires Commit `/var` to be empty and creates
+State-local targets during boot.
 
 Primary source: [OSTree deployment
 documentation](https://github.com/ostreedev/ostree/blob/5e825f1304c727862642a518861d94306e6ab96d/docs/deployment.md).
@@ -161,7 +180,7 @@ Table: Initial libostree-to-Ostrya concept mapping {#libostree-feature-mapping}
 | Booted Deployment status              | Adopt conceptual distinction; define Composefs-native evidence      |
 | Rollback                              | Select a retained Deployment for a subsequent reboot                |
 | Pinning and retention                 | Research and adapt to Ostrya GC reference graph                     |
-| Three-way `/etc` merge                | Do not adopt; copy Deployment upper at creation                     |
+| Three-way `/etc` merge                | Do not adopt; share one State-owned upper across its Deployments    |
 | OSTree checkout/hardlink runtime root | Do not adopt                                                        |
 | OSTree repository layout              | Do not adopt                                                        |
 | prepare-root                          | Behavioral reference only; implement Composefs-native root assembly |

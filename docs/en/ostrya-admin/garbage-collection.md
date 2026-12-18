@@ -16,7 +16,8 @@ GC must preserve every resource required by:
 - active or recoverable administrative transactions;
 - Bootup's active boot/resource-protection lease;
 - required BootStore copies in a multi-disk installation;
-- another Deployment sharing a Commit, Composefs image, Kernel Artifact, or Initramfs Artifact.
+- another Deployment sharing a Commit, Composefs image, Kernel Artifact, or
+  Initramfs Artifact.
 
 The Booted Deployment and next-boot Deployment are separate roots. Current
 Booted identity is runtime evidence under `/run/ostrya/`, not a mutable field in
@@ -26,7 +27,8 @@ persistent Deployment metadata.
 
 For each Sysroot, XBOOTLDR contains `ostrya/<sysroot-uuid>/deployment.toml`.
 This per-Sysroot inventory is the primary authoritative mapping from Deployment
-IDs to BLS entry filenames and exact Kernel Artifact/Initramfs Artifact references.
+IDs to BLS entry filenames and exact Kernel Artifact/Initramfs Artifact
+references.
 
 GC MUST load and validate this inventory before inspecting BLS. It MUST NOT scan
 BLS files to discover the authoritative Deployment set. For every inventory
@@ -43,8 +45,9 @@ Sysroot UUID namespace.
 
 The conceptual graph includes:
 - Sysroot → State;
-- State → its single `var/`, `.etc-work/`, and Deployments;
-- Deployment → Commit and private `etc/` upper;
+- State → its single `var/`, `etc/`, `.etc-work/`, `deployments.toml`, and
+  Deployments;
+- Deployment → Commit and its `deploy.toml` metadata;
 - Deployment → per-Sysroot inventory record;
 - inventory record → BLS entry, Kernel Artifact, and Initramfs Artifact;
 - transaction/recovery record → staged and published resources;
@@ -94,9 +97,9 @@ XBOOTLDR. If a required store is unavailable, stale, or cannot be validated, GC
 must fail closed for affected resources. It must not infer that a Deployment is
 dead because it is absent from only one copy.
 
-This is a critical lesson from [bootc issue
-#2653](https://github.com/bootc-dev/bootc/issues/2653), which documents data
-loss when GC trusted a single stale ESP in a multi-disk root.
+This is a critical lesson from the [bootc XBOOTLDR and multi-disk
+reference](../references/bootc-xbootldr.md), which documents data loss when GC
+trusted a single stale ESP in a multi-disk root.
 
 ## Repository GC boundary
 
@@ -121,7 +124,6 @@ BootStores, and recovery errors.
 
 - [GC Reference Model](../specifications/gc-reference-model.md)
 - [Boot Storage Layout](../specifications/storage-layout.md)
-- [Ostrya prune implementation at the pinned
-  baseline](https://github.com/growler/ostrya/blob/43fe5f7960e47e66d665738fbd5e8c69dc701d0e/crates/ostrya/src/prune.rs)
-- [bootc issue #2653: stale ESPs and
-  GC](https://github.com/bootc-dev/bootc/issues/2653)
+- [Ostrya repository ownership and pinned prune
+  API](../references/ostrya-library.md)
+- [bootc XBOOTLDR and multi-disk GC evidence](../references/bootc-xbootldr.md)

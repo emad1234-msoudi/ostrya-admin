@@ -14,8 +14,8 @@ repository's internal object graph and repository-level collection.
 Each Sysroot has a stable UUID namespace on XBOOTLDR:
 `$BOOT/ostrya/<sysroot-uuid>/`. Its `deployment.toml` is the authoritative
 per-Sysroot boot inventory. It maps Deployment IDs to exact BLS filenames,
-Kernel Artifact IDs/paths and Initramfs Artifact IDs/paths, and required identity and
-integrity metadata.
+Kernel Artifact IDs/paths and Initramfs Artifact IDs/paths, and required
+identity and integrity metadata.
 
 GC MUST load and validate this inventory as its primary source of boot
 references. It MUST NOT enumerate BLS entries to discover the live Deployment
@@ -31,8 +31,9 @@ against its Sysroot UUID and schema version.
 
 The graph includes:
 - Sysroot → State;
-- State → its single `var/`, `.etc-work/`, and Deployments;
-- Deployment → Commit and private `etc/` upper;
+- State → its single `var/`, `etc/`, `.etc-work/`, `deployments.toml`, and
+  Deployments;
+- Deployment → Commit and its `deploy.toml` metadata;
 - Deployment → inventory record;
 - inventory record → BLS entry, Kernel Artifact, and Initramfs Artifact;
 - transaction/recovery record → staged and published resources;
@@ -56,9 +57,9 @@ Ordinary GC protects:
 - artifacts referenced by protected inventory records;
 - every required BootStore copy for a multi-disk bootable Sysroot.
 
-The durable `boot-success.toml` is historical evidence of the last successful
-root transition. It is not proof of the currently Booted Deployment and is not a
-substitute for runtime protection.
+The State's `deployments.toml` contains historical per-Deployment boot outcomes.
+It is not proof of the currently Booted Deployment and is not a substitute for
+runtime protection. Current identity comes from `/run/ostrya/`.
 
 ## Reachability and deletion
 
@@ -92,9 +93,9 @@ was trusted as the full liveness set.
 
 ## State protection
 
-A State cannot be removed while it owns a protected Deployment. Its `var/`
-contains persistent data and is not removed merely because no Deployment is
-currently booted from that State. Its `.etc-work/` is protected while an
+A State cannot be removed while it owns a protected Deployment. Its `var/` and
+`etc/` contain persistent data and are not removed merely because no Deployment
+is currently booted from that State. Its `.etc-work/` is protected while an
 OverlayFS mount or recovery transaction may use it.
 
 ## Repository ownership

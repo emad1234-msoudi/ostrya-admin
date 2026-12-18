@@ -10,9 +10,12 @@ A State:
 
 - has its own identity and metadata;
 - contains zero or more Deployments;
-- owns exactly one persistent `var/` area;
-- shares that `var/` among all Deployments belonging to the State;
-- does not share its `var/` with another State;
+- owns exactly one persistent `var/` area shared by its Deployments;
+- owns exactly one persistent `etc/` upper shared by its Deployments;
+- owns one `.etc-work/` directory for the active `/etc` overlay;
+- owns a `deployments.toml` registry for Deployment membership and durable boot
+  outcomes;
+- does not share its `var/` or `etc/` with another State;
 - may exist before any Deployment is created.
 
 Removing a State is a destructive operation over its Deployments and State-owned
@@ -44,44 +47,48 @@ specification.
 The final identifier encoding, path naming, metadata schema, integrity
 protection, and compatibility rules are not defined in this document.
 
-The metadata must not store a mutable claim that the Deployment is currently
-booted. Booted identity is runtime state and must be established through the
-boot/runtime contract.
+The State's `deployments.toml` records Deployment membership and durable boot
+outcome. It does not identify the currently running Deployment. Current Booted
+identity is runtime state under `/run/ostrya/` and must not be stored as a
+mutable `booted = true` claim.
 
-## Deployment-specific /etc
+## State-scoped /etc
 
-Each Deployment owns an independent `etc/` upper directory. The lower
-configuration source is `/usr/etc` from the Deployment's Composefs image. At
-boot, Ostrya-bootup assembles the merged `/etc` view using OverlayFS.
+Each State owns exactly one persistent `etc/` upper directory shared by all
+Deployments in that State. The lower configuration source is `/usr/etc` from the
+selected Deployment's Composefs image. At boot, Ostrya-bootup assembles the
+merged `/etc` view using OverlayFS:
 
-When Ostrya-admin creates a new Deployment, it copies the `etc/` upper state
-from the selected source Deployment. This is a project decision: the
-architecture does not adopt OSTree's three-way `/etc` merge workflow.
+- **lowerdir** — `/usr/etc` from the selected Deployment's image;
+- **upperdir** — the owning State's persistent `etc/`;
+- **workdir** — the owning State's `.etc-work/`.
 
-The copy occurs during Deployment creation/preparation, not during boot. The
-copy operation must preserve the semantics of OverlayFS upper data, including
-whiteouts, opaque directories, ownership, permissions, extended attributes,
-ACLs, and relevant security labels. A plain recursive file copy must not be
-assumed sufficient. Atomic publication, interruption recovery, and source
-selection must be specified before implementation.
+Deployment creation does not create, copy, or fork an `etc/` upper. The former
+source-Deployment copy workflow is superseded. No three-way merge is performed.
 
-The OverlayFS work directory is the State-level `.etc-work/` directory in
-Physical Storage. It is shared by Deployments of that State only for the active
-`/etc` overlay mount, and must be on the same filesystem as the selected
-Deployment's `etc/` upper. It is not user configuration data. Its lifecycle,
-concurrency protection, and stale-work recovery are specified in the
-Ostrya-bootup documents.
+A Deployment switch changes the immutable Root and may change the image-provided
+`/usr/etc` lower layer, but the State upper remains unchanged. Rollback restores
+Root/Commit only; it does not roll back the State's `/etc` configuration or
+`/var` data.
+
+The upper and work directories must reside on the same filesystem. The workdir
+is internal OverlayFS state, not user configuration data, and cannot be shared
+by concurrent overlay mounts.
 
 ## State-level persistent data
 
-The State's `var/` is persistent and shared by its Deployments. It is not
-per-Deployment and is not shared between States.
+The State's `var/` and `etc/` are persistent and shared by its Deployments.
+Neither is per-Deployment or shared between States. The State's `etc/` is the
+upper layer of the active OverlayFS `/etc` view; the selected image provides
+`/usr/etc` as lower, and the State's `.etc-work/` is the workdir. The upper and
+work directories must reside on the same filesystem.
 
-The intended model places persistent user and system data in the State-owned
-persistent area. The exact mapping of `/home`, `/root`, `/opt`, and traditional
-`/var` subdirectories must be reconciled with the applicable Linux filesystem
-hierarchy, the OS image's directory policy, and the required mount layout. No
-path mapping should be inferred solely from the word "var".
+The supported profile maps `/home` → `/var/home`, `/root` → `/var/roothome`,
+`/opt` → `/var/opt`, `/srv` → `/var/srv`, `/usr/local` → `/var/usrlocal`, and
+`/mnt` → `/var/mnt`. `/tmp` → `/sysroot/tmp` is transient and outside State
+`var/`. The Commit's `/var` directory is empty; target directories are created
+in the State's `var/` during boot. `/var/home` is a real State-local directory,
+not a symlink to global `/sysroot/home`.
 
 ## Creation and activation
 
@@ -120,17 +127,18 @@ is committed as part of the same defined transaction), explicitly pinned or
 retained by policy, referenced by an in-progress administrative or boot
 operation, or required by a recovery/fallback contract.
 
-Removing a Deployment must coordinate its metadata, private `etc/` upper, BLS
-entry, and references to shared boot artifacts and repository content. A shared
-Commit, Composefs image, UKI, or PE Addon must remain available while any
-protected Deployment requires it.
+Removing a Deployment must coordinate its metadata, State registry association,
+BLS entry, and references to shared boot artifacts and repository content. It
+must not remove the State's `etc/`, `var/`, or `.etc-work/`. A shared Commit,
+Composefs image, UKI, or PE Addon must remain available while any protected
+Deployment requires it.
 
 ## Relationship to libostree
 
 The State/Deployment concepts are informed by libostree's stateroot and
 deployment model. Ostrya's deliberate differences include independent Deployment
 IDs, multiple Deployments per Commit, a Composefs-based runtime root,
-State-scoped `var/`, and per-Deployment `etc/` upper data copied at creation
+State-scoped `var/`, and State-scoped `etc/` upper shared across Deployments
 time.
 
 See [the libostree reference](../references/libostree.md) for the evidence and
