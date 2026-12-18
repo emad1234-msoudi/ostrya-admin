@@ -43,6 +43,7 @@ Each Sysroot has its own Physical Storage filesystem:
 ~~~text
 Physical Storage/
 ├── boot/                         # required XBOOTLDR mount point
+├── tmp/                          # persistent Sysroot-backed /tmp target
 ├── state/
 │   └── <state-id>/
 │       ├── var/
@@ -74,8 +75,9 @@ Each Sysroot has both a human-readable Sysroot ID and a stable Sysroot UUID.
 The UUID selects its namespace under
 `$BOOT/ostrya/<sysroot-uuid>/`; it is not the filesystem UUID, PARTUUID, State
 ID, Deployment ID, or Commit checksum. Filesystem UUID, PARTUUID, and optional
-Btrfs subvolume locator identify physical storage location. Btrfs details are
-additional locators, not logical Sysroot identity.
+Btrfs subvolume locator identify physical storage location. An independent
+clone receives a new Sysroot UUID; a snapshot restore of the same logical
+Sysroot preserves its UUID.
 
 The shared XBOOTLDR contains:
 - the standard shared `loader/entries/` directory;
@@ -98,8 +100,9 @@ or foreign entries are preserved.
 Current Booted identity is not written as `booted = true` in the inventory,
 State registry, or Deployment metadata. Bootup publishes current runtime
 identity under `/run/ostrya/` only after successful root transition. Durable
-per-Deployment boot outcome is recorded in the owning State's
-`deployments.toml`; it is historical and does not identify the current runtime.
+per-Deployment outcomes belong to the owning State's `deployments.toml`; the
+exact schema, writer, and Admin/Bootup handoff remain open under OQ-035. There is
+no separate XBOOTLDR `boot-success.toml` record in the current model.
 
 ## 5. State and Deployment model
 
@@ -127,9 +130,12 @@ reference the same Ostrya Commit.
 ## 6. Boot artifacts and transactions
 
 The current baseline has three layers:
-- conventional Kernel Artifact referenced through BLS `linux`;
-- conventional Initramfs Artifact referenced through BLS `initrd`;
+- conventional EFI PE Kernel Artifact referenced through BLS `linux`;
+- separate conventional Initramfs Artifact referenced through BLS `initrd`;
 - Deployment-specific BLS Type #1 entry with `architecture` and `options`.
+
+The UEFI kernel is an EFI PE image but is not a project-specific UKI; the
+initramfs remains a separate artifact.
 
 Kernel and Initramfs artifacts have independent identities and may be shared
 independently by Deployments in the same Sysroot when byte identity and
@@ -138,7 +144,7 @@ security requirement; raw files do not inherit UKI/PE Addon signature coverage.
 
 The former Kernel UKI + PE Addon design is retained in
 `docs/en/proposals/uki-addon-boot-architecture.md` as a deferred historical
-proposal, not planned for current development.
+proposal, not part of the current baseline.
 
 Offline preparation may build/cache artifacts under Physical Storage
 `ostrya/boot-staging/`. It must not write into the unmounted `boot/`
