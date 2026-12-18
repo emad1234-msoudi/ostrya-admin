@@ -17,8 +17,8 @@ or runtime-validated features.
 
 ## Start reading
 
-- [Introduction](introduction.md)
 - [Reader Guide](reader-guide.md)
+- [Introduction](introduction.md)
 - [System Architecture](architecture/overview.md)
 - [Contributing](contributing.md)
 
@@ -32,8 +32,8 @@ or runtime-validated features.
 | **External UEFI Boot Manager** | Starts the selected entry; installation and internal maintenance are outside project scope.      |
 
 :::include
-# [Introduction](introduction.md)
 # [Reader Guide](reader-guide.md)
+# [Introduction](introduction.md)
 # [System Architecture](architecture/overview.md)
 # [Contributing](contributing.md)
 ## [Project Scope and Goals](architecture/scope.md)
