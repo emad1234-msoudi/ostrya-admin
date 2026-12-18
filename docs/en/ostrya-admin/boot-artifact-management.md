@@ -4,7 +4,7 @@
 
 Ostrya-admin manages the lifecycle, validation, publication, references, and
 collection of the boot artifacts required by Deployments. The baseline
-architecture separates Kernel UKIs, Initramfs PE Addons, and Deployment BLS
+architecture separates Kernel Artifacts, Initramfs Artifacts, and Deployment BLS
 entries.
 
 ## Artifact layers and placement
@@ -14,7 +14,7 @@ The three layers are:
 1. **Kernel Artifact:** a UKI containing the kernel payload.
 2. **Initramfs Artifact:** a PE Addon containing the initramfs payload.
 3. **Deployment Boot Association:** a BLS Type #1 entry associating one
-   Deployment with its selected Kernel UKI and Initramfs Addon.
+   Deployment with its selected Kernel Artifact and Initramfs Addon.
 
 Published artifacts are stored on XBOOTLDR under the owning Sysroot UUID
 namespace:
@@ -33,9 +33,9 @@ Storage; artifact files are not repository objects.
 
 The Ostrya profile is intentionally narrower than UAPI.5:
 
-- Kernel UKI contains exactly `.linux`;
-- Kernel UKI omits `.osrel`, `.uname`, `.initrd`, and `.cmdline`;
-- Initramfs PE Addon contains exactly `.initrd`;
+- Kernel Artifact contains exactly `.linux`;
+- Kernel Artifact omits `.osrel`, `.uname`, `.initrd`, and `.cmdline`;
+- Initramfs Artifact contains exactly `.initrd`;
 - Addon omits `.linux`, `.uname`, `.cmdline`, and other optional sections;
 - BLS carries target `architecture` and per-Deployment kernel parameters through
   `options`;
@@ -51,8 +51,8 @@ kernel/initramfs compatibility evidence, section profile, and signing identity
 or policy. A matching kernel release string or payload digest alone does not
 prove two signed PE files are interchangeable.
 
-Within one Sysroot, multiple Deployments may share a Kernel UKI or Addon when
-complete signed identity and compatibility checks match. Initial policy does not
+Within one Sysroot, multiple Deployments may share a Kernel Artifact or Addon when
+artifact byte identity and compatibility checks match. Initial policy does not
 share artifacts across Sysroot UUID namespaces. Cross-Sysroot deduplication
 would require a global reference protocol and is outside this baseline.
 
@@ -82,7 +82,7 @@ used according to the tested XBOOTLDR durability profile.
 
 ## Sharing and garbage collection
 
-A Deployment references one Kernel UKI and one Initramfs Addon; either artifact
+A Deployment references one Kernel Artifact and one Initramfs Addon; either artifact
 may be referenced by multiple Deployments in the same Sysroot. Removing one
 Deployment releases only its own references. Artifacts remain protected while
 referenced by any inventory record, transaction/recovery record, runtime
