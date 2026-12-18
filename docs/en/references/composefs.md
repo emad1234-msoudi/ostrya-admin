@@ -2,7 +2,7 @@
 
 ## Review record
 
-- **Last reviewed:** 2026-12-14.
+- **Last reviewed:** 2026-12-18.
 - **Version/revision:** Composefs source snapshot
   `ec2573a0f68f548ae91f3e10acc990a08f9122dc` (2026-07-28), with the [pinned
   upstream
