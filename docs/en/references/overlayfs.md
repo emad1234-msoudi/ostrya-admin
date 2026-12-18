@@ -11,8 +11,9 @@
   requirement); “Upper and Lower”; and sections on whiteouts, opaque
   directories, xattrs, copy-up, and feature options.
 - **Claim boundary:** kernel requirements must be checked against the minimum
-  and supported kernel versions selected by the project. The State-level upper/workdir arrangement is Ostrya policy and remains subject
-  to that kernel constraint.
+  and supported kernel versions selected by the project. The State-level
+  upper/workdir arrangement is Ostrya policy and remains subject to that kernel
+  constraint.
 
 ## Source and scope
 
@@ -26,9 +27,8 @@ This reference records OverlayFS properties constraining Ostrya's State-scoped
 
 OverlayFS combines lower and upper directory trees. Its workdir must be an
 empty directory on the same filesystem as upperdir when the overlay is mounted.
-This is a kernel requirement. A
-State-level workdir on a different filesystem from its State-owned `etc/` upperdir is invalid,
-regardless of userspace locking.
+This is a kernel requirement. A State-level workdir on a different filesystem
+from its State-owned `etc/` upperdir is invalid, regardless of userspace locking.
 
 Ostrya uses the owning State's `etc/` directory as upperdir and the same State's
 `.etc-work/` directory as workdir. The physical layout must keep these paths on
