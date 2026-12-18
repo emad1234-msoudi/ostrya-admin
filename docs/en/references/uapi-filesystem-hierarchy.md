@@ -2,7 +2,7 @@
 
 ## Review record
 
-- **Last reviewed:** 2026-12-16.
+- **Last reviewed:** 2026-12-18.
 - **Specification:** UAPI.9 Linux File System Hierarchy, version 0.1 (work in
   progress).
 - **Primary source:** [UAPI.9 current
