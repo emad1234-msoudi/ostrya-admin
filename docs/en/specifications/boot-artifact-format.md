@@ -37,8 +37,11 @@ artifacts have independent identities and may have independent sharing sets.
 ## Kernel Artifact
 
 The Kernel Artifact is the kernel image consumed through the selected Boot
-Manager's BLS `linux` handling. It is not required to be wrapped in a
-project-specific PE/COFF UKI.
+Manager's BLS `linux` handling. Under the UEFI-only Ostrya profile, it must be
+an EFI PE kernel image loadable by the selected Boot Manager, as required by
+UAPI.1. It is **not** required to be wrapped in a project-specific Unified
+Kernel Image (UKI): the conventional kernel remains a separate artifact and the
+initramfs is supplied separately through `initrd`.
 
 Admin's pre-publication validation must establish, to the extent supported by
 the selected kernel format and build metadata:
