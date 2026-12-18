@@ -70,9 +70,9 @@ members and durable boot outcomes. The high-level outcome facts are Prepared
 (the Deployment is ready but has not yet completed a successful boot), Booted
 successfully (it has crossed the Bootup success boundary at least once), and
 Incomplete (an identifiable boot attempt did not reach that boundary). These
-labels do not define a complete mutually exclusive state machine: for example,
-a Deployment may have a prior successful boot and a later incomplete attempt.
-The precedence and history representation remain open under OQ-035.
+labels do not define a complete mutually exclusive state machine: for example, a
+Deployment may have a prior successful boot and a later incomplete attempt. The
+precedence and history representation remain open under OQ-035.
 
 The historical Booted-successfully outcome does not mean that the Deployment is
 running now. Current Booted identity is runtime evidence under `/run/ostrya/`,
