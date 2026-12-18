@@ -2,7 +2,7 @@
 
 ## Review record
 
-- **Last reviewed:** 2026-12-16.
+- **Last reviewed:** 2026-12-18.
 - **Primary implementation evidence:** [bootc PR
   #2573](https://github.com/bootc-dev/bootc/pull/2573), merged 2026-11-11.
 - **Related failure analysis:** [bootc issue
