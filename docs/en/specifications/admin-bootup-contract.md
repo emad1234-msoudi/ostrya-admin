@@ -57,8 +57,7 @@ policy, perform rollback, modify BLS entries, or run GC.
 
 ### External UEFI Boot Manager
 
-The external Boot Manager selects and loads a boot entry, Kernel Artifact, and associated PE
-Addon according to its verified implementation and applicable UAPI contracts. It
+The external Boot Manager selects a BLS Type #1 entry and loads the conventional Kernel and Initramfs artifacts through the `linux` and `initrd` fields according to its verified implementation and applicable UAPI contracts. It
 supplies the effective kernel command line used by bootup.
 
 Its installation, internal configuration, firmware NVRAM management, and updates
