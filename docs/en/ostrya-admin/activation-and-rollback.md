@@ -76,7 +76,7 @@ reverse repository history, rewrite a Commit, or mutate the running root.
 
 The rollback operation uses the same validation and activation safeguards as
 ordinary activation. It must verify that the target Deployment and all required
-repository, Composefs, configuration, Kernel Artifact, Addon, and BLS resources remain
+repository, Composefs, configuration, Kernel Artifact, Initramfs Artifact, and BLS resources remain
 available.
 
 The boot-time component does not need to know that the selected Deployment is a
