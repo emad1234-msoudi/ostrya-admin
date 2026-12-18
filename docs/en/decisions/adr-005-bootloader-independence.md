@@ -15,7 +15,7 @@ Installing, building, updating, replacing, patching, or internally configuring
 the external Boot Manager is outside Ostrya-admin and Ostrya-bootup scope.
 
 Ostrya-admin owns management of project BLS Type #1 entries and associated
-UKI/PE Addon artifact lifecycle. This does not grant authority over Boot Manager
+Kernel/Initramfs artifact lifecycle. This does not grant authority over Boot Manager
 binaries, private configuration, or firmware NVRAM BootOrder. A compatible
 external Boot Manager consumes the published project contract.
 
