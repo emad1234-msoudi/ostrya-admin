@@ -2,7 +2,7 @@
 
 ## Review record
 
-- **Last reviewed:** 2026-12-16.
+- **Last reviewed:** 2026-12-18.
 - **Specification:** UAPI.2 Discoverable Partitions Specification, version 1.0.
 - **Primary source:** [UAPI.2 current
   specification](https://uapi-group.org/specifications/specs/discoverable_partitions_specification/).
@@ -38,8 +38,8 @@ shared XBOOTLDR.
 ## What UAPI.2 does not decide
 
 UAPI.2 does not define Ostrya's Sysroot UUID, per-Sysroot deployment inventory,
-boot-success record, BLS ownership scheme, offline staging, transaction
-protocol, or GC algorithm. These remain project contracts.
+State `deployments.toml` outcome registry, BLS ownership scheme, offline
+staging, transaction protocol, or GC algorithm. These remain project contracts.
 
 Reference: [UAPI.2 Discoverable Partitions
 Specification](https://uapi-group.org/specifications/specs/discoverable_partitions_specification/).
