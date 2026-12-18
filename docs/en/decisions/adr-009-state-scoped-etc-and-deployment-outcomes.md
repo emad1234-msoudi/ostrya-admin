@@ -47,7 +47,8 @@ No persistent `booted = true` field may replace runtime evidence.
 The State registry and the per-Sysroot XBOOTLDR `deployment.toml` boot inventory
 have distinct roles. The registry tracks State Deployment membership/outcome;
 the XBOOTLDR inventory tracks BLS and boot-artifact references used by boot
-publication and GC.
+publication and GC. The current model does not use a separate XBOOTLDR
+`boot-success.toml` record; durable outcomes belong to the State registry.
 
 ## Consequences
 
