@@ -20,7 +20,7 @@ connectivity, application health, and general post-boot system health.
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
 | Booted Deployment  | Deployment from which the current system was assembled.                                                                              | Runtime detection / Ostrya-admin contract          |
 | Default Deployment | Deployment selected by ordinary next-boot policy.                                                                                    | Boot-selection integration / Ostrya-admin          |
-| Durable outcome    | Prepared/not-yet-successful, successfully booted, or incomplete after an identifiable attempt; recorded in State `deployments.toml`. | State registry contract; exact writer/handoff open |
+| Durable outcome    | High-level Prepared, successful-boot, and incomplete-attempt facts in State `deployments.toml`; record semantics remain open. | State registry contract; OQ-035 |
 
 Bootup consumes the identity selected for this attempt. Current Booted identity
 is published at runtime under `/run/ostrya/`; durable outcomes belong to the
