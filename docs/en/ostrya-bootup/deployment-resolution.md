@@ -81,8 +81,9 @@ Deployment ID. Choosing another entry is a separate attempt.
   [Terminology](../architecture/terminology.md#terminology-status).
 
 Bootup resolves the selected identity; it does not decide these policies.
-Persistence and success/failure semantics belong to Ostrya-admin and the Boot
-Contract specification.
+Persistence and success/failure semantics belong to the State registry contract.
+The exact `deployments.toml` schema, writer, and Admin/Bootup handoff remain open
+under OQ-035; this document does not prescribe a registry read/write sequence.
 
 ## Security and failures
 
