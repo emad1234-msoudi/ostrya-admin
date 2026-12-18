@@ -98,7 +98,6 @@ or runtime-validated features.
 ## [ADR-006: Deployment etc Management](decisions/adr-006-etc-management.md)
 ## [ADR-007: Mandatory Shared XBOOTLDR](decisions/adr-007-xbootldr-architecture.md)
 ## [ADR-008: Conventional Kernel and Initramfs Artifacts](decisions/adr-008-conventional-kernel-initramfs.md)
-## [ADR-008: Conventional Kernel and Initramfs Artifacts](decisions/adr-008-conventional-kernel-initramfs.md)
 # [Deferred Proposals](proposals/uki-addon-boot-architecture.md)
 # [Validation](validation/overview.md)
 ## [Requirements Matrix](validation/requirements-matrix.md)
