@@ -16,8 +16,6 @@ architecture has been implemented.
 - [ADR-002: State and var model](adr-002-state-and-var-model.md)
 - [ADR-003: Deployment identity](adr-003-deployment-identity.md)
 - [ADR-005: Bootloader independence](adr-005-bootloader-independence.md)
-- [ADR-006: Deployment etc management](adr-006-etc-management.md) — superseded
-  by ADR-009.
 - [ADR-007: Mandatory shared XBOOTLDR and per-Sysroot
   ownership](adr-007-xbootldr-architecture.md)
 - [ADR-008: Conventional Kernel and Initramfs boot
@@ -28,10 +26,11 @@ architecture has been implemented.
 ## Superseded decisions
 
 - [ADR-004: UKI and PE Addon boot artifact
-  architecture](adr-004-boot-artifact-architecture.md) — retained as the
-  historical accepted decision and superseded by ADR-008. The complete former
-  design is preserved in the [deferred UKI
+  architecture](adr-004-boot-artifact-architecture.md) — superseded by ADR-008;
+  retained for historical rationale and linked to the [deferred UKI
   proposal](../proposals/uki-addon-boot-architecture.md).
+- [ADR-006: Deployment /etc management](adr-006-etc-management.md) — the
+  per-Deployment upper and copy model is superseded by ADR-009.
 
 ## Decision maintenance
 
