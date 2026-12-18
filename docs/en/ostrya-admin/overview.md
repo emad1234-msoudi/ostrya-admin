@@ -34,7 +34,7 @@ Ostrya-admin coordinates three domains:
   identity, activation, retention, boot-entry and boot-artifact references,
   locking, recovery, and system-level garbage collection.
 - **Boot integration** — creation and removal of the project's BLS Type #1
-  entries and management of the project's UKI and PE Addon artifacts. The
+  entries and management of the project's Kernel and Initramfs artifacts. The
   external bootloader itself remains outside project ownership.
 
 Ostrya-bootup is a separate component. It owns the complete project-controlled
@@ -57,7 +57,7 @@ Ostrya-admin is responsible for:
    reboot.
 8. Detecting and protecting the Deployment backing the currently running system.
 9. Coordinating runtime-sensitive administrative operations.
-10. Managing BLS entries and deployment-associated Kernel UKI and Initramfs PE
+10. Managing BLS entries and deployment-associated Kernel Artifact and Initramfs PE
     Addon artifacts.
 11. Providing Sysroot-scoped locking, transaction coordination, and interruption
     recovery.
@@ -152,7 +152,7 @@ detection, pinning, cleanup, and recovery behavior.
 
 The mapping is selective. Ostrya uses a Composefs image as the runtime root,
 independent Deployment IDs, multiple Deployments per Commit, per-Deployment
-`etc/` upper data copied at creation, separate UKI and PE Addon artifacts, and
+`etc/` upper data copied at creation, separate Kernel and Initramfs artifacts, and
 an independent Ostrya-bootup component. OSTree checkout and hardlink assumptions
 must not be imported into this architecture.
 
