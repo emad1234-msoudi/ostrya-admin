@@ -16,10 +16,10 @@ connectivity, application health, and general post-boot system health.
 
 ## Deployment selection terms
 
-| Term               | Meaning                                                                                                                        | Owner                                     |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
-| Booted Deployment  | Deployment from which the current system was assembled.                                                                        | Runtime detection / Ostrya-admin contract |
-| Default Deployment | Deployment selected by ordinary next-boot policy.                                                                              | Boot-selection integration / Ostrya-admin |
+| Term               | Meaning                                                                                                                              | Owner                                              |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| Booted Deployment  | Deployment from which the current system was assembled.                                                                              | Runtime detection / Ostrya-admin contract          |
+| Default Deployment | Deployment selected by ordinary next-boot policy.                                                                                    | Boot-selection integration / Ostrya-admin          |
 | Durable outcome    | Prepared/not-yet-successful, successfully booted, or incomplete after an identifiable attempt; recorded in State `deployments.toml`. | State registry contract; exact writer/handoff open |
 
 Bootup consumes the identity selected for this attempt. Current Booted identity
@@ -85,5 +85,5 @@ performs that update.
 ## Open questions
 
 Exact error enum/codes; log persistence; State registry outcome schema and
-writer/handoff (OQ-035); boot-attempt correlation with the selected Boot Manager;
-automatic retry policy; and diagnostics after unsuccessful transition.
+writer/handoff (OQ-035); boot-attempt correlation with the selected Boot
+Manager; automatic retry policy; and diagnostics after unsuccessful transition.
