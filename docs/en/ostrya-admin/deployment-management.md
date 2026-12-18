@@ -158,11 +158,8 @@ multiple Deployments per Commit and uses a Composefs image rather than an OSTree
 checkout. Its State-shared `etc/` upper is not copied per Deployment and is not
 three-way merged.
 
-Primary references:
-- [OSTree deployment
-  documentation](https://github.com/ostreedev/ostree/blob/main/docs/deployment.md)
-- [OstreeDeployment
-  API](https://ostreedev.github.io/ostree/reference/ostree-ostree-deployment.html)
+See the [canonical libostree reference](../references/libostree.md) for the
+pinned source revision, upstream deployment guide, and public Deployment API.
 
 ## Open questions
 
