@@ -92,7 +92,7 @@ The following questions are partially resolved:
 | OQ-032 | Required BootStore set discovery and synchronization for multi-disk roots.                         | Redundant boot and GC             | Blocker  | Block-device discovery design and multi-disk tests  |
 | OQ-033 | XBOOTLDR VFAT crash-consistency and file/directory synchronization matrix.                         | Transaction safety                | Blocker  | Power-loss and filesystem tests                     |
 | OQ-034 | Per-Sysroot XBOOTLDR `deployment.toml` schema and integrity protection.                            | GC authority                      | Blocker  | Metadata schema and corruption tests                |
-| OQ-035 | State `deployments.toml` schema, reader/validation semantics, and boot-outcome writer/handoff.    | Durable lifecycle record          | High     | Admin/Bootup contract and metadata schema           |
+| OQ-035 | State `deployments.toml` schema, reader/validation semantics, outcome precedence/history, and boot-outcome writer/handoff.    | Durable lifecycle record          | High     | Admin/Bootup contract and metadata schema           |
 
 ## Closure workflow
 
