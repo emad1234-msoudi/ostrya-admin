@@ -135,8 +135,8 @@ Ostrya adopts the State-scoped shared-`var` concept. It deliberately defines
 independent State identity and its own storage contract; the exact OSTree path
 `/ostree/deploy/$stateroot/var` is not prescribed for Ostrya.
 
-Primary reference: [OSTree deployment
-model](https://github.com/ostreedev/ostree/blob/main/docs/deployment.md).
+See the [canonical libostree reference](../references/libostree.md) for the
+upstream stateroot and shared-`var` model.
 
 ## Open questions
 
