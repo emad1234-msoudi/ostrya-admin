@@ -24,8 +24,9 @@ This reference records OverlayFS properties constraining Ostrya's State-scoped
 
 ## Upper and work directories
 
-OverlayFS combines lower and upper directory trees. Its workdir must be a
-directory on the same filesystem as upperdir. This is a kernel requirement. A
+OverlayFS combines lower and upper directory trees. Its workdir must be an
+empty directory on the same filesystem as upperdir when the overlay is mounted.
+This is a kernel requirement. A
 State-level workdir on a different filesystem from its State-owned `etc/` upperdir is invalid,
 regardless of userspace locking.
 
