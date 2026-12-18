@@ -7,9 +7,9 @@ from the selected Deployment's Composefs image. It is not a Deployment switch
 operation; selection and assembly have already occurred.
 
 Do not begin transition until the Deployment, Commit, and image are validated;
-Composefs is mounted; the owning State's `var/` and State-scoped `/etc` overlay are attached;
-runtime/API filesystems are prepared; required mounts are visible in the
-continuing mount namespace; and Physical Storage can be preserved through
+Composefs is mounted; the owning State's `var/` and State-scoped `/etc` overlay
+are attached; runtime/API filesystems are prepared; required mounts are visible
+in the continuing mount namespace; and Physical Storage can be preserved through
 runtime /sysroot.
 
 ## Linux root-transition semantics
@@ -61,10 +61,11 @@ userspace readiness. Later service failures do not retroactively mean root
 assembly failed.
 
 Durable Deployment outcomes belong to the owning State's `deployments.toml`;
-there is no separate XBOOTLDR `boot-success.toml` in the current model. The exact
-registry schema, writer, and Admin/Bootup handoff remain open under OQ-035. A
-failure to persist an outcome must not undo a root transition that already
-succeeded. Do not assume the external Boot Manager interprets the State registry.
+there is no separate XBOOTLDR `boot-success.toml` in the current model. The
+exact registry schema, writer, and Admin/Bootup handoff remain open under
+OQ-035. A failure to persist an outcome must not undo a root transition that
+already succeeded. Do not assume the external Boot Manager interprets the State
+registry.
 
 A failure before/during handoff must not be reported as success. Preserve the
 selected Deployment, failed phase, and underlying error in diagnostics. Never
@@ -73,5 +74,5 @@ silently fall back to another Deployment.
 ## Open questions
 
 Exact transition mechanism; staging/final mountpoints; Physical Storage and
-/sysroot mount graph; mount propagation/namespace; init discovery; and the
-State registry writer/handoff contract (OQ-035).
+/sysroot mount graph; mount propagation/namespace; init discovery; and the State
+registry writer/handoff contract (OQ-035).
