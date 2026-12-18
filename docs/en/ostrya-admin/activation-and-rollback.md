@@ -110,13 +110,8 @@ switching requires reboot. It defines a separate explicit activation operation
 and a BLS/Kernel/Initramfs model that does not grant Admin ownership of the
 bootloader itself.
 
-Primary references:
-- [OSTree deployment
-  API](https://ostreedev.github.io/ostree/reference/ostree-Root-partition-mount-point.html)
-- [OSTree deployment
-  command](https://ostreedev.github.io/ostree/man/ostree-admin-deploy.html)
-- [OSTree deployment
-  documentation](https://github.com/ostreedev/ostree/blob/main/docs/deployment.md)
+See the [canonical libostree reference](../references/libostree.md) for the
+upstream deployment guide, administrative command, and public Sysroot APIs.
 
 ## Open questions
 
