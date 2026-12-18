@@ -41,9 +41,13 @@ OS installations and restricts filename characters to ASCII letters, digits,
 `+`, `-`, `_`, and `.`, with a 1–255 character length.
 
 Entry resource paths are rooted at the filesystem containing the entry.
-Applications must not assume case sensitivity. Ostrya therefore includes Sysroot
-UUID and Deployment ID in its entry names, validates normalized paths, and
-treats case-insensitive collisions as conflicts.
+Applications must not assume case sensitivity. If ESP is separate from `$BOOT`,
+UAPI permits it to contain an additional `loader/entries/` directory and says
+Boot Managers should enumerate both locations; operating systems should publish
+new Type #1 entries only to `$BOOT`. Ostrya therefore publishes only to its
+mandatory XBOOTLDR, while preserving foreign ESP entries. Ostrya includes
+Sysroot UUID and Deployment ID in its entry names, validates normalized paths,
+and treats case-insensitive collisions as conflicts.
 
 ## Conventional Kernel and initrd keys
 
