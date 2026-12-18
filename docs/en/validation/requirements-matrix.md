@@ -52,8 +52,8 @@ Table: Storage and lifecycle traceability {#storage-requirements}
 | STO-010 | OverlayFS upperdir and workdir are on the same filesystem                                       | Bootup / Admin | references/overlayfs.md                                                 | Covered |
 | STO-011 | Supported OS profile defines complete FHS persistent-path mapping into State var                | Bootup         | specifications/storage-layout.md; references/libostree.md               | Covered |
 | STO-012 | Exact directory naming, ID grammar, and complete storage ABI are fixed                          | Admin          | specifications/storage-layout.md; specifications/deployment-identity.md | Open    |
-| STO-013 | State deployments.toml records Deployment membership and durable boot outcomes                  | Admin / Bootup | ostrya-admin/state-management.md; ADR-009; OQ-035                        | Partial |
-| STO-014 | Independent Sysroot clones receive a new UUID; same-Sysroot snapshot restores preserve it         | Admin          | architecture/physical-storage.md; specifications/storage-layout.md      | Covered |
+| STO-013 | State deployments.toml records Deployment membership and durable boot outcomes                  | Admin / Bootup | ostrya-admin/state-management.md; ADR-009; OQ-035                       | Partial |
+| STO-014 | Independent Sysroot clones receive a new UUID; same-Sysroot snapshot restores preserve it       | Admin          | architecture/physical-storage.md; specifications/storage-layout.md      | Covered |
 
 ## Deployment, boot, and safety requirements
 
