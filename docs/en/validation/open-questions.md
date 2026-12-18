@@ -51,9 +51,9 @@ The following earlier questions are resolved at the architectural level:
 | OQ-014 | Exact `boot-success.toml` schema, fsync/durability, and cleanup policy.                        | Recovery and boot assessment      | High     | Admin/Bootup status contract                       |
 | OQ-015 | Exact Prepared/Published/Activated lifecycle states and when BLS is created.                   | Preparation and activation        | High     | Deployment lifecycle contract                      |
 | OQ-016 | Default, Pending, one-time selection, and boot-attempt policy.                                 | Activation and rollback           | Blocker  | Boot Manager integration contract                  |
-| OQ-017 | Version-pinned Boot Manager support for `uki`, `extra .addon.efi`, and command-line behavior.  | Boot interoperability             | Blocker  | Conformance test                                   |
+| OQ-017 | Version-pinned Boot Manager support for `linux`, `initrd`, and command-line behavior.  | Boot interoperability             | Blocker  | Conformance test                                   |
 | OQ-018 | Visor support for the exact BLS profile and selection interface.                               | Candidate loader compatibility    | High     | Source audit and UEFI test                         |
-| OQ-019 | Supported EFI stub versions and PE Addon loading behavior.                                     | Addon loading and Secure Boot     | Blocker  | Pinned stub behavior and tests                     |
+| OQ-019 | Authentication and integrity verification of separate kernel and initramfs artifacts before execution.                                     | Addon loading and Secure Boot     | Blocker  | Pinned stub behavior and tests                     |
 | OQ-020 | Signing trust roots, key custody/rotation/revocation, SBAT, and PCR policy.                    | Boot integrity                    | Blocker  | Threat model and security policy                   |
 | OQ-021 | Ostrya API/runtime baseline and verified repository integration capabilities.                  | Rust integration                  | High     | Pinned dependency and integration tests            |
 | OQ-022 | How Admin references protect Commits/images from Ostrya pruning.                               | Repository data safety            | Blocker  | Verified Ostrya retention API and prune tests      |
@@ -71,11 +71,7 @@ The following earlier questions are resolved at the architectural level:
 
 ## Known interoperability finding: Visor
 
-The public Visor README describes direct UKI boot and BLS/OSTree deployment
-discovery. Its public boot configuration example lists fields including title,
-version, linux, efi, initrd, options, program, machine-id, architecture, and
-sort-key. That does not establish support for UAPI Type #1 `uki` or
-`extra .addon.efi`.
+The public Visor README describes direct UKI boot and BLS/OSTree deployment discovery. Its public boot configuration example lists fields including title, version, linux, efi, initrd, options, program, machine-id, architecture, and sort-key. This is not sufficient to establish support for Ostrya's complete conventional Type #1 `linux` + `initrd` profile, path rules, effective command line, and selection interface.
 
 Visor remains a possible future candidate, not a declared conformant Boot
 Manager, until its parser and runtime behavior pass the exact project profile.
