@@ -55,8 +55,3 @@ Ostrya remains Boot Manager-independent. The bootc PR is implementation evidence
 for the systemd-boot path only; the chosen Boot Manager must pass Ostrya's own
 version-pinned conformance tests.
 
-## Related upstream note
-
-The previously mentioned bootc issue/PR number 61 is not the XBOOTLDR
-implementation. The directly relevant merged change is PR #2573; the multi-disk
-GC failure analysis is issue #2653.
