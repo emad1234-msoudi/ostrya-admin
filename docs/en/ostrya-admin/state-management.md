@@ -66,21 +66,23 @@ administrative action.
 ## Deployment registry
 
 The State's `deployments.toml` is the persistent registry of its Deployment
-members and durable boot outcomes. The conceptual outcomes are Prepared (the
-Deployment is ready but has not yet completed a successful boot), Booted
+members and durable boot outcomes. The high-level outcome facts are Prepared
+(the Deployment is ready but has not yet completed a successful boot), Booted
 successfully (it has crossed the Bootup success boundary at least once), and
-Incomplete (the most recent identifiable boot attempt failed before that
-boundary).
+Incomplete (an identifiable boot attempt did not reach that boundary). These
+labels do not define a complete mutually exclusive state machine: for example,
+a Deployment may have a prior successful boot and a later incomplete attempt.
+The precedence and history representation remain open under OQ-035.
 
 The historical Booted-successfully outcome does not mean that the Deployment is
 running now. Current Booted identity is runtime evidence under `/run/ostrya/`,
 published by Bootup after successful root transition. The registry must not
 contain a mutable current `booted = true` assertion.
 
-Ostrya-admin owns Deployment membership and normal lifecycle changes. Bootup may
-update only the boot-outcome information defined by the Admin/Bootup contract.
-The exact TOML schema, versioning, and publication mechanics remain in the
-metadata and transaction specifications.
+Ostrya-admin owns the architectural lifecycle of Deployment membership. Whether
+Bootup writes outcome information directly or reports it to Ostrya-admin for
+publication is not decided. The exact TOML schema, reader/validation semantics,
+writer, versioning, and Admin/Bootup handoff remain open under OQ-035.
 
 This State registry is distinct from the per-Sysroot XBOOTLDR `deployment.toml`
 boot inventory, which maps Deployment IDs to BLS entries and boot-artifact
