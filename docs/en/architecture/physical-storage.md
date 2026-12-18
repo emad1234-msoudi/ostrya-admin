@@ -51,8 +51,10 @@ or Commit checksum.
 
 The Physical Storage filesystem UUID, GPT partition PARTUUID, and optional Btrfs
 subvolume locator identify where the Sysroot is physically stored. They are
-locators, not replacements for the logical Sysroot UUID. A Btrfs subvolume may
-be used, but correctness must not depend on Btrfs-only features.
+locators, not replacements for the logical Sysroot UUID. An independent clone
+receives a new Sysroot UUID; a snapshot restore of the same logical Sysroot
+preserves its UUID. A Btrfs subvolume may be used, but correctness must not
+depend on Btrfs-only features.
 
 ## Relationship to ESP, XBOOTLDR, and $BOOT
 
