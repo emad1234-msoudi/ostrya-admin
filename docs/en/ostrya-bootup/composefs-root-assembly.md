@@ -42,9 +42,9 @@ must remain explicit.
 
 ## Mutable boundaries and mount visibility
 
-Composefs supplies the immutable OS base. The State-scoped etc overlay supplies
-Deployment-specific configuration. State var supplies persistent variable data
-shared among Deployments in that State.
+Composefs supplies the immutable OS base. The State-scoped `/etc` overlay
+supplies mutable configuration shared by Deployments in that State. The same
+State's `var/` supplies persistent variable data shared among those Deployments.
 
 Exact read-only status, mount flags, and other writable paths belong to
 storage/security specifications. All mounts required by the final system must be
