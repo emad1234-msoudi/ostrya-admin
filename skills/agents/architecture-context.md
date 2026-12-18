@@ -81,7 +81,7 @@ The shared XBOOTLDR contains:
 - one `ostrya/<sysroot-uuid>/deployment.toml` authoritative boot inventory per
   Sysroot;
 - one `boot-success.toml` historical success record per Sysroot;
-- that Sysroot's Kernel UKI and Initramfs PE Addon artifacts.
+- that Sysroot's conventional Kernel and Initramfs artifacts.
 
 The primary Ostrya repository remains on Physical Storage under
 `ostrya/repo/`; it is never placed on XBOOTLDR. The initial XBOOTLDR profile
@@ -90,7 +90,7 @@ is VFAT and must not be assumed to provide POSIX repository semantics.
 ## 4. Boot inventory and runtime status
 
 The XBOOTLDR per-Sysroot `deployment.toml` maps Deployment IDs to exact BLS
-entry filenames and Kernel UKI/Initramfs PE Addon identities and paths. It is
+entry filenames and Kernel Artifact/Initramfs Artifact identities and paths. It is
 the primary boot-resource reference source for GC. GC validates listed BLS
 entries but does not scan BLS to discover authoritative Deployments. Unknown
 or foreign entries are preserved.
@@ -119,17 +119,19 @@ reference the same Ostrya Commit.
 
 ## 6. Boot artifacts and transactions
 
-The minimal project profile has:
-- Kernel UKI with exactly `.linux`;
-- Initramfs PE Addon with exactly `.initrd`;
-- BLS Type #1 entry using `uki` and `extra *.addon.efi`;
-- target architecture and per-Deployment kernel parameters in BLS
-  `architecture` and `options`;
-- Admin signing of both finalized PE artifacts before publication.
+The current baseline has three layers:
+- conventional Kernel Artifact referenced through BLS `linux`;
+- conventional Initramfs Artifact referenced through BLS `initrd`;
+- Deployment-specific BLS Type #1 entry with `architecture` and `options`.
 
-A Kernel UKI is technically a PE UEFI executable and may be invoked
-independently; the Ostrya contract requires its companion Addon for the
-initramfs payload.
+Kernel and Initramfs artifacts have independent identities and may be shared
+independently by Deployments in the same Sysroot when byte identity and
+compatibility permit. Their authentication before execution is an unresolved
+security requirement; raw files do not inherit UKI/PE Addon signature coverage.
+
+The former Kernel UKI + PE Addon design is retained in
+`docs/en/proposals/uki-addon-boot-architecture.md` as a deferred historical
+proposal, not planned for current development.
 
 Offline preparation may build/cache artifacts under Physical Storage
 `ostrya/boot-staging/`. It must not write into the unmounted `boot/`

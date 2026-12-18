@@ -64,7 +64,7 @@ The following are architectural constraints, not missing parity:
 - Deployment identity is independent of Commit identity.
 - A State owns one independent var shared only within that State.
 - Each Deployment has an independent etc upper copied at creation.
-- Kernel UKI and Initramfs PE Addon are separate artifacts.
+- Conventional Kernel and Initramfs are independently identified artifacts.
 - Ostrya-bootup owns boot-time resolution and root assembly.
 - The external Boot Manager remains outside the Admin/Bootup ownership boundary.
 

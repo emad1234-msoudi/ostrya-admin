@@ -95,7 +95,7 @@ belong to Ostrya.
 **Boot artifact**
 
 A deployment-associated artifact required by the boot architecture, such as a
-Kernel UKI or an Initramfs PE Addon. Artifacts may be shared by multiple
+Kernel Artifact or an Initramfs Artifact. Artifacts may be shared by multiple
 deployments when their identity and compatibility rules permit it.
 
 **Boot entry**

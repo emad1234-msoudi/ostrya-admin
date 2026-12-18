@@ -6,8 +6,8 @@
 
 ## Context
 
-Ostrya needs a deterministic location for BLS Type #1 entries, Kernel UKIs,
-Initramfs PE Addons, and boot metadata. It must support more than one Linux
+Ostrya needs a deterministic location for BLS Type #1 entries, Kernel Artifacts,
+Initramfs Artifacts, and boot metadata. It must support more than one Linux
 installation on a disk without overwriting another installation's boot resources
 or allowing GC to delete resources still needed by another boot path. The design
 must also support offline Deployment preparation.
@@ -27,7 +27,7 @@ must also support offline Deployment preparation.
    whose filenames include Sysroot UUID and Deployment ID.
 6. Each Sysroot namespace contains `deployment.toml` (the authoritative
    per-Sysroot boot inventory), `boot-success.toml` (durable historical
-   success), and its Kernel UKI/Initramfs PE Addon artifacts.
+   success), and its Kernel/Initramfs artifacts.
 7. The main Ostrya repository remains on that Sysroot's Physical Storage under
    `ostrya/repo/`; it is not placed on XBOOTLDR.
 8. Physical Storage contains a real `boot/` mount-point directory. XBOOTLDR is
@@ -67,7 +67,7 @@ UUID lifecycle rules, a per-Sysroot inventory schema, cross-Sysroot BootStore
 coordination, multi-disk synchronization, and careful VFAT durability testing.
 
 The exact TOML schemas, lock primitive, artifact IDs, command-line grammar,
-signing policy, and Boot Manager conformance remain separate specification work.
+artifact authentication policy, and Boot Manager conformance remain separate specification work.
 
 ## References
 

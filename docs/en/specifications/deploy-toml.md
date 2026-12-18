@@ -43,7 +43,7 @@ to the same Commit.
 
 OS information is descriptive metadata. It must not override the repository
 Commit identity or substitute for validating content. Kernel metadata is not
-proof that a UKI or PE Addon is valid; artifact validation is performed against
+proof that a Kernel or Initramfs artifact is valid; artifact validation is performed against
 the actual artifact.
 
 ## Required validation
@@ -136,6 +136,6 @@ Commit reference.
 - Whether State identity is explicit or derived from a validated parent.
 - Canonical Commit checksum serialization and accepted algorithms.
 - Exact `os-release` fields and kernel metadata fields.
-- Location of UKI and PE Addon references.
+- Location of conventional Kernel and Initramfs artifact references.
 - Atomic publication, fsync, and interrupted-update recovery.
 - Metadata integrity/authenticity policy.

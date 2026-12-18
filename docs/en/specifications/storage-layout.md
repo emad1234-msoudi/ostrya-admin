@@ -127,11 +127,10 @@ use the UAPI filename character set and length constraints.
 Each `ostrya/<sysroot-uuid>/` namespace is owned by exactly one Sysroot. Its
 `deployment.toml` is that Sysroot's authoritative boot inventory; its
 `boot-success.toml` stores durable last-success information; `artifacts/`
-contains the Kernel UKI and Initramfs PE Addon files referenced by its entries.
+contains the Kernel and Initramfs files referenced by its entries.
 
 Initial policy forbids artifact sharing across Sysroot UUID namespaces.
-Deployments within one Sysroot may share an artifact only when complete signed
-identity, architecture, compatibility evidence, and signing policy permit it.
+Deployments within one Sysroot may share an artifact only when artifact byte identity, architecture, compatibility evidence, and the applicable integrity policy permit it.
 The main Ostrya repository is never moved into XBOOTLDR.
 
 ## 5. deployment.toml: per-Sysroot boot inventory
@@ -145,9 +144,8 @@ Ostrya-admin boot-artifact GC. At minimum, its future schema must represent:
 - Deployment ID and owning State ID;
 - referenced Commit identity;
 - the exact BLS entry filename associated with the Deployment;
-- exact Kernel UKI and Initramfs PE Addon artifact IDs and paths;
-- architecture, compatibility identity, content digests, and signature/policy
-  identity needed to validate those resources;
+- exact Kernel and Initramfs artifact IDs and paths;
+- architecture, kernel/build identity, compatibility evidence, content digests, and applicable integrity-policy metadata;
 - publication/transaction generation or equivalent consistency information.
 
 The file is not a copy of the BLS directory and is not a mutable runtime status
@@ -188,7 +186,7 @@ The Physical Storage `boot/` mount point exists in both modes.
 and its identity is validated. Admin may publish boot resources to it.
 
 **Detached/offline mode:** XBOOTLDR is not mounted. Admin may create and prepare
-the Deployment and build/sign/cache UKI and Addon files under Physical Storage
+the Deployment and build/cache Kernel and initramfs files under Physical Storage
 `ostrya/boot-staging/`. It MUST NOT write to the unmounted `boot/` directory.
 The Deployment is prepared but not boot-published and cannot be selected for
 boot.
@@ -209,9 +207,10 @@ For each required BootStore, publication proceeds in this order:
 
 1. Acquire the short-lived BootStore coordination lock, then the Sysroot lock.
 2. Validate the mounted XBOOTLDR identity and the Sysroot namespace.
-3. Build or reuse kernel/initramfs inputs and artifacts in Physical Storage
-   staging; validate PE structure, sections, architecture, compatibility, and
-   signatures.
+3. Build or reuse conventional kernel/initramfs files in Physical Storage
+   staging; validate regular-file type, safe paths, supported formats,
+   architecture, compatibility evidence, and content digests. Cryptographic
+   authentication is governed by the separate security contract.
 4. Copy artifacts to unique temporary files on the target XBOOTLDR.
 5. Flush and read back/verify the copied bytes according to the tested
    filesystem durability protocol.
@@ -278,11 +277,8 @@ choices. Repository locking remains owned by Ostrya.
   constraints.
 - Apply UAPI mount restrictions (`nodev`, `nosuid`, `noexec`, `nosymfollow`)
   where compatible with the verified Boot Manager and Linux access model.
-- Validate PE/COFF structure, target architecture, exact project sections,
-  digest, and signature before publication.
-- Secure Boot signatures on PE files do not authenticate mutable BLS text or its
-  `options`; the BLS command-line trust model remains a separate security
-  requirement.
+- Validate regular-file type, safe paths, supported formats, target architecture, compatibility evidence, and content digests before publication. Cryptographic authentication is a separate unresolved requirement for the raw-artifact baseline.
+- Authentication of the separately stored kernel and initramfs, BLS text, and `options` requires a separately defined trust chain. A digest in mutable inventory is not proof of authenticity.
 - A Sysroot may delete only resources whose ownership it positively proves.
 
 ## 12. Multi-disk behavior
@@ -302,7 +298,7 @@ must report degraded boot redundancy and require repair/synchronization.
 The following details are not settled by the architecture: exact Sysroot UUID
 generation and clone/restore rules; State/Deployment path grammar; exact
 `deployment.toml`, `boot-success.toml`, and transaction journal schemas;
-artifact IDs and canonical filenames; signing/key lifecycle; kernel command-line
+artifact IDs and canonical filenames; artifact-authentication/key lifecycle; kernel command-line
 grammar and BLS options integrity; exact lock primitive; VFAT fsync/rename/crash
 matrix; multi-disk discovery and synchronization implementation; and tested Boot
 Manager versions.

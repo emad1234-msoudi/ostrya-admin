@@ -61,7 +61,7 @@ to runtime protection metadata.
 BootStore-exclusive coordination is required for:
 - publishing or replacing BLS entries;
 - publishing or removing per-Sysroot boot inventory records;
-- publishing or deleting UKI/Addon files;
+- publishing or deleting conventional Kernel/Initramfs artifact files;
 - synchronizing required multi-disk BootStore copies;
 - boot-artifact GC and reconciliation.
 

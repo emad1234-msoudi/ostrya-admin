@@ -71,7 +71,7 @@ result, and report live resource protections.
 
 ### Boot integration
 
-Operations to manage project BLS entries and UKI/PE Addon artifacts without
+Operations to manage project BLS entries and conventional Kernel/Initramfs artifacts without
 exposing bootloader-private configuration management.
 
 ### Maintenance and recovery
@@ -109,7 +109,7 @@ The API must distinguish at least:
 - lock contention or lock acquisition failure;
 - repository transfer or verification failure;
 - Composefs image resolution failure;
-- artifact validation or signing failure;
+- artifact validation or integrity-verification failure;
 - BLS parsing or publication failure;
 - interrupted transaction requiring recovery;
 - unsupported bootloader integration capability;
