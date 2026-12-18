@@ -210,7 +210,8 @@ outcome. Its conceptual outcome distinguishes:
   Bootup success boundary.
 
 The State registry's durable outcomes are an accepted architectural requirement,
-but the exact schema, writer, and Admin/Bootup handoff are not yet specified.
+but the exact schema, reader/validation semantics, writer, and Admin/Bootup
+handoff are not yet specified.
 This document therefore does not assign registry updates to Bootup or Admin. An
 attempt that fails before State discovery cannot update a State registry and
 remains a boot diagnostic; the treatment of later failures is part of OQ-035.
