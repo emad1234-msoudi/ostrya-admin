@@ -67,7 +67,7 @@ UUID lifecycle rules, a per-Sysroot inventory schema, cross-Sysroot BootStore
 coordination, multi-disk synchronization, and careful VFAT durability testing.
 
 The exact TOML schemas, lock primitive, artifact IDs, command-line grammar,
-signing policy, and Boot Manager conformance remain separate specification work.
+artifact authentication policy, and Boot Manager conformance remain separate specification work.
 
 ## References
 
