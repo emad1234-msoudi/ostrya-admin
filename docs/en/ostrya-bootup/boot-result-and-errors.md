@@ -7,24 +7,27 @@ root-assembly operations have completed and the root transition to the selected
 Composefs root has succeeded.
 
 The boundary includes Deployment/State resolution, Commit/image resolution,
-Composefs mount and validation, State var attachment, Deployment etc overlay
-using State .etc-work, runtime/API mount preparation, Physical Storage
-visibility through the intended runtime path, and root transition.
+Composefs mount and validation, State var attachment, State etc overlay using
+State .etc-work, runtime/API mount preparation, Physical Storage visibility
+through the intended runtime path, and root transition.
 
 It excludes successful startup of every service, graphical login, network
 connectivity, application health, and general post-boot system health.
 
 ## Deployment selection terms
 
-| Term               | Meaning                                                                                       | Owner                                     |
-| ------------------ | --------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| Booted Deployment  | Deployment from which the current system was assembled.                                       | Runtime detection / Ostrya-admin contract |
-| Default Deployment | Deployment selected by ordinary next-boot policy.                                             | Boot-selection integration / Ostrya-admin |
-| Pending Deployment | Deployment designated by a pending/test-activation policy; exact semantics remain unresolved. | Ostrya-admin lifecycle policy             |
+| Term               | Meaning                                                                                                                        | Owner                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| Booted Deployment  | Deployment from which the current system was assembled.                                                                        | Runtime detection / Ostrya-admin contract |
+| Default Deployment | Deployment selected by ordinary next-boot policy.                                                                              | Boot-selection integration / Ostrya-admin |
+| Durable outcome    | Prepared/not-yet-successful, successfully booted, or incomplete after an identifiable attempt; recorded in State `deployments.toml`. | State registry contract; exact writer/handoff open |
+| Durable outcome    | Ready/not-yet-booted, successfully booted/used, or incomplete after a failed boot attempt; stored in State `deployments.toml`. | State registry / Admin-Bootup contract    |
 
-Bootup consumes the identity selected for this attempt. It does not decide
-Default or Pending policy or implement rollback. See the shared [Terminology and
-Status Model](../architecture/terminology.md#terminology-status).
+Bootup consumes the identity selected for this attempt. Current Booted identity
+is published at runtime under `/run/ostrya/`; durable outcomes belong to the
+State registry. The exact registry schema, writer, and Admin/Bootup handoff
+remain open under OQ-035. See the shared [Terminology and Status
+Model](../architecture/terminology.md#terminology-status).
 
 ## Error principles and domains
 
@@ -75,12 +78,13 @@ material.
 need a separate policy and must not make success ambiguous.
 
 An attempt may be In progress, Failed before successful transition, or Succeeded
-after root transition. Any durable record must be atomic and bound to the exact
-Deployment and boot attempt; stale records must not be mistaken for current
-evidence.
+after root transition. Any eventual durable outcome update must be atomic and
+bound to the exact Deployment and boot attempt; stale records must not be
+mistaken for current evidence. This document does not prescribe which component
+performs that update.
 
 ## Open questions
 
-Exact error enum/codes; log persistence; need for a durable success marker; its
-writer/consumer; boot-attempt correlation with Visor/another manager; automatic
-retry policy; and diagnostics after unsuccessful transition.
+Exact error enum/codes; log persistence; State registry outcome schema and
+writer/handoff (OQ-035); boot-attempt correlation with the selected Boot Manager;
+automatic retry policy; and diagnostics after unsuccessful transition.
