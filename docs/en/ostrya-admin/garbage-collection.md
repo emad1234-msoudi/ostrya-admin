@@ -16,7 +16,8 @@ GC must preserve every resource required by:
 - active or recoverable administrative transactions;
 - Bootup's active boot/resource-protection lease;
 - required BootStore copies in a multi-disk installation;
-- another Deployment sharing a Commit, Composefs image, Kernel Artifact, or Initramfs Artifact.
+- another Deployment sharing a Commit, Composefs image, Kernel Artifact, or
+  Initramfs Artifact.
 
 The Booted Deployment and next-boot Deployment are separate roots. Current
 Booted identity is runtime evidence under `/run/ostrya/`, not a mutable field in
@@ -26,7 +27,8 @@ persistent Deployment metadata.
 
 For each Sysroot, XBOOTLDR contains `ostrya/<sysroot-uuid>/deployment.toml`.
 This per-Sysroot inventory is the primary authoritative mapping from Deployment
-IDs to BLS entry filenames and exact Kernel Artifact/Initramfs Artifact references.
+IDs to BLS entry filenames and exact Kernel Artifact/Initramfs Artifact
+references.
 
 GC MUST load and validate this inventory before inspecting BLS. It MUST NOT scan
 BLS files to discover the authoritative Deployment set. For every inventory
@@ -43,8 +45,9 @@ Sysroot UUID namespace.
 
 The conceptual graph includes:
 - Sysroot → State;
-- State → its single `var/`, `.etc-work/`, and Deployments;
-- Deployment → Commit and private `etc/` upper;
+- State → its single `var/`, `etc/`, `.etc-work/`, `deployments.toml`, and
+  Deployments;
+- Deployment → Commit and its `deploy.toml` metadata;
 - Deployment → per-Sysroot inventory record;
 - inventory record → BLS entry, Kernel Artifact, and Initramfs Artifact;
 - transaction/recovery record → staged and published resources;

@@ -20,8 +20,8 @@
 Primary source: [Linux kernel OverlayFS
 documentation](https://docs.kernel.org/filesystems/overlayfs.html).
 
-This reference records OverlayFS properties constraining Ostrya's
-Deployment-specific /etc design.
+This reference records OverlayFS properties constraining Ostrya's State-scoped
+`/etc` design.
 
 ## Upper and work directories
 
@@ -30,9 +30,9 @@ directory on the same filesystem as upperdir. This is a kernel requirement. A
 State-level workdir on a different filesystem from a Deployment's etc upper is
 invalid, regardless of userspace locking.
 
-Ostrya uses the Deployment's etc directory as upperdir and the owning State's
-.etc-work directory as workdir. The physical layout must keep these paths on the
-same filesystem.
+Ostrya uses the owning State's `etc/` directory as upperdir and the same State's
+`.etc-work/` directory as workdir. The physical layout must keep these paths on
+the same filesystem.
 
 ## Concurrency and lifecycle
 
@@ -42,10 +42,11 @@ exclusive use and prevent cleanup while the overlay is active.
 
 The exact behavior of OverlayFS whiteouts, opaque directories, xattrs, copy-up,
 metacopy, and kernel-version-specific features must be reviewed when defining
-the Deployment etc-copy algorithm. A normal recursive copy must not be assumed
-to preserve all upper-layer semantics.
+the State `etc/` initialization or migration path. A normal recursive copy must
+not be assumed to preserve all upper-layer semantics when data is imported.
 
 ## What this source does not decide
 
-OverlayFS does not choose Ostrya's State path, etc copy source, Deployment
-identity, transaction journal, or GC policy. Those are project-specific.
+OverlayFS does not choose Ostrya's State path, State `etc/` lifecycle,
+Deployment identity, transaction journal, or GC policy. Those are
+project-specific.

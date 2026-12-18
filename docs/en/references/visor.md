@@ -9,7 +9,9 @@
   and [pinned boot.conf
   example](https://github.com/IO-ZetZor/Visor-BootManager/blob/2b03e996a10ff9e82cd58feb094fa1b1376d3679/boot.conf.example).
 - **Claim boundary:** documented capabilities are preliminary upstream evidence.
-  Direct-UKI testing is owner-reported; support for Ostrya's current conventional Type #1 `linux` + `initrd` profile and selection interface is not established.
+  Direct-UKI testing is owner-reported; support for Ostrya's current
+  conventional Type #1 `linux` + `initrd` profile and selection interface is not
+  established.
 
 ## Candidate status
 
@@ -24,7 +26,10 @@ applications, and discovering BLS/OSTree deployments. The public
 `boot.conf.example` lists fields such as title, version, linux, efi, initrd,
 options, program, machine-id, architecture, and sort-key.
 
-That example does not establish support for Ostrya's complete conventional Type #1 `linux` + `initrd` profile, its path rules, effective command line, or selection interface. Direct UKI launch is historical research and does not prove compatibility with the current profile.
+That example does not establish support for Ostrya's complete conventional Type
+#1 `linux` + `initrd` profile, its path rules, effective command line, or
+selection interface. Direct UKI launch is historical research and does not prove
+compatibility with the current profile.
 
 ## Ostrya compatibility requirements
 
@@ -34,7 +39,8 @@ UEFI test must demonstrate:
 - loading the conventional kernel and initramfs formats from XBOOTLDR;
 - correct effective `options` command line;
 - architecture filtering and path resolution on XBOOTLDR;
-- the effective authentication/integrity path for the separately stored Kernel and Initramfs, once the project's trust policy is defined;
+- the effective authentication/integrity path for the separately stored Kernel
+  and Initramfs, once the project's trust policy is defined;
 - required next-boot and one-time selection integration without private
   configuration changes.
 

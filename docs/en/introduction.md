@@ -42,8 +42,8 @@ problems:
   Deployments instead of leaving each caller to invent its own lifecycle.
 - **Safe upgrades and rollback:** separate preparing a Deployment from
   activating it for the next boot, and protect the running and retained systems.
-- **Persistent and mutable data:** define how State-scoped `var/` and
-  Deployment-specific `etc/` coexist with an immutable Composefs root.
+- **Persistent and mutable data:** define how State-scoped `var/` and `etc/`
+  coexist with an immutable Composefs root.
 - **Boot integration:** manage the project's UAPI Boot Loader Specification
   (BLS) Type #1 entries and associated boot artifacts without taking ownership
   of the external Boot Manager.

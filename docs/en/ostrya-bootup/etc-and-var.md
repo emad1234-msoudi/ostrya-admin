@@ -2,34 +2,43 @@
 
 ## Purpose and State var
 
-The model separates State-scoped persistent var from Deployment-scoped etc
-configuration.
+The State owns both persistent `var/` and persistent `etc/` shared by its
+Deployments.
 
-Each State owns exactly one persistent var area. Deployments in that State share
-it; different States never share it; no Deployment gets its own var. Bootup
-resolves it only after validating Deployment membership and attaches it at the
-mountpoint defined by the filesystem-layout specification.
+Each State owns exactly one persistent `var/` and one persistent `etc/` upper.
+Deployments in that State share both; different States never share them; no
+Deployment gets its own `var/` or `etc/`. Bootup resolves it only after
+validating Deployment membership and attaches it at the mountpoint defined by
+the filesystem-layout specification.
 
-The exact mapping of /var, /home, /root, /opt, and their subdirectories remains
-a specification topic.
+The supported profile follows the OSTree-adapting FHS mapping:
 
-## Deployment-specific etc
+- `/home` → `/var/home` (a real directory inside the State's `var/`);
+- `/root` → `/var/roothome`;
+- `/opt` → `/var/opt`;
+- `/srv` → `/var/srv`;
+- `/usr/local` → `/var/usrlocal`;
+- `/mnt` → `/var/mnt`;
+- `/tmp` → `/sysroot/tmp` (transient and outside State `var/`).
 
-Each Deployment owns its own etc upper. The lower configuration tree is usr/etc
-from the selected Composefs image. The merged etc view uses OverlayFS with:
+The Commit's `/var` directory is empty. The OS image's boot-time directory
+population mechanism creates the target directories inside the owning State's
+`var/`; they are not seeded from Commit `/var`. `/var/home` must not be a
+symlink to global `/sysroot/home`, because that would defeat State isolation.
+Bootup must also ensure the transient `/sysroot/tmp` target exists before the
+root transition; its backing and cleanup policy remain separate from State
+`var/` persistence. See [Storage
+Layout](../specifications/storage-layout.md#state-var-and-fhs-path-mapping) and
+the [libostree reference](../references/libostree.md).
 
-- **lowerdir** — usr/etc from the selected image;
-- **upperdir** — the selected Deployment's persistent etc directory;
-- **workdir** — the owning State's .etc-work directory.
+## State-scoped etc
 
-Ostrya-admin copies the selected source Deployment's etc upper when creating a
-new Deployment. Bootup only mounts the prepared upper; it does not copy it or
-perform a three-way merge.
-
-Copying must preserve OverlayFS semantics, including whiteouts, opaque
-directories, ownership, permissions, xattrs, ACLs, and relevant security labels.
-Plain recursive copying must not be assumed sufficient. Atomic publication and
-crash recovery belong to Ostrya-admin specifications.
+Each State owns one persistent `etc/` upper shared by all Deployments. The
+selected Composefs image supplies `/usr/etc` as lower; the State's `etc/` is the
+upper and `.etc-work/` is the workdir. Deployment creation does not copy or fork
+an upper. A Deployment switch changes the image lower but preserves the State
+upper. Rollback changes Root/Commit only and does not roll back `/etc` or
+`/var`. No three-way merge is performed.
 
 ## Confirmed State-level .etc-work decision
 
@@ -44,14 +53,14 @@ Illustrative structure:
 state/
 └── <state-id>/
     ├── var/
+    ├── etc/
     ├── .etc-work/
+    ├── deployments.toml
     └── deployments/
         ├── <deployment-a>/
-        │   ├── deploy.toml
-        │   └── etc/
+        │   └── deploy.toml
         └── <deployment-b>/
-            ├── deploy.toml
-            └── etc/
+            └── deploy.toml
 ~~~
 
 This is an architectural illustration, not the final Storage Layout ABI. The
@@ -60,10 +69,9 @@ exact nesting and names of State/Deployment directories remain TBD.
 ## OverlayFS constraints
 
 The Linux kernel OverlayFS documentation requires workdir to be on the same
-filesystem as upperdir. Therefore, putting .etc-work under a State is not
-sufficient if a Deployment's etc upper resides on another filesystem. The
-Storage Layout contract must guarantee same-filesystem placement for every
-supported State/Deployment arrangement.
+filesystem as upperdir. The State's `etc/` upper and `.etc-work/` must therefore
+reside on the same filesystem. The Storage Layout contract must guarantee
+same-filesystem placement for every supported State/Deployment arrangement.
 
 The workdir must also be a real, empty directory when the OverlayFS mount is
 created, must be suitable for OverlayFS, and must not be concurrently assigned
@@ -104,14 +112,13 @@ Hierarchy](https://uapi-group.org/specifications/specs/linux_file_system_hierarc
 
 ## Failure conditions
 
-Fail if State var cannot be attached, Deployment etc upper is missing or
-invalid, .etc-work is missing/unwritable/on another filesystem/already in use,
-OverlayFS rejects the combination, or merged etc validation fails. Never fall
-back to another State or Deployment.
+Fail if State `var/` or `etc/` cannot be attached, the State `etc/` upper is
+missing or invalid, `.etc-work/` is missing, unwritable, on another filesystem,
+or already in use, OverlayFS rejects the combination, or merged etc validation
+fails. Never fall back to another State or Deployment.
 
 ## Open questions
 
-Final State/Deployment paths; var mountpoint mapping; required OverlayFS
-features; enforcement of same-filesystem placement; when .etc-work is created;
-safe stale-work recovery; offline/runtime locking; and GC protection of the
-workdir.
+Final State/Deployment paths; required OverlayFS features; enforcement of
+same-filesystem placement; when .etc-work is created; safe stale-work recovery;
+offline/runtime locking; and GC protection of the workdir.

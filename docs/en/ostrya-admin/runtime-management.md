@@ -52,10 +52,10 @@ the shared Admin/Bootup contract and Package 3.
 When the current Sysroot is booted, Ostrya-admin must protect all resources
 required by the running system. At minimum, the protected set includes:
 
-- the booted Deployment metadata and private `etc/` upper;
+- the booted Deployment metadata and its owning State's shared `etc/` upper;
 - the Commit and all repository objects required to resolve its image;
 - the Composefs image and related repository attachments;
-- the State's persistent `var/` data;
+- the State's persistent `var/` and `etc/` data;
 - the Kernel and Initramfs used for the boot;
 - the BLS entry and any boot metadata needed to preserve the valid boot path;
 - resources referenced by active transactions or recovery records.
@@ -129,8 +129,9 @@ Primary references:
 ## Open questions
 
 - What runtime record does Bootup publish, and where is it stored?
-- Is boot-success evidence durable across the full boot, or is a separate
-  persistent last-boot result needed?
+- What exact durable boot-outcome fields and update protocol are required in the
+  State's `deployments.toml`, separately from current runtime Booted identity
+  under `/run/ostrya/`?
 - How does Admin distinguish a stale record from one belonging to the current
   boot instance?
 - Which online operations are allowed without a private mount namespace?

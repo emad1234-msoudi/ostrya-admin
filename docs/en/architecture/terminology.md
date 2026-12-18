@@ -23,14 +23,16 @@ powered-off storage layout.
 **State**
 
 An independent operating-system installation context. A State owns its
-Deployment collection, one persistent `var/` shared by those Deployments, and
-one `.etc-work/` directory reserved for its active `/etc` OverlayFS mount.
+Deployment collection, one persistent `var/`, one persistent `etc/` OverlayFS
+upper shared by those Deployments, one `.etc-work/` directory for its active
+`/etc` OverlayFS mount, and a `deployments.toml` registry.
 
 **Deployment**
 
 An independently identified installation record belonging to one State,
 referring to an Ostrya Commit, and carrying deployment-specific metadata and
-configuration state. Multiple Deployments may refer to the same Commit.
+boot-resource associations. Mutable `/etc` configuration belongs to its State.
+Multiple Deployments may refer to the same Commit.
 
 **Commit**
 

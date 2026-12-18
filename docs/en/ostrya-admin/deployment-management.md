@@ -7,9 +7,10 @@ belonging to one State and referencing an Ostrya Commit. It is the unit selected
 by the boot chain and resolved by Ostrya-bootup for a particular boot.
 
 A Commit and a Deployment are distinct identities. Multiple Deployments may
-reference the same Commit. Deployment-specific metadata, `etc/` state,
-boot-artifact association, retention, and lifecycle are independent even when
-the immutable repository content is identical.
+reference the same Commit. Deployment-specific metadata, boot-artifact
+association, retention, and lifecycle are independent even when the immutable
+repository content is identical. Mutable `etc/` and `var/` data belong to the
+owning State.
 
 ## Deployment invariants
 
@@ -18,7 +19,7 @@ the immutable repository content is identical.
 - Every Deployment references a valid Commit in the installation's Ostrya
   repository.
 - Multiple Deployments may reference one Commit.
-- Each Deployment owns one private `etc/` upper directory.
+- No Deployment owns a private `etc/` upper; its State owns the shared upper.
 - Each Deployment has a `deploy.toml` metadata file.
 - The currently booted status is runtime state and is not stored as a mutable
   truth in `deploy.toml`.
@@ -43,8 +44,8 @@ includes:
   `os-release` information;
 - kernel information needed by management and boot-artifact association;
 - creation and lifecycle metadata justified by the final specification;
-- references to the selected Kernel and Initramfs, where the
-  boot-artifact contract requires them.
+- references to the selected Kernel and Initramfs, where the boot-artifact
+  contract requires them.
 
 The final schema must not contain a mutable `booted = true` assertion. It may
 contain stable descriptive information, but booted identity must be derived from
@@ -67,8 +68,7 @@ The conceptual creation workflow is:
    in-progress Deployment.
 4. Create a private staging area for the Deployment.
 5. Write the Deployment metadata in an incomplete or staged form.
-6. Prepare the Deployment-specific `etc/` upper state by copying from the
-   selected source Deployment when one exists.
+6. Reuse the owning State's existing `etc/` upper; do not copy or fork it.
 7. Associate and validate the required boot artifacts.
 8. Validate the Commit and the Composefs image relationship through Ostrya.
 9. Publish the Deployment atomically according to the storage transaction
@@ -80,55 +80,36 @@ The exact ordering of artifact creation and repository verification may be
 refined, but the invariant is fixed: an incomplete Deployment must never become
 selectable for boot.
 
-## Deployment-specific /etc
+## State-owned /etc
 
-Each Deployment has its own `etc/` upper directory. The lower configuration
-source is `/usr/etc` from that Deployment's Composefs image. Ostrya-bootup
-assembles the merged `/etc` view during boot.
+The owning State has one persistent `etc/` upper shared by all its Deployments.
+The selected image supplies `/usr/etc` as the lower layer, and the State's
+`.etc-work/` is the OverlayFS workdir. Deployment creation does not copy
+configuration from a source Deployment. A Deployment switch changes the image
+lower but preserves the same State upper. Rollback therefore restores
+Root/Commit only; it does not restore an older `/etc` configuration.
 
-When creating a new Deployment, Ostrya-admin copies the `etc/` upper state from
-the explicitly selected source Deployment. This is the owner's chosen
-replacement for OSTree's three-way `/etc` merge. The copy happens during
-Deployment creation, not during boot.
-
-The copy operation must preserve OverlayFS semantics, including whiteouts,
-opaque directories, ownership, modes, timestamps where required, xattrs, ACLs,
-and security labels. The copy must not expose a partially populated upper
-directory as a valid Deployment. Atomic publication and crash recovery belong to
-the transaction and storage specifications.
-
-If no source Deployment exists, the initial `etc/` upper state must be
-initialized according to a separately defined empty-state policy. The library
-must not invent a source by choosing an arbitrary Deployment.
+OverlayFS upper/work metadata requirements remain important, but there is no
+per-Deployment upper-copy algorithm in the current baseline.
 
 ## Inspection and status
 
-Inspection must distinguish at least:
+The State's `deployments.toml` records the durable outcome for each Deployment:
 
-- prepared and inactive;
-- selected for next boot;
-- currently booted;
-- retained for rollback;
-- explicitly pinned;
-- incomplete or awaiting recovery;
-- invalid or unavailable due to missing references.
+- **Prepared:** complete and available, but not yet successfully booted.
+- **Booted successfully:** has crossed the Bootup success boundary at least
+  once; this is historical, not current runtime identity.
+- **Incomplete:** its most recent identifiable boot attempt failed before the
+  success boundary.
 
-These are conceptual states. Their durable representation and transition rules
-must be defined by the metadata, activation, and recovery specifications.
+The currently Booted Deployment is identified only through runtime evidence
+under `/run/ostrya/`. The State registry must not be used as a current
+`booted = true` flag.
 
-The lifecycle vocabulary also distinguishes Created, Preparing, Prepared,
-Selected for next boot, Booted, Pinned, Retained, Removal pending, and Removed.
-These labels describe different lifecycle and protection facts and are not one
-mutually exclusive enum; for example, a Deployment can be both Booted and
-Pinned. Booted identity is established from runtime evidence, not from a
-persisted metadata flag.
-
-Some existing design material uses Pending Deployment for a pending or
-test-activation policy. Its relationship to next-boot selection, boot attempts,
-success/failure handling, and retention is unresolved. It must not be inferred
-from Prepared or Selected; see the [terminology
-definition](../architecture/terminology.md#terminology-status) and the [open
-activation-policy question](../validation/open-questions.md).
+Selection for next boot, Retained, and Pinned are separate selection/protection
+facts and may overlap with a durable boot outcome. They are not additional
+mutually exclusive values of the durable outcome field. The per-Sysroot XBOOTLDR
+`deployment.toml` is a boot-resource inventory, not this State registry.
 
 ## Deletion
 
@@ -139,16 +120,16 @@ in-progress transaction, or required for recovery.
 
 A successful deletion must coordinate:
 
-- the Deployment metadata;
-- its private `etc/` upper directory;
+- the Deployment metadata and State registry association;
 - its BLS entry;
 - its references to Kernel and Initramfs artifacts;
 - its reference to the Commit and associated Composefs image;
 - any other resources introduced by later specifications.
 
-The shared Commit, Composefs image, Kernel Artifact or Initramfs Artifact must remain while another
-protected Deployment requires it. Deletion of the Deployment record is not
-permission to directly unlink shared repository objects.
+The shared Commit, Composefs image, Kernel Artifact or Initramfs Artifact must
+remain while another protected Deployment requires it. Deletion of the
+Deployment record is not permission to directly unlink shared repository
+objects.
 
 ## Ordering
 
@@ -171,8 +152,8 @@ selected prior deployments and distinguishes booted and pending deployments.
 Ostrya adopts the distinction between a Commit and an installed Deployment, and
 the need for stable Deployment lifecycle management. It intentionally permits
 multiple Deployments per Commit and uses a Composefs image rather than an OSTree
-checkout. Its per-Deployment `etc/` upper is copied at creation, not three-way
-merged.
+checkout. Its State-shared `etc/` upper is not copied per Deployment and is not
+three-way merged.
 
 Primary references:
 - [OSTree deployment
@@ -184,8 +165,6 @@ Primary references:
 
 - What is the exact Deployment ID format and uniqueness scope?
 - What directory name is derived from the Deployment ID?
-- What is the authoritative source Deployment when copying `etc/`?
 - What metadata is required to represent prepared, incomplete, and retained
   states?
-- What is the empty initial `etc/` policy?
 - Which ordering policy is exposed to callers independently of BLS priority?

@@ -43,8 +43,8 @@ to the same Commit.
 
 OS information is descriptive metadata. It must not override the repository
 Commit identity or substitute for validating content. Kernel metadata is not
-proof that a Kernel or Initramfs artifact is valid; artifact validation is performed against
-the actual artifact.
+proof that a Kernel or Initramfs artifact is valid; artifact validation is
+performed against the actual artifact.
 
 ## Required validation
 
@@ -104,9 +104,13 @@ compatibility promise.
 ~~~
 
 Boot-artifact references may be stored in this file or in a separate
-administrative manifest. The project has not selected that representation.
-Whichever representation is chosen must preserve independent Kernel Artifact and
-Initramfs Artifact layers and allow artifacts to be shared between Deployments.
+administrative manifest. Deployment membership and durable boot outcomes are
+recorded by the owning State's `deployments.toml`; that registry is distinct
+from this per-Deployment metadata file and from the per-Sysroot XBOOTLDR
+`deployment.toml` boot inventory. The project has not selected that
+representation. Whichever representation is chosen must preserve independent
+Kernel Artifact and Initramfs Artifact layers and allow artifacts to be shared
+between Deployments.
 
 ## Publication and recovery
 

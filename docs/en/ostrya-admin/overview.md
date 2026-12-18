@@ -57,7 +57,8 @@ Ostrya-admin is responsible for:
    reboot.
 8. Detecting and protecting the Deployment backing the currently running system.
 9. Coordinating runtime-sensitive administrative operations.
-10. Managing BLS entries and deployment-associated conventional Kernel and Initramfs artifacts.
+10. Managing BLS entries and deployment-associated conventional Kernel and
+    Initramfs artifacts.
 11. Providing Sysroot-scoped locking, transaction coordination, and interruption
     recovery.
 12. Performing reference-aware Deployment and boot-artifact garbage collection.
@@ -125,11 +126,12 @@ special rollback path.
 ## Architectural invariants
 
 - One library instance manages one Sysroot.
-- A State owns one independent `var/`, shared by its Deployments and not by
-  other States.
+- A State owns one independent `var/` and one persistent `etc/` upper, both
+  shared by its Deployments and not by other States.
 - A Deployment has its own stable identity and may reference a Commit also
   referenced by other Deployments.
-- Each Deployment owns its own `etc/` upper state.
+- The State owns the shared `etc/` upper; Deployments do not own separate
+  uppers.
 - Creating a Deployment does not implicitly activate it for the next boot.
 - The booted Deployment and all resources it requires are protected from
   accidental deletion.
@@ -151,9 +153,9 @@ detection, pinning, cleanup, and recovery behavior.
 
 The mapping is selective. Ostrya uses a Composefs image as the runtime root,
 independent Deployment IDs, multiple Deployments per Commit, per-Deployment
-`etc/` upper data copied at creation, separate Kernel and Initramfs artifacts, and
-an independent Ostrya-bootup component. OSTree checkout and hardlink assumptions
-must not be imported into this architecture.
+State-scoped `etc/` upper preserved across Deployment changes, separate Kernel
+and Initramfs artifacts, and an independent Ostrya-bootup component. OSTree
+checkout and hardlink assumptions must not be imported into this architecture.
 
 See [the libostree reference](../references/libostree.md) and the
 feature-specific comparisons in this package.

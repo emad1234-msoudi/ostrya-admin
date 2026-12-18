@@ -26,8 +26,8 @@ must also support offline Deployment preparation.
 5. The shared `$BOOT/loader/entries/` directory contains BLS Type #1 entries
    whose filenames include Sysroot UUID and Deployment ID.
 6. Each Sysroot namespace contains `deployment.toml` (the authoritative
-   per-Sysroot boot inventory), `boot-success.toml` (durable historical
-   success), and its Kernel/Initramfs artifacts.
+   per-Sysroot boot inventory) and its Kernel/Initramfs artifacts. Durable
+   Deployment outcomes are stored in the owning State's `deployments.toml`.
 7. The main Ostrya repository remains on that Sysroot's Physical Storage under
    `ostrya/repo/`; it is not placed on XBOOTLDR.
 8. Physical Storage contains a real `boot/` mount-point directory. XBOOTLDR is
@@ -67,7 +67,8 @@ UUID lifecycle rules, a per-Sysroot inventory schema, cross-Sysroot BootStore
 coordination, multi-disk synchronization, and careful VFAT durability testing.
 
 The exact TOML schemas, lock primitive, artifact IDs, command-line grammar,
-artifact authentication policy, and Boot Manager conformance remain separate specification work.
+artifact authentication policy, and Boot Manager conformance remain separate
+specification work.
 
 ## References
 

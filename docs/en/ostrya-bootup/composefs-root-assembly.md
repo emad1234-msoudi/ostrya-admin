@@ -7,7 +7,7 @@ base of the final operating-system root and attaches the mutable State and
 Deployment data required by that root. This is not an OSTree mutable checkout.
 
 Inputs are a validated Deployment and State, resolved Commit/image, required
-backing data, State var, Deployment etc upper, State .etc-work, and the
+backing data, State `var/`, State `etc/` upper, State `.etc-work/`, and the
 mount/integrity policies defined by later specifications.
 
 ## Composefs mount model
@@ -31,8 +31,8 @@ README](https://github.com/composefs/composefs/blob/main/README.md).
 3. Verify the mounted root and required image identity.
 4. Confirm required paths, including the selected init executable.
 5. Attach State var at the path defined by the filesystem-layout contract.
-6. Mount Deployment etc overlay: image usr/etc as lower, Deployment etc as
-   upper, and State .etc-work as workdir.
+6. Mount the State etc overlay: image `/usr/etc` as lower, State `etc/` as
+   upper, and State `.etc-work/` as workdir.
 7. Prepare required runtime and kernel API mounts.
 8. Preserve Physical Storage for runtime /sysroot.
 9. Validate the complete mount graph before root transition.
@@ -42,7 +42,7 @@ must remain explicit.
 
 ## Mutable boundaries and mount visibility
 
-Composefs supplies the immutable OS base. Deployment etc overlay supplies
+Composefs supplies the immutable OS base. The State-scoped etc overlay supplies
 Deployment-specific configuration. State var supplies persistent variable data
 shared among Deployments in that State.
 
@@ -55,8 +55,8 @@ propagation, bind/move-mount, and cleanup strategy remains to be specified.
 
 Before transition, validate successful Composefs mount and image identity,
 availability/integrity of backing content, usable final init, State var
-attachment, correct etc lower/upper/work relationship, required runtime mounts,
-and Physical Storage runtime visibility.
+attachment, correct image-lower/State-upper/workdir relationship, required
+runtime mounts, and Physical Storage runtime visibility.
 
 Any mount or validation failure prevents transition. Report the failed phase and
 underlying cause. Cleanup partial mounts safely; never delete persistent State

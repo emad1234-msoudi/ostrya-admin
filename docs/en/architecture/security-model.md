@@ -34,7 +34,14 @@ configuration, but this must not be generalized into a claim that every BLS
 entry, option, or referenced mutable file is authenticated by the same
 mechanism.
 
-The current raw-artifact baseline does not provide a unified PE-signature envelope for the Kernel and Initramfs. Authenticating one artifact does not automatically authenticate the other. The design must establish how each artifact is authenticated before execution, how expected integrity metadata is anchored in a trusted source, and how the BLS Type #1 entry and its `options` are protected and bound to the selected Deployment. Structural validation and content digests alone do not prove authenticity. Repository and Composefs image verification, and rollback/downgrade policy, are separate trust concerns.
+The current raw-artifact baseline does not provide a unified PE-signature
+envelope for the Kernel and Initramfs. Authenticating one artifact does not
+automatically authenticate the other. The design must establish how each
+artifact is authenticated before execution, how expected integrity metadata is
+anchored in a trusted source, and how the BLS Type #1 entry and its `options`
+are protected and bound to the selected Deployment. Structural validation and
+content digests alone do not prove authenticity. Repository and Composefs image
+verification, and rollback/downgrade policy, are separate trust concerns.
 
 The exact security guarantees depend on the chosen UEFI, bootloader, stub,
 signing, and storage configuration and must be documented with version-specific
@@ -66,7 +73,8 @@ metadata, and boot artifacts.
 
 - Threat model and attacker capabilities.
 - Pre-execution authentication of the separate Kernel and Initramfs artifacts.
-- Secure Boot trust configuration, key lifecycle, and revocation where applicable.
+- Secure Boot trust configuration, key lifecycle, and revocation where
+  applicable.
 - BLS entry and command-line integrity.
 - Deployment-to-artifact binding.
 - Repository and image verification requirements.

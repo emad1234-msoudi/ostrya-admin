@@ -34,7 +34,9 @@ revision](https://github.com/growler/ostrya/blob/43fe5f7960e47e66d665738fbd5e8c6
 Ostrya-admin owns one Sysroot per library instance and administrative lifecycle
 operations: State/Deployment creation and removal, metadata publication, upgrade
 orchestration, staging, activation, rollback selection, boot-entry and artifact
-management (including validation and publication of conventional Kernel and Initramfs artifacts), runtime detection, locking, transactions, and GC coordination.
+management (including validation and publication of conventional Kernel and
+Initramfs artifacts), runtime detection, locking, transactions, and GC
+coordination.
 
 It prepares persistent inputs required by bootup. Creating or preparing a
 Deployment does not itself change next-boot selection.
@@ -47,7 +49,7 @@ the external Boot Manager itself.
 Ostrya-bootup owns early boot resolution and root assembly. It reads the
 selected Deployment identity, validates metadata, resolves the Commit and
 Composefs image through Ostrya, attaches the owning State's `var/`, mounts the
-Deployment's `etc/` upper using the State's `.etc-work/`, prepares runtime
+State's shared `etc/` upper using the State's `.etc-work/`, prepares runtime
 mounts, preserves Physical Storage through the specified `/sysroot` arrangement,
 and completes the root transition.
 
@@ -56,8 +58,10 @@ policy, perform rollback, modify BLS entries, or run GC.
 
 ### External UEFI Boot Manager
 
-The external Boot Manager selects a BLS Type #1 entry and loads the conventional Kernel and Initramfs artifacts through the `linux` and `initrd` fields according to its verified implementation and applicable UAPI contracts. It
-supplies the effective kernel command line used by bootup.
+The external Boot Manager selects a BLS Type #1 entry and loads the conventional
+Kernel and Initramfs artifacts through the `linux` and `initrd` fields according
+to its verified implementation and applicable UAPI contracts. It supplies the
+effective kernel command line used by bootup.
 
 Its installation, internal configuration, firmware NVRAM management, and updates
 are outside Ostrya-admin and Ostrya-bootup.
@@ -71,7 +75,7 @@ The handoff consists of:
 3. the owning State identity and State data locations;
 4. the referenced Ostrya Commit;
 5. the local repository and the Commit's associated Composefs image;
-6. the Deployment's etc upper and the State's `.etc-work/`;
+6. the State's `etc/` upper and `.etc-work/` pair;
 7. a valid BLS entry and its Kernel/Initramfs references;
 8. a supported Physical Storage locator and mount arrangement.
 
@@ -90,8 +94,8 @@ exactly one unambiguous Deployment selector.
 
 Before marking a Deployment Prepared, Ostrya-admin must ensure that all
 resources required by the selected preparation profile exist and validate. This
-includes metadata, Commit/image availability, Deployment etc upper, selected
-boot artifacts, and a BLS entry if the approved Prepared definition requires it.
+includes metadata, Commit/image availability, State `etc/` upper, selected boot
+artifacts, and a BLS entry if the approved Prepared definition requires it.
 
 Preparation and activation are separate operations. A prepared Deployment must
 not become the next-boot target unless an explicit activation operation requests
@@ -115,8 +119,10 @@ Bootup must:
 - avoid changing persistent administrative selection or BLS state.
 
 Bootup may create runtime mount state and diagnostics required by the boot
-process. Persistent boot-success evidence, if required, must have a separately
-defined writer, format, and consumer.
+process. Durable Deployment boot outcome is recorded in the owning State's
+`deployments.toml`; current Booted identity remains runtime evidence under
+`/run/ostrya/`. The exact registry update protocol has a separately defined
+writer, format, and consumer.
 
 ## Success and runtime detection
 
@@ -126,7 +132,7 @@ healthy.
 
 The currently booted Deployment must be detected from runtime evidence, not from
 a mutable `booted=true` field in `deploy.toml`. The exact runtime evidence
-source and durable boot-success record are TBD.
+source and registry schema are TBD.
 
 Default, Pending, and Booted are distinct states. Bootup consumes the selected
 ID; Ostrya-admin owns persistent selection and lifecycle policy.
@@ -134,8 +140,9 @@ ID; Ostrya-admin owns persistent selection and lifecycle policy.
 ## Failure contract
 
 Failure to resolve the selected Deployment, metadata, State, Commit, image,
-backing content, required mounts, etc overlay, or final init must fail the boot
-attempt. Bootup reports the phase and cause and does not silently fall back.
+backing content, required mounts, State etc overlay, or final init must fail the
+boot attempt. Bootup reports the phase and cause and does not silently fall
+back.
 
 Retry, alternate entry selection, boot counting, and automatic rollback belong
 to the external Boot Manager integration or a separately approved policy. They

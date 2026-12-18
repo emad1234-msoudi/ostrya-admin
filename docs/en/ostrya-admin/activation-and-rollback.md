@@ -39,8 +39,8 @@ conceptual operation must:
 2. Acquire the required Sysroot and boot-resource locks.
 3. Confirm that the target Deployment exists, is complete, and is eligible for
    boot.
-4. Validate its Commit, Composefs image reference, `deploy.toml`, Kernel Artifact,
-   Initramfs Artifact, and BLS entry data.
+4. Validate its Commit, Composefs image reference, `deploy.toml`, Kernel
+   Artifact, Initramfs Artifact, and BLS entry data.
 5. Ensure all resources required by the selected entry are durable and protected
    from GC.
 6. Publish or update the Deployment's BLS Type #1 entry.
@@ -76,8 +76,9 @@ reverse repository history, rewrite a Commit, or mutate the running root.
 
 The rollback operation uses the same validation and activation safeguards as
 ordinary activation. It must verify that the target Deployment and all required
-repository, Composefs, configuration, Kernel Artifact, Initramfs Artifact, and BLS resources remain
-available.
+repository, Composefs, Kernel Artifact, Initramfs Artifact, and BLS resources
+remain available. The State's current `etc/` and `var/` remain unchanged;
+Rollback selects an older Root/Commit, not an older configuration snapshot.
 
 The boot-time component does not need to know that the selected Deployment is a
 rollback. Ostrya-bootup resolves the Deployment identifier and assembles its
@@ -106,8 +107,8 @@ and offers retention controls.
 Ostrya adopts the separation between the currently booted Deployment and a
 pending Deployment, the ability to retain rollback candidates, and the fact that
 switching requires reboot. It defines a separate explicit activation operation
-and a BLS/Kernel/Initramfs model that does not grant Admin ownership of the bootloader
-itself.
+and a BLS/Kernel/Initramfs model that does not grant Admin ownership of the
+bootloader itself.
 
 Primary references:
 - [OSTree deployment

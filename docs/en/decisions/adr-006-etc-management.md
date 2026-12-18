@@ -1,6 +1,7 @@
 # ADR-006: Deployment etc Management {#adr-006}
 
-- **Status:** Accepted
+- **Status:** Superseded by
+  [ADR-009](adr-009-state-scoped-etc-and-deployment-outcomes.md)
 - **Date:** 2026-12-13
 - **Decision owner:** Project owner
 
