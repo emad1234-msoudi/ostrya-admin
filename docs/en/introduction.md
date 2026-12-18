@@ -90,8 +90,9 @@ management contracts:
 - **UAPI specifications:** the Linux File System Hierarchy, Boot Loader
   Specification, and Unified Kernel Image specifications inform filesystem
   layout and boot integration.
-- **Linux OverlayFS:** used as the basis for the Deployment-specific mutable
-  `/etc` view, subject to the project's State and Deployment constraints.
+- **Linux OverlayFS:** used as the basis for the State-scoped mutable `/etc`
+  view, shared by Deployments within one State and layered over the selected
+  image's `/usr/etc`.
 - **Linux initramfs and root transition:** provide the early-boot environment in
   which Ostrya-bootup resolves resources and assembles the final root.
 - **ext4 and Btrfs:** both are design targets; the architecture must not require
