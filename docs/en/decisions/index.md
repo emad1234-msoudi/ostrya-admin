@@ -15,11 +15,16 @@ architecture has been implemented.
 - [ADR-001: Physical Storage model](adr-001-physical-storage-model.md)
 - [ADR-002: State and var model](adr-002-state-and-var-model.md)
 - [ADR-003: Deployment identity](adr-003-deployment-identity.md)
-- [ADR-004: Boot artifact architecture](adr-004-boot-artifact-architecture.md)
+- [ADR-004: Superseded UKI and PE Addon architecture](adr-004-boot-artifact-architecture.md)
+- [ADR-008: Conventional Kernel and Initramfs baseline](adr-008-conventional-kernel-initramfs.md)
 - [ADR-005: Bootloader independence](adr-005-bootloader-independence.md)
 - [ADR-006: Deployment etc management](adr-006-etc-management.md)
 - [ADR-007: Mandatory shared XBOOTLDR and per-Sysroot
   ownership](adr-007-xbootldr-architecture.md)
+
+## Superseded decisions
+
+- [ADR-004: UKI and PE Addon boot artifact architecture](adr-004-boot-artifact-architecture.md) — retained as the historical decision and superseded by ADR-008.
 
 ## Decision maintenance
 
