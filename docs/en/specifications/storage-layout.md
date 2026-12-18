@@ -323,8 +323,10 @@ choices. Repository locking remains owned by Ostrya.
   and non-regular artifact files.
 - Handle VFAT case-insensitivity, restricted names, and regular-file/directory
   constraints.
-- Apply UAPI mount restrictions (`nodev`, `nosuid`, `noexec`, `nosymfollow`)
-  where compatible with the verified Boot Manager and Linux access model.
+- Mount ESP and XBOOTLDR from Linux with the UAPI-required restrictions
+  (`MS_NOEXEC`, `MS_NODEV`, `MS_NOSUID`, and `MS_NOSYMFOLLOW`). A Boot Manager
+  that cannot operate with this standard mount profile is not supported unless
+  an explicit owner-approved compatibility exception is documented.
 - Validate regular-file type, safe paths, supported formats, target
   architecture, compatibility evidence, and content digests before publication.
   Cryptographic authentication is a separate unresolved requirement for the
