@@ -47,8 +47,8 @@ network-assisted recovery mode requires a separate design.
 
 Deployment ID identifies the managed bootable instance; Commit checksum
 identifies immutable repository content. Several Deployments may reference one
-Commit while retaining independent etc upper data, State membership, lifecycle
-status, and boot artifacts.
+Commit while retaining the owning State's shared `etc/` and `var/`, State
+membership, durable outcome, and boot-resource associations.
 
 Composefs combines an image metadata tree with backing data files stored in an
 underlying filesystem. The image metadata alone is not all the content required
