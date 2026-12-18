@@ -11,8 +11,9 @@
   sections); “PE Addons” (Addon requirements, `.initrd` application, and
   `.uname` matching); “Security” (PE signing and authentication).
 - **Claim boundary:** section requirements and Addon semantics are attributed to
-  UAPI.5. Ostrya's exact-one-section profiles and signing responsibilities are
-  stricter project policy, not general UAPI requirements.
+  UAPI.5. The former Ostrya exact-one-section profiles and signing
+  responsibilities were stricter project policy, not general UAPI requirements;
+  they are deferred and are not part of the current baseline.
 
 ## Source and scope
 
