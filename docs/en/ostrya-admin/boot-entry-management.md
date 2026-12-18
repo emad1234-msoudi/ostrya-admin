@@ -28,7 +28,9 @@ case-insensitive filesystems.
 
 Each bootable Deployment has one Type #1 entry in the baseline project profile.
 It references one conventional Kernel Artifact through `linux` and one logical
-Initramfs Artifact through `initrd`. It includes a human-readable `title`,
+Initramfs Artifact through `initrd`. Because Ostrya is UEFI-only, the `linux`
+resource must be an EFI PE kernel image; it is a separate conventional kernel,
+not a project-specific UKI. It includes a human-readable `title`,
 target `architecture`, and the per-Deployment kernel command line in `options`.
 
 Illustrative only:
