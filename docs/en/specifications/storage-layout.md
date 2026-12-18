@@ -211,8 +211,8 @@ outcome. Its conceptual outcome distinguishes:
 
 The State registry's durable outcomes are an accepted architectural requirement,
 but the exact schema, writer, and Admin/Bootup handoff are not yet specified.
-This document therefore does not assign registry updates to Bootup or Admin.
-An attempt that fails before State discovery cannot update a State registry and
+This document therefore does not assign registry updates to Bootup or Admin. An
+attempt that fails before State discovery cannot update a State registry and
 remains a boot diagnostic; the treatment of later failures is part of OQ-035.
 
 Current Booted identity is published under `/run/ostrya/` only after successful
@@ -350,10 +350,10 @@ must report degraded boot redundancy and require repair/synchronization.
 
 ## 13. Remaining specification work
 
-The following details are not settled by the architecture: State/Deployment
-path grammar; exact XBOOTLDR `deployment.toml`, State `deployments.toml`, and
-transaction journal schemas and update/handoff protocol (OQ-035);
-artifact IDs and canonical filenames; artifact-authentication/key lifecycle;
-kernel command-line grammar and BLS options integrity; exact lock primitive;
-VFAT fsync/rename/crash matrix; multi-disk discovery and synchronization
+The following details are not settled by the architecture: State/Deployment path
+grammar; exact XBOOTLDR `deployment.toml`, State `deployments.toml`, and
+transaction journal schemas and update/handoff protocol (OQ-035); artifact IDs
+and canonical filenames; artifact-authentication/key lifecycle; kernel
+command-line grammar and BLS options integrity; exact lock primitive; VFAT
+fsync/rename/crash matrix; multi-disk discovery and synchronization
 implementation; and tested Boot Manager versions.
