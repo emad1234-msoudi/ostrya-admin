@@ -19,7 +19,7 @@ architecture remains Boot Manager-independent.
 
 ## Publicly described capabilities
 
-The README describes launching EFI-stub kernels and UKIs, chainloading EFI
+The README describes launching Boot Manager kernels and UKIs, chainloading EFI
 applications, and discovering BLS/OSTree deployments. The public
 `boot.conf.example` lists fields such as title, version, linux, efi, initrd,
 options, program, machine-id, architecture, and sort-key.
