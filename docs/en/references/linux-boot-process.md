@@ -43,5 +43,5 @@ attachment, /etc construction, runtime mount preparation, and final transition.
 
 The kernel's initramfs documentation establishes the general early-userspace
 role; it does not define Ostrya's storage locator, kernel command-line grammar,
-Composefs mount options, `/sysroot` preservation, or the State registry's durable
-outcome semantics and Admin/Bootup update handoff.
+Composefs mount options, `/sysroot` preservation, or the State registry's
+durable outcome semantics and Admin/Bootup update handoff.
