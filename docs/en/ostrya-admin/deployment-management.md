@@ -43,7 +43,7 @@ includes:
   `os-release` information;
 - kernel information needed by management and boot-artifact association;
 - creation and lifecycle metadata justified by the final specification;
-- references to the selected Kernel UKI and Initramfs PE Addon, where the
+- references to the selected Kernel and Initramfs, where the
   boot-artifact contract requires them.
 
 The final schema must not contain a mutable `booted = true` assertion. It may
@@ -146,7 +146,7 @@ A successful deletion must coordinate:
 - its reference to the Commit and associated Composefs image;
 - any other resources introduced by later specifications.
 
-The shared Commit, Composefs image, UKI, or Addon must remain while another
+The shared Commit, Composefs image, Kernel Artifact, or Addon must remain while another
 protected Deployment requires it. Deletion of the Deployment record is not
 permission to directly unlink shared repository objects.
 
