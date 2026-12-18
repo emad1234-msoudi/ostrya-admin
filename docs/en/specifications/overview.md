@@ -19,8 +19,8 @@ details and unresolved behavior remain marked TBD.
   `deploy.toml` on Physical Storage.
 - [State and Deployment Identity](deployment-identity.md) distinguishes State,
   Deployment, Sysroot, and Commit identities.
-- [Boot Artifact Format](boot-artifact-format.md) defines Kernel UKI and
-  Initramfs PE Addon profiles.
+- [Boot Artifact Format](boot-artifact-format.md) defines Kernel Artifact and
+  Initramfs Artifact profiles.
 - [BLS Type #1 Entry Format](bls-entry-format.md) defines the shared
   `$BOOT/loader/entries/` profile.
 - [Admin/Bootup Contract](admin-bootup-contract.md) specifies the handoff from
