@@ -34,12 +34,7 @@ configuration, but this must not be generalized into a claim that every BLS
 entry, option, or referenced mutable file is authenticated by the same
 mechanism.
 
-Ostrya-admin must sign and verify both the Kernel Artifact and Initramfs Artifact before
-publishing them as bootable artifacts. The design must separately analyze
-integrity and trust of BLS Type #1 entries and their `options`, integrity of the
-Deployment identifier passed to initramfs, binding between boot artifacts and
-Deployment metadata, repository and Composefs image verification, and
-rollback/downgrade policy.
+The current raw-artifact baseline does not provide a unified PE-signature envelope for the Kernel and Initramfs. Authenticating one artifact does not automatically authenticate the other. The design must establish how each artifact is authenticated before execution, how expected integrity metadata is anchored in a trusted source, and how the BLS Type #1 entry and its `options` are protected and bound to the selected Deployment. Structural validation and content digests alone do not prove authenticity. Repository and Composefs image verification, and rollback/downgrade policy, are separate trust concerns.
 
 The exact security guarantees depend on the chosen UEFI, bootloader, stub,
 signing, and storage configuration and must be documented with version-specific
@@ -70,7 +65,9 @@ metadata, and boot artifacts.
 ## Open security work
 
 - Threat model and attacker capabilities.
-- Secure Boot signing and key lifecycle.
+- Pre-execution authentication of the separate Kernel and Initramfs artifacts.
+- Secure Boot trust configuration, key lifecycle, and revocation where applicable.
+- BLS entry and command-line integrity.
 - BLS entry and command-line integrity.
 - Deployment-to-artifact binding.
 - Repository and image verification requirements.
