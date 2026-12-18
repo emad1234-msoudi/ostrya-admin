@@ -29,7 +29,7 @@ Table: System-level traceability {#system-requirements}
 | SYS-004 | Admin supports online and offline Sysroot management                              | Admin           | ostrya-admin/sysroot-management.md                                              | Partial |
 | SYS-005 | Bootup owns early boot through final root transition                              | Bootup          | ostrya-bootup/overview.md; specifications/admin-bootup-contract.md              | Covered |
 | SYS-006 | Admin and Bootup do not install or internally configure the external Boot Manager | Admin / Bootup  | architecture/system-boundaries.md; ADR-005                                      | Covered |
-| SYS-007 | Admin manages project BLS entries and associated UKI/PE Addon lifecycle           | Admin           | ostrya-admin/boot-entry-management.md; ostrya-admin/boot-artifact-management.md | Partial |
+| SYS-007 | Admin manages project BLS entries and conventional Kernel/Initramfs artifact lifecycle           | Admin           | ostrya-admin/boot-entry-management.md; ostrya-admin/boot-artifact-management.md | Partial |
 | SYS-008 | Current supported firmware scope is UEFI only                                     | System          | architecture/boot-architecture.md                                               | Covered |
 | SYS-009 | Storage must not require Btrfs-only semantics; ext4 and Btrfs are targets         | System          | architecture/physical-storage.md; specifications/storage-layout.md              | Partial |
 | SYS-010 | Unknown behavior remains explicitly unresolved, not inferred                      | All             | skills/agents/evidence-and-decisions.md                                         | Covered |
@@ -79,14 +79,14 @@ Table: Standards traceability {#standards-requirements}
 | ID      | Requirement                                                                         | Evidence                      | Status  |
 | ------- | ----------------------------------------------------------------------------------- | ----------------------------- | ------- |
 | STD-001 | Type #1 entries live under $BOOT/loader/entries/ as .conf files                     | UAPI.1                        | Covered |
-| STD-002 | BLS Type #1 uki key refers to a UKI with Type #2 semantics                          | UAPI.1                        | Covered |
+| STD-002 | BLS Type #1 uki key refers to a UKI with Type #2 semantics (external standard reference; not current Ostrya baseline)                          | UAPI.1                        | Covered |
 | STD-003 | BLS extra accepts recognized .addon.efi PE Addon references when uki/uki-url is set | UAPI.1                        | Covered |
 | STD-004 | UKI requires .linux; PE Addon must not contain .linux                               | UAPI.5                        | Covered |
 | STD-005 | PE Addon contains a recognized resource section; project requires .initrd           | UAPI.5 and project profile    | Covered |
-| STD-006 | Ostrya UKI/Addon profile excludes .uname; UAPI matching rule is not used            | Project profile and UAPI.5    | Covered |
+| STD-006 | Ostrya Kernel/Initramfs profile excludes .uname; UAPI matching rule is not used            | Project profile and UAPI.5    | Covered |
 | STD-007 | /run is runtime data; /var is persistent variable system data                       | UAPI.9                        | Covered |
 | STD-008 | OverlayFS workdir is on same filesystem as upperdir                                 | Linux OverlayFS documentation | Covered |
-| STD-009 | Selected Boot Manager supports exact project profile (uki + extra Addon)            | Conformance test              | Open    |
+| STD-009 | Selected Boot Manager supports the current conventional linux + initrd profile            | Conformance test              | Open    |
 | STD-010 | Visor supports required BLS fields and effective cmdline contract                   | Pinned source/version test    | Open    |
 | STD-011 | XBOOTLDR is mandatory in Ostrya and is the UAPI $BOOT filesystem                    | ADR-007; UAPI.1               | Covered |
 | STD-012 | ESP/XBOOTLDR are shared by all OS installations on one GPT disk                     | UAPI.1; UAPI.2                | Covered |
