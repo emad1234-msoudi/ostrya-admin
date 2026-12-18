@@ -40,7 +40,7 @@ Table: Storage and lifecycle traceability {#storage-requirements}
 
 | ID      | Requirement                                                                                     | Owner          | Primary documentation                                                   | Status  |
 | ------- | ----------------------------------------------------------------------------------------------- | -------------- | ----------------------------------------------------------------------- | ------- |
-| STO-001 | Physical Storage top-level model contains boot/, state/, and ostrya/repo/                       | Admin          | architecture/physical-storage.md; specifications/storage-layout.md      | Covered |
+| STO-001 | Physical Storage top-level model contains boot/, tmp/, state/, and ostrya/repo/                  | Admin          | architecture/physical-storage.md; specifications/storage-layout.md      | Covered |
 | STO-002 | Physical Storage is distinct from the Composefs runtime root                                    | System         | architecture/physical-storage.md                                        | Covered |
 | STO-003 | Runtime /sysroot is not a literal top-level on-disk directory                                   | Bootup         | architecture/physical-storage.md; ostrya-bootup/storage-discovery.md    | Covered |
 | STO-004 | Each State owns one independent var/ and one persistent etc/ upper shared by its Deployments    | Admin / Bootup | architecture/state-and-deployment-model.md; ADR-002                     | Covered |
@@ -52,7 +52,8 @@ Table: Storage and lifecycle traceability {#storage-requirements}
 | STO-010 | OverlayFS upperdir and workdir are on the same filesystem                                       | Bootup / Admin | references/overlayfs.md                                                 | Covered |
 | STO-011 | Supported OS profile defines complete FHS persistent-path mapping into State var                | Bootup         | specifications/storage-layout.md; references/libostree.md               | Covered |
 | STO-012 | Exact directory naming, ID grammar, and complete storage ABI are fixed                          | Admin          | specifications/storage-layout.md; specifications/deployment-identity.md | Open    |
-| STO-013 | State deployments.toml records Deployment membership and durable boot outcomes                  | Admin / Bootup | ostrya-admin/state-management.md; ADR-009                               | Partial |
+| STO-013 | State deployments.toml records Deployment membership and durable boot outcomes                  | Admin / Bootup | ostrya-admin/state-management.md; ADR-009; OQ-035                        | Partial |
+| STO-014 | Independent Sysroot clones receive a new UUID; same-Sysroot snapshot restores preserve it         | Admin          | architecture/physical-storage.md; specifications/storage-layout.md      | Covered |
 
 ## Deployment, boot, and safety requirements
 
@@ -96,6 +97,7 @@ Table: Standards traceability {#standards-requirements}
 | STD-015 | Offline preparation stages artifacts outside the unmounted boot/ mount point         | Storage Layout                | Covered |
 | STD-016 | Boot artifacts and inventory publish before BLS; BLS is published last               | Storage Layout; Lock Protocol | Covered |
 | STD-017 | Multi-disk GC computes the union of references across all required BootStores        | GC Reference Model            | Covered |
+| STD-018 | On UEFI, BLS `linux` references an EFI PE kernel image; separate `initrd` does not imply UKI | UAPI.1; BLS/Boot Artifact Format | Covered |
 
 ## Validation evidence policy
 
