@@ -67,7 +67,7 @@ Ostrya-admin owns:
 - runtime-sensitive management and protection of booted resources;
 - Sysroot-scoped locking, transaction coordination, and recovery;
 - creating, updating, and removing project BLS Type #1 entries;
-- managing deployment-associated UKI and PE Addon artifacts;
+- managing conventional Kernel and Initramfs artifacts associated with Deployments;
 - reference-aware Deployment and boot-artifact garbage collection.
 
 Ostrya-admin does not execute the initramfs root-assembly process. It must not
@@ -123,7 +123,7 @@ Table: Primary responsibility allocation {#responsibility-allocation-table}
 | Rollback selection                 |                                     | Owns                          | Boots selected result         |          |
 | Booted Deployment management       |                                     | Owns detection and protection | Supplies boot result contract |          |
 | BLS entry lifecycle                |                                     | Owns                          |                               |          |
-| UKI and PE Addon lifecycle         |                                     | Owns                          | Consumes through boot chain   |          |
+| Conventional Kernel and Initramfs artifact lifecycle         |                                     | Owns                          | Consumes through boot chain   |          |
 | Deployment and artifact GC         | Repository primitives as applicable | Owns system-level GC          |                               |          |
 | Boot-time Deployment resolution    | Provides content                    | Defines metadata contract     | Owns                          |          |
 | Composefs root assembly            | Provides image content              |                               | Owns                          |          |
