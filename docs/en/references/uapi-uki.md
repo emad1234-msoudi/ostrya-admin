@@ -59,10 +59,10 @@ integration would have required version-pinned conformance testing.
 
 ## Security notes
 
-UAPI.5 describes PE authentication and optional SBAT/PCR-related sections.
-The former ADR-004 profile assigned Ostrya-admin responsibility for signing
-both finalized PE artifacts before publication. That assignment belongs only
-to the superseded UKI/PE Addon proposal and is not a requirement of the current
+UAPI.5 describes PE authentication and optional SBAT/PCR-related sections. The
+former ADR-004 profile assigned Ostrya-admin responsibility for signing both
+finalized PE artifacts before publication. That assignment belongs only to the
+superseded UKI/PE Addon proposal and is not a requirement of the current
 conventional Kernel + Initramfs baseline. The project must separately define
 artifact authenticity, trust roots, key custody, rotation/revocation, BLS text
 integrity, and command-line trust. A signed UKI or Addon does not automatically
