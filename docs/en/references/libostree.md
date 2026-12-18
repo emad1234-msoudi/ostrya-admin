@@ -2,7 +2,7 @@
 
 ## Review record
 
-- **Last reviewed:** 2026-12-16.
+- **Last reviewed:** 2026-12-18.
 - **Version/revision:** source snapshot
   `5e825f1304c727862642a518861d94306e6ab96d` (2026-12-11). [Pinned upstream
   source](https://github.com/ostreedev/ostree/tree/5e825f1304c727862642a518861d94306e6ab96d).
