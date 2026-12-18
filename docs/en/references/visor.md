@@ -2,7 +2,7 @@
 
 ## Review record
 
-- **Last reviewed:** 2026-12-16.
+- **Last reviewed:** 2026-12-18.
 - **Version/revision:** upstream snapshot
   `2b03e996a10ff9e82cd58feb094fa1b1376d3679` (2026-12-10). See the [pinned
   README](https://github.com/IO-ZetZor/Visor-BootManager/blob/2b03e996a10ff9e82cd58feb094fa1b1376d3679/README.md)
