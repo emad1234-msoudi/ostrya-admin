@@ -119,10 +119,11 @@ Bootup must:
 - avoid changing persistent administrative selection or BLS state.
 
 Bootup may create runtime mount state and diagnostics required by the boot
-process. Durable Deployment boot outcome is recorded in the owning State's
-`deployments.toml`; current Booted identity remains runtime evidence under
-`/run/ostrya/`. The exact registry update protocol has a separately defined
-writer, format, and consumer.
+process. The owning State's `deployments.toml` is the architectural location for
+durable Deployment outcomes; current Booted identity remains runtime evidence
+under `/run/ostrya/`. The exact registry schema, writer, and Admin/Bootup
+handoff are intentionally unresolved under OQ-035. Until that contract is
+ratified, this document does not assign registry writes to either component.
 
 ## Success and runtime detection
 
