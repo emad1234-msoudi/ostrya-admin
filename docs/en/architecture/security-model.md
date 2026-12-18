@@ -18,7 +18,7 @@ The principal trust boundaries include:
 - UEFI firmware and Secure Boot policy;
 - the external UEFI Boot Manager and its selection mechanism;
 - BLS entry files and their options;
-- Kernel UKI and Initramfs PE Addon artifacts;
+- conventional Kernel and Initramfs artifacts;
 - initramfs and Ostrya-bootup;
 - Physical Storage and the Ostrya repository;
 - Deployment metadata and State-owned persistent data;
@@ -34,7 +34,7 @@ configuration, but this must not be generalized into a claim that every BLS
 entry, option, or referenced mutable file is authenticated by the same
 mechanism.
 
-Ostrya-admin must sign and verify both the Kernel UKI and PE Addon before
+Ostrya-admin must sign and verify both the Kernel Artifact and Initramfs Artifact before
 publishing them as bootable artifacts. The design must separately analyze
 integrity and trust of BLS Type #1 entries and their `options`, integrity of the
 Deployment identifier passed to initramfs, binding between boot artifacts and
