@@ -25,9 +25,9 @@ The following questions are closed at the architectural level:
   belong to the owning State's `deployments.toml`; current Booted identity is
   runtime evidence under `/run/ostrya/`.
 - **OQ-015 — expanded lifecycle state machine:** retired as phrased. The
-  architecture distinguishes durable outcomes (prepared/not-yet-successful,
-  successfully booted, incomplete attempt), current Booted identity, and
-  next-boot selection. It does not require a large internal state machine.
+  architecture distinguishes high-level durable outcome facts, current Booted
+  identity, and next-boot selection. It does not require a large internal state
+  machine; outcome precedence/history semantics remain open under OQ-035.
 - **OQ-023 — retention model:** configurable retention and explicit pinning are
   accepted. Only the default retention count remains open; mandatory protection
   roots always override the count.
@@ -92,7 +92,7 @@ The following questions are partially resolved:
 | OQ-032 | Required BootStore set discovery and synchronization for multi-disk roots.                         | Redundant boot and GC             | Blocker  | Block-device discovery design and multi-disk tests  |
 | OQ-033 | XBOOTLDR VFAT crash-consistency and file/directory synchronization matrix.                         | Transaction safety                | Blocker  | Power-loss and filesystem tests                     |
 | OQ-034 | Per-Sysroot XBOOTLDR `deployment.toml` schema and integrity protection.                            | GC authority                      | Blocker  | Metadata schema and corruption tests                |
-| OQ-035 | State `deployments.toml` schema and exact boot-outcome writer/handoff contract.                    | Durable lifecycle record          | High     | Admin/Bootup contract and metadata schema           |
+| OQ-035 | State `deployments.toml` schema, reader/validation semantics, and boot-outcome writer/handoff.    | Durable lifecycle record          | High     | Admin/Bootup contract and metadata schema           |
 
 ## Closure workflow
 
