@@ -16,14 +16,16 @@ Each Sysroot has its own Physical Storage filesystem:
 ~~~text
 Physical Storage/
 ├── boot/                         # required XBOOTLDR mount point
+├── tmp/                          # persistent Sysroot-backed /tmp target
 ├── state/
 │   └── <state-id>/
-│       ├── var/
-│       ├── .etc-work/
+│       ├── deployments.toml      # durable State deployment outcomes
+│       ├── etc/                  # shared /etc OverlayFS upper
+│       ├── var/                  # shared persistent /var
+│       ├── .etc-work/             # active /etc OverlayFS work directory
 │       └── deployments/
 │           └── <deployment-id>/
-│               ├── deploy.toml
-│               └── etc/
+│               └── deploy.toml
 └── ostrya/
     ├── repo/                     # Ostrya-owned repository
     └── boot-staging/             # Admin-owned staging/cache/transactions
@@ -44,6 +46,20 @@ that State share the State-owned `etc/` and `var/`; no Deployment owns a
 private copy of either directory. The State `etc/` upper and `.etc-work/`
 must be on the same filesystem, and the work directory is reserved for the
 active OverlayFS mount. Each Deployment owns its `deploy.toml` metadata only.
+
+### State registry and Deployment metadata
+
+The State-level `deployments.toml` is distinct from the per-Deployment
+`deploy.toml` and from the XBOOTLDR per-Sysroot boot inventory named
+`deployment.toml`. The State registry records the Deployment collection and
+its durable outcomes: ready but not yet successfully booted, successfully
+booted/used, or incomplete after a failed or incomplete boot attempt. Its exact
+schema and boot-outcome writer/handoff remain specification work.
+
+The XBOOTLDR `deployment.toml` remains solely the per-Sysroot boot-resource
+inventory used by BLS and artifact reference management. Neither persistent
+file contains authoritative current Booted identity; Bootup publishes that
+runtime fact under `/run/ostrya/`.
 
 ## 2. Sysroot identity and locators
 
