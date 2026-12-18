@@ -42,20 +42,18 @@ The specification describes how Addon sections are applied. In particular,
 the UKI and an Addon contain .uname sections, they must match exactly for the
 Addon to be accepted under the specified behavior.
 
-## Ostrya project profile
+## Historical Ostrya design (deferred)
 
-The project baseline uses a Kernel UKI and a separate Initramfs PE Addon. The
-Kernel UKI contains exactly `.linux`; it omits `.osrel`, `.uname`, `.initrd`,
-and `.cmdline`. The Initramfs Addon contains exactly `.initrd` and omits
-`.linux`, `.uname`, `.cmdline`, and other optional sections. Architecture
-metadata remains in BLS rather than being duplicated in a UKI section.
-Ostrya-admin validates kernel/initramfs compatibility using build inputs and
-external compatibility data, then signs both finalized PE artifacts before
-publication.
+The former Ostrya profile used a minimal Kernel UKI containing the `.linux`
+UAPI payload section and a separate PE Addon containing the `.initrd` resource
+section. It kept the BLS command line outside the UKI and proposed independent
+signing of both PE files. This profile was superseded by ADR-008 and is not the
+current boot-artifact baseline. Its complete architecture is preserved in the
+[deferred UKI and PE Addon proposal](../proposals/uki-addon-boot-architecture.md).
 
-These project-specific section rules must be validated against the actual EFI
-stub/Addon consumer and Secure Boot configuration. UAPI.5 alone does not prove
-every Boot Manager loads an Addon referenced by a Type #1 entry.
+The former profile was project-specific. UAPI.5 alone does not prove that every
+Boot Manager passes a Type #1 `extra` PE Addon to the EFI stub; that exact
+integration would have required version-pinned conformance testing.
 
 ## Security notes
 

@@ -33,7 +33,9 @@ The compiled ADS must follow this order:
    support the architecture.
 7. **Architecture decisions** — ADRs explaining why material project decisions
    were made.
-8. **Validation** — requirement coverage, feature mapping, scenarios, acceptance
+8. **Deferred proposals** — historical or future architecture options that are
+   explicitly not part of the current accepted baseline.
+9. **Validation** — requirement coverage, feature mapping, scenarios, acceptance
    criteria, and unresolved questions.
 
 This progression is intentional: explain the system before its components,
@@ -109,6 +111,8 @@ docs/en/
 ├── decisions/
 │   ├── index.md
 │   └── adr-*.md
+├── proposals/
+│   └── *.md (deferred designs; not current requirements)
 └── validation/
     ├── overview.md
     ├── requirements-matrix.md
@@ -170,6 +174,15 @@ without evidence.
 Contains ADRs that record context, alternatives, owner-approved decisions,
 consequences, and references. An ADR explains why; the relevant architecture or
 specification document explains how the decision is reflected in the system.
+
+### `proposals/`
+
+Preserves technically developed alternatives or superseded design directions
+that may be useful for historical context or future reconsideration. Every
+proposal must state explicitly that it is not the current baseline, identify
+its authority/status, link to the current accepted decision, and avoid implying
+an implementation commitment. Do not duplicate the normative current contract
+here.
 
 ### `validation/`
 

@@ -49,7 +49,7 @@ Table: Failure injection matrix {#failure-matrix}
 | FAIL-005 | Composefs image resolution fails                           | Candidate is not marked Prepared                            | Keep existing valid boot path                                      |
 | FAIL-006 | etc upper copy fails mid-tree                              | Partial upper is not published as complete                  | Reconcile staging tree; source remains unchanged                   |
 | FAIL-007 | Copy omits whiteout, opaque, xattr, ACL, or label metadata | Candidate fails validation                                  | Fix copy implementation; never silently accept semantic loss       |
-| FAIL-008 | UKI or Addon build/signing fails                           | No final artifact reference to incomplete bytes             | Remove staging output only when unreferenced                       |
+| FAIL-008 | Kernel or initramfs build/validation fails                           | No final artifact reference to incomplete bytes             | Remove staging output only when unreferenced                       |
 | FAIL-009 | Artifact publication interrupted                           | BLS cannot reference incomplete artifact                    | Reconcile names and durable transaction record                     |
 | FAIL-010 | BLS entry write fails                                      | Existing valid selection remains usable                     | Recover old/new entry publication deterministically                |
 | FAIL-011 | Activation interrupted before selection publication        | Previous next-boot target remains authoritative             | Abort or resume without changing Booted identity                   |

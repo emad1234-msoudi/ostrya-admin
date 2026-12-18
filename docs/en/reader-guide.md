@@ -51,7 +51,8 @@ The ADS distinguishes the following sources:
 
 Evidence status and implementation status are separate from decision status.
 Consult the relevant references and validation documents before treating a
-technical claim as verified.
+technical claim as verified. Deferred proposals are explanatory history, not
+current requirements or a roadmap.
 
 ## Reading paths
 
@@ -72,7 +73,9 @@ The compiled ADS follows the system's conceptual structure:
 6. **External references** provide the standards and upstream research used to
    inform the design.
 7. **Architecture decisions** explain why material project choices were made.
-8. **Validation** tracks requirements, scenarios, acceptance criteria, and
+8. **Deferred proposals** preserve historical or future designs that are not
+   part of the current accepted baseline and are not implementation commitments.
+9. **Validation** tracks requirements, scenarios, acceptance criteria, and
    unresolved work.
 
 For a focused question, use the relevant component or specification document

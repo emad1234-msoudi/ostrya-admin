@@ -34,8 +34,7 @@ revision](https://github.com/growler/ostrya/blob/43fe5f7960e47e66d665738fbd5e8c6
 Ostrya-admin owns one Sysroot per library instance and administrative lifecycle
 operations: State/Deployment creation and removal, metadata publication, upgrade
 orchestration, staging, activation, rollback selection, boot-entry and artifact
-management (including signing both finalized UKI and PE Addon artifacts before
-publication), runtime detection, locking, transactions, and GC coordination.
+management (including validation and publication of conventional Kernel and Initramfs artifacts), runtime detection, locking, transactions, and GC coordination.
 
 It prepares persistent inputs required by bootup. Creating or preparing a
 Deployment does not itself change next-boot selection.
@@ -57,8 +56,7 @@ policy, perform rollback, modify BLS entries, or run GC.
 
 ### External UEFI Boot Manager
 
-The external Boot Manager selects and loads a boot entry, UKI, and associated PE
-Addon according to its verified implementation and applicable UAPI contracts. It
+The external Boot Manager selects a BLS Type #1 entry and loads the conventional Kernel and Initramfs artifacts through the `linux` and `initrd` fields according to its verified implementation and applicable UAPI contracts. It
 supplies the effective kernel command line used by bootup.
 
 Its installation, internal configuration, firmware NVRAM management, and updates
@@ -74,7 +72,7 @@ The handoff consists of:
 4. the referenced Ostrya Commit;
 5. the local repository and the Commit's associated Composefs image;
 6. the Deployment's etc upper and the State's `.etc-work/`;
-7. a valid BLS entry and its UKI/PE Addon references;
+7. a valid BLS entry and its Kernel/Initramfs references;
 8. a supported Physical Storage locator and mount arrangement.
 
 The illustrative BLS entry carries the target EFI architecture and command line:
@@ -148,7 +146,7 @@ are not implicit bootup behavior.
 - Kernel command-line grammar and storage locator.
 - Exact metadata schema and Commit/image API version floor.
 - Prepared-state definition and BLS entry creation point.
-- UKI/Addon command-line composition and Boot Manager behavior.
+- Kernel/Initramfs command-line composition and Boot Manager behavior.
 - Runtime Booted identity evidence and durable success marker.
 - Final mount namespace and `/sysroot` handoff.
 - Rust public API and error mapping.

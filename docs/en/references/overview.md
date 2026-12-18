@@ -15,7 +15,7 @@ date on a mutable upstream URL is not an immutable source pin.
 - [UAPI Linux File System Hierarchy](uapi-filesystem-hierarchy.md)
 - [UAPI Boot Loader Specification](uapi-boot-loader-specification.md)
 - [UAPI Discoverable Partitions Specification](uapi-discoverable-partitions.md)
-- [UAPI Unified Kernel Image](uapi-uki.md)
+- [UAPI Unified Kernel Image](uapi-uki.md) — external UKI/PE Addon standard reference retained for the deferred architecture.
 
 ## Upstream implementations and libraries
 
