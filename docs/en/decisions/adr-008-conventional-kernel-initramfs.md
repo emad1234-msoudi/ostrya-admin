@@ -32,7 +32,11 @@ The current Ostrya baseline uses three layers:
    Deployment with its selected Kernel and Initramfs artifacts and its `options`
    command line.
 
-The current baseline does not require an Ostrya-defined UKI or PE Addon.
+The current baseline does not require an Ostrya-defined UKI or PE Addon. Because
+Ostrya is UEFI-only, the conventional kernel referenced by `linux` must still be
+an EFI PE kernel image under UAPI.1; it is not a project-specific UKI. The
+initramfs remains a separate artifact referenced by `initrd`.
+
 Published artifacts remain independently identified, independently reusable, and
 referenced by the per-Sysroot boot inventory. Multiple Deployments may share
 either artifact when byte identity, architecture, compatibility, and project
@@ -70,8 +74,8 @@ separate deferred proposal, not planned for current implementation.
 
 - BLS uses `linux` and `initrd` in the current profile; `uki` and `extra` are
   not required by the baseline.
-- Kernel and initramfs are validated as conventional files; PE section-profile
-  validation is removed from current artifact publication.
+- The conventional kernel is validated as an EFI PE kernel image. UKI/PE Addon
+  section-profile validation is removed from current artifact publication.
 - Inventory and GC track conventional Kernel and Initramfs artifact identities
   and references.
 - Boot Manager compatibility must be tested for the exact `linux`/`initrd`
