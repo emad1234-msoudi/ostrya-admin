@@ -118,9 +118,10 @@ owner-confirmed capability.
 
 Do not conflate this with libostree's specialized staged-deployment mechanism.
 In libostree, staging can defer finalization work such as configuration merge
-and bootloader update until shutdown/reboot. Ostrya's selected design uses one persistent `etc/` upper per
-State, shared by its Deployments, and separates preparation from activation.
-A separate deferred-finalization mode is not currently an accepted requirement.
+and bootloader update until shutdown/reboot. Ostrya's selected design uses one
+persistent `etc/` upper per State, shared by its Deployments, and separates
+preparation from activation. A separate deferred-finalization mode is not
+currently an accepted requirement.
 
 ## libostree comparison
 

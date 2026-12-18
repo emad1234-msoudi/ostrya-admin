@@ -34,7 +34,9 @@ revision](https://github.com/growler/ostrya/blob/43fe5f7960e47e66d665738fbd5e8c6
 Ostrya-admin owns one Sysroot per library instance and administrative lifecycle
 operations: State/Deployment creation and removal, metadata publication, upgrade
 orchestration, staging, activation, rollback selection, boot-entry and artifact
-management (including validation and publication of conventional Kernel and Initramfs artifacts), runtime detection, locking, transactions, and GC coordination.
+management (including validation and publication of conventional Kernel and
+Initramfs artifacts), runtime detection, locking, transactions, and GC
+coordination.
 
 It prepares persistent inputs required by bootup. Creating or preparing a
 Deployment does not itself change next-boot selection.
@@ -56,8 +58,10 @@ policy, perform rollback, modify BLS entries, or run GC.
 
 ### External UEFI Boot Manager
 
-The external Boot Manager selects a BLS Type #1 entry and loads the conventional Kernel and Initramfs artifacts through the `linux` and `initrd` fields according to its verified implementation and applicable UAPI contracts. It
-supplies the effective kernel command line used by bootup.
+The external Boot Manager selects a BLS Type #1 entry and loads the conventional
+Kernel and Initramfs artifacts through the `linux` and `initrd` fields according
+to its verified implementation and applicable UAPI contracts. It supplies the
+effective kernel command line used by bootup.
 
 Its installation, internal configuration, firmware NVRAM management, and updates
 are outside Ostrya-admin and Ostrya-bootup.
@@ -131,8 +135,9 @@ fact published under `/run/ostrya/` after successful root transition; it must
 not be represented by a persistent `booted=true` field. The exact registry
 schema and boot-outcome writer/handoff are tracked separately.
 
-Durable outcome, current Booted identity, and next-boot selection are distinct facts. Bootup consumes the selected
-ID; Ostrya-admin owns persistent selection and lifecycle policy.
+Durable outcome, current Booted identity, and next-boot selection are distinct
+facts. Bootup consumes the selected ID; Ostrya-admin owns persistent selection
+and lifecycle policy.
 
 ## Failure contract
 

@@ -60,10 +60,11 @@ including the root transition.
 
 Every multi-step operation must define recoverable intermediate states. At
 minimum, the detailed design must consider interruption during repository fetch
-or Commit resolution, Deployment staging and metadata publication, State-owned `etc/` and
-`var/` initialization, State registry publication, conventional Kernel and
-Initramfs artifact creation or validation, BLS entry publication and next-boot selection, Deployment or State
-removal, and Deployment and artifact garbage collection.
+or Commit resolution, Deployment staging and metadata publication, State-owned
+`etc/` and `var/` initialization, State registry publication, conventional
+Kernel and Initramfs artifact creation or validation, BLS entry publication and
+next-boot selection, Deployment or State removal, and Deployment and artifact
+garbage collection.
 
 Recovery must be idempotent or must reliably identify and reconcile incomplete
 work without deleting resources that remain referenced.

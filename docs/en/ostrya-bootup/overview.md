@@ -2,36 +2,59 @@
 
 ## Purpose and scope
 
-Ostrya-bootup is the boot-time Rust component responsible for resolving the Deployment selected by the external UEFI boot chain and assembling its final Composefs-based root. Its lifecycle begins when the Linux kernel starts the initramfs initial process and ends after the root transition to the selected system's init process.
+Ostrya-bootup is the boot-time Rust component responsible for resolving the
+Deployment selected by the external UEFI boot chain and assembling its final
+Composefs-based root. Its lifecycle begins when the Linux kernel starts the
+initramfs initial process and ends after the root transition to the selected
+system's init process.
 
-These documents specify intended architecture, not implemented behavior. They deliberately leave unverified APIs, paths, schemas, mount flags, and error identifiers to later specifications.
+These documents specify intended architecture, not implemented behavior. They
+deliberately leave unverified APIs, paths, schemas, mount flags, and error
+identifiers to later specifications.
 
 ## Component boundaries
 
-| Component | Responsibility |
-| --- | --- |
-| Ostrya | Repository, Commit, object, and Composefs-related repository operations and data access. |
-| Ostrya-admin | Sysroot, State, Deployment, upgrade, activation, rollback, boot-entry/artifact, locking, and GC management. |
-| Ostrya-bootup | Resolve the selected Deployment and assemble its root during early boot. |
-| External UEFI Boot Manager | Select and start a kernel with its initramfs and pass the selected Deployment identity to the kernel. |
+| Component                  | Responsibility                                                                                              |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Ostrya                     | Repository, Commit, object, and Composefs-related repository operations and data access.                    |
+| Ostrya-admin               | Sysroot, State, Deployment, upgrade, activation, rollback, boot-entry/artifact, locking, and GC management. |
+| Ostrya-bootup              | Resolve the selected Deployment and assemble its root during early boot.                                    |
+| External UEFI Boot Manager | Select and start a kernel with its initramfs and pass the selected Deployment identity to the kernel.       |
 
-Ostrya-bootup consumes a prepared local installation. It does not create Deployments, fetch upgrades, select a persistent default, or perform GC. Repository internals remain owned by Ostrya.
+Ostrya-bootup consumes a prepared local installation. It does not create
+Deployments, fetch upgrades, select a persistent default, or perform GC.
+Repository internals remain owned by Ostrya.
 
 ## External Boot Manager candidates
 
-The architecture does not currently select a mandatory Boot Manager. Visor is a possible future candidate, not a required dependency or a proven-compatible target. Compatibility requires a pinned source revision and reproducible UEFI tests for BLS parsing, conventional kernel and initrd loading, effective command line, XBOOTLDR path resolution, and next-boot selection.
+The architecture does not currently select a mandatory Boot Manager. Visor is a
+possible future candidate, not a required dependency or a proven-compatible
+target. Compatibility requires a pinned source revision and reproducible UEFI
+tests for BLS parsing, conventional kernel and initrd loading, effective command
+line, XBOOTLDR path resolution, and next-boot selection.
 
-Installing, building, patching, internally configuring, updating, or modifying the Boot Manager itself is outside Ostrya-admin and Ostrya-bootup. UKI and PE Addon interoperability belongs to the deferred proposal, not the current baseline.
+Installing, building, patching, internally configuring, updating, or modifying
+the Boot Manager itself is outside Ostrya-admin and Ostrya-bootup. UKI and PE
+Addon interoperability belongs to the deferred proposal, not the current
+baseline.
 
-References: [Visor reference](../references/visor.md), [UAPI Boot Loader Specification](https://uapi-group.org/specifications/specs/boot_loader_specification/), [Deferred UKI architecture](../proposals/uki-addon-boot-architecture.md).
+References: [Visor reference](../references/visor.md), [UAPI Boot Loader
+Specification](https://uapi-group.org/specifications/specs/boot_loader_specification/),
+[Deferred UKI architecture](../proposals/uki-addon-boot-architecture.md).
 
 ## Inputs and outputs
 
-Inputs include the kernel command line, selected Deployment ID, a deterministic Physical Storage locator, State and Deployment metadata, the local Ostrya repository, the referenced Commit and Composefs image, backing content, State-owned etc and var data, and required kernel/filesystem facilities.
+Inputs include the kernel command line, selected Deployment ID, a deterministic
+Physical Storage locator, State and Deployment metadata, the local Ostrya
+repository, the referenced Commit and Composefs image, backing content,
+State-owned etc and var data, and required kernel/filesystem facilities.
 
-Outputs include the mounted Composefs root, attached State data, merged State-scoped etc, required runtime/API mounts, runtime Physical Storage visibility through /sysroot, and a completed root transition.
+Outputs include the mounted Composefs root, attached State data, merged
+State-scoped etc, required runtime/API mounts, runtime Physical Storage
+visibility through /sysroot, and a completed root transition.
 
-The exact selector grammar, storage locator, metadata schema, and mount graph are not finalized here.
+The exact selector grammar, storage locator, metadata schema, and mount graph
+are not finalized here.
 
 ## Responsibilities
 
@@ -52,17 +75,25 @@ Ostrya-bootup is responsible for:
 
 ## Non-responsibilities
 
-Ostrya-bootup does not install or modify the Boot Manager, manage UEFI NVRAM BootOrder, create/delete/upgrade/activate/rollback Deployments, download remote Commits during normal boot, choose next-boot selection policy, or apply rollback policy, copy etc data between Deployments, perform GC, or redefine Ostrya's repository format.
+Ostrya-bootup does not install or modify the Boot Manager, manage UEFI NVRAM
+BootOrder, create/delete/upgrade/activate/rollback Deployments, download remote
+Commits during normal boot, choose next-boot selection policy, or apply rollback
+policy, copy etc data between Deployments, perform GC, or redefine Ostrya's
+repository format.
 
 ## Selection and identity
 
-The external boot chain supplies the Deployment identity for this boot. The current illustrative parameter is:
+The external boot chain supplies the Deployment identity for this boot. The
+current illustrative parameter is:
 
 ~~~text
 rd.ostrya.deployment=<deployment-id>
 ~~~
 
-Its final grammar belongs to the Boot Contract specification. A Deployment ID is distinct from a Commit checksum; several Deployments may reference the same Commit. Bootup resolves exactly the selected ID and never silently chooses a fallback.
+Its final grammar belongs to the Boot Contract specification. A Deployment ID is
+distinct from a Commit checksum; several Deployments may reference the same
+Commit. Bootup resolves exactly the selected ID and never silently chooses a
+fallback.
 
 ## State, etc, and work directory
 
@@ -70,9 +101,9 @@ Each State owns one persistent `var/`, one shared `etc/` upper, and one
 `.etc-work/`. All Deployments in the State use the same State-owned mutable
 directories. The selected Commit's `/usr/etc` is the OverlayFS lower; the
 State's `etc/` is the upper. No `etc/` copy occurs during Deployment
-preparation. The `.etc-work/` must be on the same filesystem as the State
-upper and cannot be shared by concurrent overlays. See
-[State Configuration and Persistent Data](etc-and-var.md).
+preparation. The `.etc-work/` must be on the same filesystem as the State upper
+and cannot be shared by concurrent overlays. See [State Configuration and
+Persistent Data](etc-and-var.md).
 
 ## Invariants
 
@@ -81,7 +112,8 @@ upper and cannot be shared by concurrent overlays. See
 - Baseline boot resolution is local-only.
 - The selected Deployment ID is authoritative for this boot attempt.
 - var is shared within one State, never across States or per Deployment.
-- State etc and var are shared by Deployments in that State and isolated from other States.
+- State etc and var are shared by Deployments in that State and isolated from
+  other States.
 - .etc-work is State-scoped and reserved for the active etc overlay.
 - Bootup does not alter Boot Manager configuration or choose another entry.
 - Boot success occurs at successful completion of root transition.
@@ -99,4 +131,8 @@ upper and cannot be shared by concurrent overlays. See
 
 ## Open questions
 
-Final command-line grammar, storage locator and mount graph, deploy.toml schema, exact Ostrya API surface, image/backing-data contract, integrity profile, /sysroot topology, durable boot-success evidence, and exact conventional kernel/initramfs Boot Manager compatibility remain for specifications and validation.
+Final command-line grammar, storage locator and mount graph, deploy.toml schema,
+exact Ostrya API surface, image/backing-data contract, integrity profile,
+/sysroot topology, durable boot-success evidence, and exact conventional
+kernel/initramfs Boot Manager compatibility remain for specifications and
+validation.

@@ -30,16 +30,16 @@ directories; those belong to its State.
 ## Identity and metadata
 
 The Deployment ID is its lifecycle identity; the Commit checksum is only a
-content reference. `deploy.toml` stores the Deployment identity, State
-binding, Commit reference, OS identity derived from the Commit, kernel metadata
-needed for boot compatibility, and other stable fields required by the
-metadata specification.
+content reference. `deploy.toml` stores the Deployment identity, State binding,
+Commit reference, OS identity derived from the Commit, kernel metadata needed
+for boot compatibility, and other stable fields required by the metadata
+specification.
 
 The State-level `deployments.toml` registry stores the collection and durable
 outcome of its Deployments. The two files have different responsibilities:
-`deploy.toml` describes one Deployment; `deployments.toml` indexes the
-State's Deployments and records whether each is ready-but-not-yet-booted,
-successfully booted, or left incomplete by a failed/incomplete boot attempt.
+`deploy.toml` describes one Deployment; `deployments.toml` indexes the State's
+Deployments and records whether each is ready-but-not-yet-booted, successfully
+booted, or left incomplete by a failed/incomplete boot attempt.
 
 Neither file is authoritative for current Booted identity. Bootup publishes
 runtime identity under `/run/ostrya/` after successful root transition.
@@ -58,8 +58,8 @@ required boot resources. Its conceptual responsibilities are:
 6. Validate the Commit/Composefs image relationship through Ostrya.
 7. Publish the Deployment and its registry record as one recoverable
    administrative operation.
-8. Mark the Deployment ready for later activation without changing the
-   next-boot selection.
+8. Mark the Deployment ready for later activation without changing the next-boot
+   selection.
 
 The exact transaction implementation and publication mechanics are not
 prescribed here. An incomplete Deployment must never become eligible for
@@ -73,8 +73,8 @@ State-owned mutable areas when booted.
 
 The State registry has three durable outcomes: prepared/ready but not yet
 successfully booted; successfully booted and used; and boot attempt failed or
-incomplete. These outcomes support management, recovery, and retention. They
-are not intended to form a large internal finite-state machine.
+incomplete. These outcomes support management, recovery, and retention. They are
+not intended to form a large internal finite-state machine.
 
 The currently Booted Deployment is identified only through Bootup's runtime
 evidence under `/run/ostrya/`. The selected next-boot Deployment is separately
@@ -83,15 +83,15 @@ with a durable successful-boot outcome for an older Deployment.
 
 ## Deletion
 
-Deleting a Deployment must be refused while it is currently Booted, selected
-for next boot without a safe replacement, pinned, retained by policy, referenced
-by an in-progress transaction, or required for recovery.
+Deleting a Deployment must be refused while it is currently Booted, selected for
+next boot without a safe replacement, pinned, retained by policy, referenced by
+an in-progress transaction, or required for recovery.
 
 Deletion coordinates its `deploy.toml`, State registry entry, BLS entry,
 Kernel/Initramfs references, Commit/image references, and any transaction
 records. It does not delete the State's `etc/` or `var/`, because those are
-shared by the remaining Deployments in that State. Shared repository objects
-are released only through Ostrya's public reference/GC APIs.
+shared by the remaining Deployments in that State. Shared repository objects are
+released only through Ostrya's public reference/GC APIs.
 
 ## Ordering and libostree relationship
 
@@ -101,5 +101,5 @@ contract. Ostrya adopts libostree's distinction between a Commit and an
 installed Deployment and its separate runtime Booted identity, while using
 independent Deployment IDs and a Composefs root.
 
-See [Activation and rollback](activation-and-rollback.md) and the
-[libostree reference](../references/libostree.md).
+See [Activation and rollback](activation-and-rollback.md) and the [libostree
+reference](../references/libostree.md).

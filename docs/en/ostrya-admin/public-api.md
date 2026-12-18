@@ -71,8 +71,8 @@ result, and report live resource protections.
 
 ### Boot integration
 
-Operations to manage project BLS entries and conventional Kernel/Initramfs artifacts without
-exposing bootloader-private configuration management.
+Operations to manage project BLS entries and conventional Kernel/Initramfs
+artifacts without exposing bootloader-private configuration management.
 
 ### Maintenance and recovery
 

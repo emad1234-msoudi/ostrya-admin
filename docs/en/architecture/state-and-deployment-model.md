@@ -26,10 +26,10 @@ A Deployment is an independently identified prepared system instance belonging
 to exactly one State and referencing one Ostrya Commit. Multiple Deployments may
 reference the same Commit; a Commit checksum is not a Deployment identifier.
 
-Each Deployment has a `deploy.toml` metadata file containing its identity,
-State binding, Commit reference, OS identity and the other stable information
-required by the metadata specification. It must not claim that the Deployment
-is currently booted.
+Each Deployment has a `deploy.toml` metadata file containing its identity, State
+binding, Commit reference, OS identity and the other stable information required
+by the metadata specification. It must not claim that the Deployment is
+currently booted.
 
 The State-level `deployments.toml` registry records the Deployment collection
 and its durable management outcome. It distinguishes a registered, ready
@@ -43,8 +43,8 @@ not the source of current runtime identity.
 **Confirmed project decision:** `/etc` mutable configuration belongs to the
 State, not to an individual Deployment.
 
-The State owns one `etc/` upper directory. For a selected Deployment, the
-lower configuration tree is that Deployment image's `/usr/etc`. Ostrya-bootup
+The State owns one `etc/` upper directory. For a selected Deployment, the lower
+configuration tree is that Deployment image's `/usr/etc`. Ostrya-bootup
 assembles the merged `/etc` view with OverlayFS:
 
 - lowerdir: `/usr/etc` from the selected Deployment's Composefs image;
@@ -55,19 +55,19 @@ All Deployments in the same State therefore see the same persistent upper
 configuration, while their immutable lower defaults may differ by Commit.
 
 Creating a Deployment does not copy, clone, merge, or otherwise initialize a
-private `etc/` upper. There is no Deployment-to-Deployment `/etc` copy step
-and no OSTree three-way merge. The State's existing `etc/` remains in place
-when the selected Commit changes.
+private `etc/` upper. There is no Deployment-to-Deployment `/etc` copy step and
+no OSTree three-way merge. The State's existing `etc/` remains in place when the
+selected Commit changes.
 
 This has an intentional consequence: rollback changes the immutable Root/Commit
 and its `/usr/etc` lower layer, but does not roll back State-owned `/etc`
 changes. Configuration changes made while using a newer Deployment remain
 visible after selecting an older Deployment in the same State.
 
-The `etc/` upper and `.etc-work/` must satisfy OverlayFS requirements,
-including same-filesystem placement and exclusive use of the work directory by
-the active overlay. Their lifecycle and failure handling are defined in the
-Bootup and storage specifications.
+The `etc/` upper and `.etc-work/` must satisfy OverlayFS requirements, including
+same-filesystem placement and exclusive use of the work directory by the active
+overlay. Their lifecycle and failure handling are defined in the Bootup and
+storage specifications.
 
 ## State-scoped persistent data and FHS paths
 
@@ -79,21 +79,21 @@ belongs to the operating system's normal mechanisms (for example tmpfiles).
 Ostrya adopts the OSTree-style persistent-path mapping documented in the
 filesystem-layout reference:
 
-| Image path | Persistent target |
-| ----------- | ----------------- |
-| `/home` | `/var/home` |
-| `/opt` | `/var/opt` |
-| `/srv` | `/var/srv` |
-| `/root` | `/var/roothome` |
-| `/usr/local` | `/var/usrlocal` |
-| `/mnt` | `/var/mnt` |
-| `/tmp` | `/sysroot/tmp` (special physical-Sysroot mapping; not under State var) |
+| Image path   | Persistent target                                                      |
+| ------------ | ---------------------------------------------------------------------- |
+| `/home`      | `/var/home`                                                            |
+| `/opt`       | `/var/opt`                                                             |
+| `/srv`       | `/var/srv`                                                             |
+| `/root`      | `/var/roothome`                                                        |
+| `/usr/local` | `/var/usrlocal`                                                        |
+| `/mnt`       | `/var/mnt`                                                             |
+| `/tmp`       | `/sysroot/tmp` (special physical-Sysroot mapping; not under State var) |
 
 The listed image paths are symbolic links to their persistent targets, with the
 exception of `/tmp`, whose target is the Physical Storage `tmp/` area exposed
-through `/sysroot`. The State `var/` itself is attached as the runtime
-`/var`. The Commit's `/var` must be empty; the symlink targets are created
-when the persistent State data is initialized.
+through `/sysroot`. The State `var/` itself is attached as the runtime `/var`.
+The Commit's `/var` must be empty; the symlink targets are created when the
+persistent State data is initialized.
 
 This mapping is an explicit Ostrya profile based on the upstream OSTree
 recommendations, not a claim that FHS itself mandates these symlinks. An OS
@@ -114,9 +114,9 @@ immutable Root/Commit while preserving both State-owned mutable areas.
 
 A Deployment must not be removed while it is booted, selected for next boot,
 retained or pinned, required by an in-progress operation, or needed for
-recovery. Removing a Deployment does not remove State `etc/` or `var/`.
-State removal owns deletion of those areas, subject to the State-level
-protection rules.
+recovery. Removing a Deployment does not remove State `etc/` or `var/`. State
+removal owns deletion of those areas, subject to the State-level protection
+rules.
 
 ## Relationship to libostree
 
@@ -126,5 +126,5 @@ OSTree-style persistent path mapping. Ostrya deliberately does **not** adopt
 OSTree's per-Deployment `/etc` and three-way merge model. Instead, the
 persistent `etc/` upper belongs to the State and is shared by its Deployments.
 
-See [libostree and filesystem-layout references](../references/libostree.md)
-for upstream evidence and the exact mapping boundary.
+See [libostree and filesystem-layout references](../references/libostree.md) for
+upstream evidence and the exact mapping boundary.

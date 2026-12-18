@@ -83,9 +83,11 @@ preparation and activation explicit and keeping Boot Manager internals outside
 Admin's ownership.
 
 Primary references:
-- [OSTree deployment API](https://ostreedev.github.io/ostree/reference/ostree-Root-partition-mount-point.html)
+- [OSTree deployment
+  API](https://ostreedev.github.io/ostree/reference/ostree-Root-partition-mount-point.html)
 - [ostree-admin-deploy](https://ostreedev.github.io/ostree/man/ostree-admin-deploy.html)
-- [OSTree deployment model](https://github.com/ostreedev/ostree/blob/main/docs/deployment.md)
+- [OSTree deployment
+  model](https://github.com/ostreedev/ostree/blob/main/docs/deployment.md)
 
 ## Open questions
 

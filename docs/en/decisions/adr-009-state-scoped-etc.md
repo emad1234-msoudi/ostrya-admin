@@ -6,21 +6,21 @@
 
 ## Context
 
-The previous architecture stored an independent OverlayFS `etc/` upper in
-every Deployment and copied it from a selected source Deployment during
-preparation. This required a configuration-copy operation, complicated the
-lifecycle and made rollback restore an older configuration upper together with
-the old immutable system.
+The previous architecture stored an independent OverlayFS `etc/` upper in every
+Deployment and copied it from a selected source Deployment during preparation.
+This required a configuration-copy operation, complicated the lifecycle and made
+rollback restore an older configuration upper together with the old immutable
+system.
 
 The State already defines the sharing boundary for persistent data: all
 Deployments in one State share one `var/`, while separate States remain
-isolated. Mutable system configuration belongs to the same installation
-context and should follow that boundary.
+isolated. Mutable system configuration belongs to the same installation context
+and should follow that boundary.
 
 ## Decision
 
-Each State owns exactly one persistent `etc/` upper directory. Every
-Deployment in that State uses the same upper directory.
+Each State owns exactly one persistent `etc/` upper directory. Every Deployment
+in that State uses the same upper directory.
 
 For a booted Deployment, OverlayFS combines:
 
@@ -33,8 +33,8 @@ Deployment preparation does not copy `etc/` from the previous Deployment.
 Ostrya-bootup attaches the State-owned upper to the selected image at boot.
 
 Rollback selects an earlier immutable Root/Commit but does not roll back the
-State's `etc/` or `var/`. Configuration and persistent data remain as they
-were in the State across Deployment changes.
+State's `etc/` or `var/`. Configuration and persistent data remain as they were
+in the State across Deployment changes.
 
 The State's `etc/` and `.etc-work/` must meet OverlayFS filesystem and
 exclusive-use requirements. The work directory is used only by the active
@@ -59,8 +59,8 @@ does not want, or violate State isolation.
   Commit's own `/usr/etc` defaults as lowerdir.
 - A configuration change made under a newer Deployment remains present after
   rollback to an older Commit.
-- State deletion, snapshots, transfer, locking, backup, and GC must treat
-  `etc/` as State-owned persistent data.
+- State deletion, snapshots, transfer, locking, backup, and GC must treat `etc/`
+  as State-owned persistent data.
 - The previous per-Deployment `etc/` copy algorithm and its source-selection
   question are obsolete.
 

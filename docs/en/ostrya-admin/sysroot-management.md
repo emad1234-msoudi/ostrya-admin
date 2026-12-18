@@ -126,8 +126,8 @@ Physical Storage
 The ESP is a separate EFI filesystem. XBOOTLDR is mandatory for every supported
 Ostrya installation and is the UAPI `$BOOT` filesystem. The shared per-disk
 XBOOTLDR is mounted at Physical Storage `boot/`; it contains BLS entries,
-per-Sysroot boot inventory, success history, and conventional Kernel/Initramfs artifacts. The main
-repository and State data remain on Physical Storage.
+per-Sysroot boot inventory, success history, and conventional Kernel/Initramfs
+artifacts. The main repository and State data remain on Physical Storage.
 
 Each Sysroot has a human-readable Sysroot ID and stable Sysroot UUID. The UUID
 selects its namespace on shared XBOOTLDR; filesystem UUID, PARTUUID, and

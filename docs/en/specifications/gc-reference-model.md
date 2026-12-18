@@ -14,8 +14,8 @@ repository's internal object graph and repository-level collection.
 Each Sysroot has a stable UUID namespace on XBOOTLDR:
 `$BOOT/ostrya/<sysroot-uuid>/`. Its `deployment.toml` is the authoritative
 per-Sysroot boot inventory. It maps Deployment IDs to exact BLS filenames,
-Kernel Artifact IDs/paths and Initramfs Artifact IDs/paths, and required identity and
-integrity metadata.
+Kernel Artifact IDs/paths and Initramfs Artifact IDs/paths, and required
+identity and integrity metadata.
 
 GC MUST load and validate this inventory as its primary source of boot
 references. It MUST NOT enumerate BLS entries to discover the live Deployment
@@ -31,8 +31,8 @@ against its Sysroot UUID and schema version.
 
 The graph includes:
 - Sysroot → State;
-- State → its single `etc/`, `var/`, `.etc-work/`,
-  `deployments.toml`, and Deployments;
+- State → its single `etc/`, `var/`, `.etc-work/`, `deployments.toml`, and
+  Deployments;
 - Deployment → Commit and per-Deployment `deploy.toml`;
 - Deployment → inventory record;
 - inventory record → BLS entry, Kernel Artifact, and Initramfs Artifact;
@@ -93,9 +93,9 @@ was trusted as the full liveness set.
 
 ## State protection
 
-A State cannot be removed while it owns a protected Deployment. Its `etc/` and `var/`
-contain persistent configuration and data and are not removed merely because
-no Deployment is currently booted from that State. Its `.etc-work/` is
+A State cannot be removed while it owns a protected Deployment. Its `etc/` and
+`var/` contain persistent configuration and data and are not removed merely
+because no Deployment is currently booted from that State. Its `.etc-work/` is
 protected while an OverlayFS mount or recovery transaction may use it.
 Deployment removal must never delete the shared State `etc/` or `var/`.
 

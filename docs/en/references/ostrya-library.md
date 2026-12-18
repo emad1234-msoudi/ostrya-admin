@@ -64,7 +64,8 @@ Relevant pinned source:
 
 The pinned prune module defines repository-level reachability rooted in
 repository refs and related Commit relationships, with configurable traversal
-and retention behavior. It does not know Admin's State, Deployment, BLS, Kernel/Initramfs artifact, or transaction references.
+and retention behavior. It does not know Admin's State, Deployment, BLS,
+Kernel/Initramfs artifact, or transaction references.
 
 Admin must make required Commit/image references visible to Ostrya's supported
 repository retention/prune mechanism before asking Ostrya to collect repository

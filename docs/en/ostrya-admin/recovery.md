@@ -97,10 +97,11 @@ cleanup, and deployment-state mechanisms, and its implementation uses temporary
 files and atomic replacement for some boot metadata updates. Those techniques
 are useful references but are not a complete transaction protocol for Ostrya.
 
-Ostrya-admin must define recovery across its Deployment metadata,
-State-owned `etc/` and `var/`, State registry, BLS entries, Kernel/Initramfs
-artifacts, Composefs references, and repository roots. The separate Bootup process introduces an additional handoff that
-OSTree's internal model does not define for this project.
+Ostrya-admin must define recovery across its Deployment metadata, State-owned
+`etc/` and `var/`, State registry, BLS entries, Kernel/Initramfs artifacts,
+Composefs references, and repository roots. The separate Bootup process
+introduces an additional handoff that OSTree's internal model does not define
+for this project.
 
 Primary references:
 - [libostree Sysroot

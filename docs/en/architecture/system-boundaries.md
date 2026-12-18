@@ -67,7 +67,8 @@ Ostrya-admin owns:
 - runtime-sensitive management and protection of booted resources;
 - Sysroot-scoped locking, transaction coordination, and recovery;
 - creating, updating, and removing project BLS Type #1 entries;
-- managing conventional Kernel and Initramfs artifacts associated with Deployments;
+- managing conventional Kernel and Initramfs artifacts associated with
+  Deployments;
 - reference-aware Deployment and boot-artifact garbage collection.
 
 Ostrya-admin does not execute the initramfs root-assembly process. It must not
@@ -83,8 +84,7 @@ Its responsibilities include discovering and validating the required Physical
 Storage, resolving the Deployment selected for this boot, checking its metadata
 and references, resolving the associated Commit and Composefs image through
 Ostrya, preparing the final root mounts, attaching the State's persistent data,
-assembling the State-scoped `/etc` view, and performing the root
-transition.
+assembling the State-scoped `/etc` view, and performing the root transition.
 
 Ostrya-bootup does not create or delete Deployments as an administrative
 operation. It does not own upgrade policy, rollback selection, retention,
@@ -113,23 +113,23 @@ partial standards support.
 
 Table: Primary responsibility allocation {#responsibility-allocation-table}
 
-| Concern                            | Ostrya                              | Ostrya-admin                  | Ostrya-bootup                 | External |
-| ---------------------------------- | ----------------------------------- | ----------------------------- | ----------------------------- | -------- |
-| Repository objects and commits     | Owns                                | Uses API                      | Uses API                      |          |
-| Remote and content transfer        | Provides APIs                       | Orchestrates                  |                               |          |
-| Sysroot lifecycle                  |                                     | Owns                          | Consumes boot context         |          |
-| State and Deployment lifecycle     |                                     | Owns                          | Resolves selected Deployment  |          |
-| Upgrade orchestration              | Repository primitives               | Owns                          |                               |          |
-| Rollback selection                 |                                     | Owns                          | Boots selected result         |          |
-| Booted Deployment management       |                                     | Owns detection and protection | Supplies boot result contract |          |
-| BLS entry lifecycle                |                                     | Owns                          |                               |          |
-| Conventional Kernel and Initramfs artifact lifecycle         |                                     | Owns                          | Consumes through boot chain   |          |
-| Deployment and artifact GC         | Repository primitives as applicable | Owns system-level GC          |                               |          |
-| Boot-time Deployment resolution    | Provides content                    | Defines metadata contract     | Owns                          |          |
-| Composefs root assembly            | Provides image content              |                               | Owns                          |          |
-| Root transition                    |                                     |                               | Owns                          |          |
-| Bootloader installation and binary |                                     |                               |                               | Owns     |
-| Bootloader-private configuration   |                                     |                               |                               | Owns     |
+| Concern                                              | Ostrya                              | Ostrya-admin                  | Ostrya-bootup                 | External |
+| ---------------------------------------------------- | ----------------------------------- | ----------------------------- | ----------------------------- | -------- |
+| Repository objects and commits                       | Owns                                | Uses API                      | Uses API                      |          |
+| Remote and content transfer                          | Provides APIs                       | Orchestrates                  |                               |          |
+| Sysroot lifecycle                                    |                                     | Owns                          | Consumes boot context         |          |
+| State and Deployment lifecycle                       |                                     | Owns                          | Resolves selected Deployment  |          |
+| Upgrade orchestration                                | Repository primitives               | Owns                          |                               |          |
+| Rollback selection                                   |                                     | Owns                          | Boots selected result         |          |
+| Booted Deployment management                         |                                     | Owns detection and protection | Supplies boot result contract |          |
+| BLS entry lifecycle                                  |                                     | Owns                          |                               |          |
+| Conventional Kernel and Initramfs artifact lifecycle |                                     | Owns                          | Consumes through boot chain   |          |
+| Deployment and artifact GC                           | Repository primitives as applicable | Owns system-level GC          |                               |          |
+| Boot-time Deployment resolution                      | Provides content                    | Defines metadata contract     | Owns                          |          |
+| Composefs root assembly                              | Provides image content              |                               | Owns                          |          |
+| Root transition                                      |                                     |                               | Owns                          |          |
+| Bootloader installation and binary                   |                                     |                               |                               | Owns     |
+| Bootloader-private configuration                     |                                     |                               |                               | Owns     |
 
 ## Boundary invariants
 

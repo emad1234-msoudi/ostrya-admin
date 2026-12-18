@@ -32,8 +32,8 @@ context.
 7. Resolve the State-owned `etc/`, `var/`, and `.etc-work/`.
 8. Pass validated references to image resolution and root assembly.
 
-Directory names alone are not proof of identity. Metadata and path identity
-must agree. Exact paths are owned by the Storage Layout specification.
+Directory names alone are not proof of identity. Metadata and path identity must
+agree. Exact paths are owned by the Storage Layout specification.
 
 ## Durable outcome and runtime identity
 
@@ -51,14 +51,14 @@ belongs to the external Boot Manager integration.
 ## State-owned /etc and /var
 
 Every Deployment belongs to exactly one State. That State owns the only
-persistent `var/` and `etc/` used by its Deployments. Bootup does not look for
-a Deployment-specific upper and does not copy configuration from a source
+persistent `var/` and `etc/` used by its Deployments. Bootup does not look for a
+Deployment-specific upper and does not copy configuration from a source
 Deployment.
 
-The selected image's `/usr/etc` is the OverlayFS lower; the State's `etc/`
-is the upper; the State's `.etc-work/` is the workdir. The same State's
-`var/` is attached as runtime `/var`. See
-[State Configuration and Persistent Data](etc-and-var.md).
+The selected image's `/usr/etc` is the OverlayFS lower; the State's `etc/` is
+the upper; the State's `.etc-work/` is the workdir. The same State's `var/` is
+attached as runtime `/var`. See [State Configuration and Persistent
+Data](etc-and-var.md).
 
 ## No implicit fallback
 
@@ -80,6 +80,6 @@ unregistered Deployment, ownership mismatch, missing Commit, missing State
 
 ## Open questions
 
-Deployment ID syntax; exact paths; `deploy.toml` and `deployments.toml`
-schemas; State ownership proof; runtime status record and failure publication;
-and safe recovery from stale `.etc-work/` state.
+Deployment ID syntax; exact paths; `deploy.toml` and `deployments.toml` schemas;
+State ownership proof; runtime status record and failure publication; and safe
+recovery from stale `.etc-work/` state.

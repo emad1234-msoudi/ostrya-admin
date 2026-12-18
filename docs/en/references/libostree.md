@@ -91,9 +91,9 @@ Primary sources:
 ## Booted deployment and status
 
 OSTree exposes information about the currently booted deployment and
-distinguishes it from the deployment configured for a later boot. Ostrya
-uses the same conceptual distinction: durable outcomes are recorded in the
-State registry, while current Booted identity is runtime evidence under
+distinguishes it from the deployment configured for a later boot. Ostrya uses
+the same conceptual distinction: durable outcomes are recorded in the State
+registry, while current Booted identity is runtime evidence under
 `/run/ostrya/`; next-boot selection is a separate Boot Manager fact.
 
 Primary source:
@@ -118,11 +118,11 @@ concept.
 
 ## /etc behavior
 
-OSTree's deployment workflow uses a Deployment-specific `/etc` and performs
-a three-way merge when creating a new Deployment. Ostrya deliberately does not
+OSTree's deployment workflow uses a Deployment-specific `/etc` and performs a
+three-way merge when creating a new Deployment. Ostrya deliberately does not
 adopt that model. The Ostrya State owns one persistent `etc/` upper shared by
-all Deployments in that State. The selected Commit's `/usr/etc` is the
-OverlayFS lower layer; the State's `etc/` is the upper layer.
+all Deployments in that State. The selected Commit's `/usr/etc` is the OverlayFS
+lower layer; the State's `etc/` is the upper layer.
 
 Consequently, rollback changes the immutable Root/Commit but does not roll back
 State-owned `/etc` or `/var`. This is an explicit Ostrya decision recorded in
@@ -157,7 +157,7 @@ Table: Initial libostree-to-Ostrya concept mapping {#libostree-feature-mapping}
 | Stateroot                             | Adapt as State                                                      |
 | Shared stateroot `/var`               | Adopt one independent `var/` per State                              |
 | OSTree persistent path mapping        | Adopt documented path targets, with `/tmp` mapped to `/sysroot/tmp` |
-| State-owned `/etc` upper              | Project-specific; share one upper across Deployments in a State       |
+| State-owned `/etc` upper              | Project-specific; share one upper across Deployments in a State     |
 | Deployment identity                   | Adapt to independent Deployment ID                                  |
 | Commit and deployment distinction     | Adopt; multiple Deployments may reference one Commit                |
 | Deploy for later boot                 | Adopt lifecycle concept; separate preparation and activation        |
@@ -165,7 +165,7 @@ Table: Initial libostree-to-Ostrya concept mapping {#libostree-feature-mapping}
 | Booted Deployment status              | Adopt conceptual distinction; define Composefs-native evidence      |
 | Rollback                              | Select a retained Deployment for a subsequent reboot                |
 | Pinning and retention                 | Research and adapt to Ostrya GC reference graph                     |
-| Three-way `/etc` merge                | Do not adopt; State owns a shared upper; no copy or merge            |
+| Three-way `/etc` merge                | Do not adopt; State owns a shared upper; no copy or merge           |
 | OSTree checkout/hardlink runtime root | Do not adopt                                                        |
 | OSTree repository layout              | Do not adopt                                                        |
 | prepare-root                          | Behavioral reference only; implement Composefs-native root assembly |

@@ -32,7 +32,8 @@ Its intended capability areas include:
 - Runtime detection, including identification of the booted deployment.
 - Sysroot-level coordination, locking, and transaction safety.
 - BLS boot-entry lifecycle management.
-- Conventional Kernel and Initramfs artifact lifecycle management and reference tracking.
+- Conventional Kernel and Initramfs artifact lifecycle management and reference
+  tracking.
 - Deployment and boot-artifact garbage collection.
 - Recovery and reconciliation of incomplete administrative operations.
 

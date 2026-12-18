@@ -7,8 +7,8 @@ base of the final operating-system root and attaches the mutable State and
 Deployment data required by that root. This is not an OSTree mutable checkout.
 
 Inputs are a validated Deployment and State, resolved Commit/image, required
-backing data, State `var/`, State `etc/` upper, State `.etc-work/`, and
-the mount/integrity policies defined by later specifications.
+backing data, State `var/`, State `etc/` upper, State `.etc-work/`, and the
+mount/integrity policies defined by later specifications.
 
 ## Composefs mount model
 

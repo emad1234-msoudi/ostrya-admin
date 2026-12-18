@@ -8,8 +8,8 @@
 
 The original design assigned a separate `etc/` OverlayFS upper to every
 Deployment and copied that upper when creating the next Deployment. Further
-architecture review identified that this duplicated configuration state and
-made rollback semantics more complicated than necessary.
+architecture review identified that this duplicated configuration state and made
+rollback semantics more complicated than necessary.
 
 ## Original decision (superseded)
 
@@ -27,10 +27,9 @@ immutable Root/Commit but leaves State-owned `etc/` unchanged.
 
 ## Consequences
 
-The per-Deployment `etc/` directory and copy-on-deployment workflow are
-removed from the current storage model. State now owns `etc/`, `var/`, and
-`.etc-work/`. The selected Deployment's `/usr/etc` remains the OverlayFS
-lower layer.
+The per-Deployment `etc/` directory and copy-on-deployment workflow are removed
+from the current storage model. State now owns `etc/`, `var/`, and `.etc-work/`.
+The selected Deployment's `/usr/etc` remains the OverlayFS lower layer.
 
 ## Related documents
 

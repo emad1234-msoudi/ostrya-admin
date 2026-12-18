@@ -27,24 +27,22 @@ Boot Manager integration fact.
 
 ## Authoritative boot inventory
 
-For each Sysroot, XBOOTLDR contains
-`ostrya/<sysroot-uuid>/deployment.toml`. This per-Sysroot inventory is the
-authoritative mapping from Deployment IDs to BLS entry filenames and exact
-Kernel/Initramfs artifact references. GC validates this inventory and the BLS
-entries it names. It does not scan BLS to discover the authoritative Deployment
-set.
+For each Sysroot, XBOOTLDR contains `ostrya/<sysroot-uuid>/deployment.toml`.
+This per-Sysroot inventory is the authoritative mapping from Deployment IDs to
+BLS entry filenames and exact Kernel/Initramfs artifact references. GC validates
+this inventory and the BLS entries it names. It does not scan BLS to discover
+the authoritative Deployment set.
 
 Unknown, unlisted, malformed, or foreign BLS entries are not automatically
-garbage. They are reported for reconciliation and preserved unless ownership
-and safe removal are positively established.
+garbage. They are reported for reconciliation and preserved unless ownership and
+safe removal are positively established.
 
 ## Resource graph
 
 The conceptual graph is:
 
 - Sysroot → States;
-- State → its `etc/`, `var/`, `.etc-work/`, `deployments.toml`, and
-  Deployments;
+- State → its `etc/`, `var/`, `.etc-work/`, `deployments.toml`, and Deployments;
 - Deployment → `deploy.toml`, Commit, and per-Sysroot boot inventory record;
 - boot inventory record → BLS entry, Kernel Artifact, and Initramfs Artifact;
 - transaction/recovery record → staged and published resources;
@@ -82,8 +80,8 @@ The protection invariants and component ownership are not optional.
 
 Deployment removal must preserve State-owned `etc/` and `var/`; removing one
 Deployment cannot delete data shared by the remaining Deployments in its State.
-State removal is the operation that may remove those directories, and only
-after all State and Deployment protections are cleared.
+State removal is the operation that may remove those directories, and only after
+all State and Deployment protections are cleared.
 
 For boot resources, remove the owned BLS entry before removing its inventory
 association. Artifacts remain protected by the inventory until that association
@@ -114,8 +112,8 @@ verified against the pinned Ostrya revision.
 The library must provide the established libostree-inspired management
 capabilities for retaining and pinning Deployments, listing protected
 Deployments, and cleaning up unprotected old Deployments. The default retention
-count is configurable; the policy must never override Booted, next-boot,
-pinned, transaction, or recovery protections.
+count is configurable; the policy must never override Booted, next-boot, pinned,
+transaction, or recovery protections.
 
 A dry run reports candidate Deployments/artifacts, why each is eligible, the
 roots retaining resources, foreign/orphan BLS entries, and unavailable
@@ -130,4 +128,5 @@ degraded BootStores, and recovery errors.
 - [Ostrya prune implementation at the pinned
   baseline](https://github.com/growler/ostrya/blob/43fe5f7960e47e66d665738fbd5e8c69dc701d0e/crates/ostrya/src/prune.rs)
 - [libostree reference](../references/libostree.md)
-- [bootc issue #2653: stale ESPs and GC](https://github.com/bootc-dev/bootc/issues/2653)
+- [bootc issue #2653: stale ESPs and
+  GC](https://github.com/bootc-dev/bootc/issues/2653)

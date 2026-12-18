@@ -32,20 +32,20 @@ implementation-defined within the storage and OverlayFS contracts.
 
 ## Persistent configuration and var
 
-The State's `etc/` is the persistent upper layer for the merged runtime
-`/etc`. The selected Deployment's Composefs image supplies `/usr/etc` as
-lowerdir; all Deployments in the State share the same upper. Deployment
-creation never copies `etc/`, and rollback never restores an older `etc/`.
-The State's `.etc-work/` is used only by the active overlay and must meet
-OverlayFS same-filesystem and exclusive-use requirements.
+The State's `etc/` is the persistent upper layer for the merged runtime `/etc`.
+The selected Deployment's Composefs image supplies `/usr/etc` as lowerdir; all
+Deployments in the State share the same upper. Deployment creation never copies
+`etc/`, and rollback never restores an older `etc/`. The State's `.etc-work/` is
+used only by the active overlay and must meet OverlayFS same-filesystem and
+exclusive-use requirements.
 
 The State's `var/` is persistent across Deployment switches. It is not copied
 from a Commit during ordinary upgrades, and a Deployment does not have a
 separate `var/`. The Commit must contain an empty `/var`; the OS initializes
 runtime directories using its normal mechanisms. The complete persistent path
-mapping, including `/home`, `/root`, `/opt`, `/srv`, `/usr/local`,
-`/mnt`, and `/tmp`, is defined by the
-[State and Deployment Model](../architecture/state-and-deployment-model.md).
+mapping, including `/home`, `/root`, `/opt`, `/srv`, `/usr/local`, `/mnt`, and
+`/tmp`, is defined by the [State and Deployment
+Model](../architecture/state-and-deployment-model.md).
 
 ## Deployment outcome registry
 
@@ -60,10 +60,10 @@ These are the durable outcomes requested by the project; they are not an
 elaborate internal state machine. The exact TOML schema, field names, and
 reconciliation mechanics remain in the metadata specification.
 
-Current Booted identity is different: Bootup publishes it under
-`/run/ostrya/` after successful root transition, and Admin reads that runtime
-evidence. The durable registry and historical boot result must not be used as
-proof that a Deployment is currently running.
+Current Booted identity is different: Bootup publishes it under `/run/ostrya/`
+after successful root transition, and Admin reads that runtime evidence. The
+durable registry and historical boot result must not be used as proof that a
+Deployment is currently running.
 
 ## State removal
 
@@ -91,8 +91,8 @@ retirement; it is not an atomic rename.
 OSTree stateroots group Deployments that share one `/var`. Ostrya adopts this
 State-scoped sharing principle and extends the same ownership boundary to
 mutable `/etc`. Unlike OSTree, Ostrya does not keep a private `/etc` per
-Deployment or perform a three-way merge. See the
-[libostree reference](../references/libostree.md) for the versioned comparison.
+Deployment or perform a three-way merge. See the [libostree
+reference](../references/libostree.md) for the versioned comparison.
 
 ## Open questions
 
