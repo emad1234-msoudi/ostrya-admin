@@ -80,13 +80,5 @@ revision and review the public API surface used by Admin.
 
 ## Primary references
 
-- [libostree API
-  reference](https://ostreedev.github.io/ostree/reference/reference.html)
-- [OstreeSysroot
-  implementation](https://github.com/ostreedev/ostree/blob/main/src/libostree/ostree-sysroot.c)
-- [OSTree deployment
-  guide](https://github.com/ostreedev/ostree/blob/main/docs/deployment.md)
-- [OSTree deployment
-  API](https://ostreedev.github.io/ostree/reference/ostree-Root-partition-mount-point.html)
-- [Ostrya 0.20.0 reference
-  commit](https://github.com/growler/ostrya/commit/43fe5f7960e47e66d665738fbd5e8c69dc701d0e)
+- [libostree evidence and pinned source baseline](../references/libostree.md)
+- [Ostrya 0.20.0 public API and source baseline](../references/ostrya-library.md)
