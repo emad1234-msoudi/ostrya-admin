@@ -27,7 +27,7 @@ case-insensitive filesystems.
 ## BLS Type #1 profile
 
 Each bootable Deployment has one Type #1 entry in the baseline project profile.
-It references one Kernel UKI through `uki` and one Initramfs PE Addon through
+It references one Kernel Artifact through `uki` and one Initramfs Artifact through
 one `extra` key whose path ends in `.addon.efi`. It includes a human-readable
 `title`, target `architecture`, and the per-Deployment kernel command line in
 `options`.
