@@ -12,7 +12,7 @@
   Additional Files”, and “Locating Boot Entries”.
 - **Claim boundary:** UAPI requirements are external facts. Mandatory XBOOTLDR,
   Sysroot UUID namespaces, conventional `linux`/`initrd` baseline, inventory semantics, and
-  and publication ordering are stricter Ostrya project policy.
+  publication ordering are stricter Ostrya project policy.
 
 ## Partitions and $BOOT
 
