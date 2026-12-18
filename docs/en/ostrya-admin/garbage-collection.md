@@ -26,7 +26,7 @@ persistent Deployment metadata.
 
 For each Sysroot, XBOOTLDR contains `ostrya/<sysroot-uuid>/deployment.toml`.
 This per-Sysroot inventory is the primary authoritative mapping from Deployment
-IDs to BLS entry filenames and exact Kernel UKI/Initramfs PE Addon references.
+IDs to BLS entry filenames and exact Kernel Artifact/Initramfs Artifact references.
 
 GC MUST load and validate this inventory before inspecting BLS. It MUST NOT scan
 BLS files to discover the authoritative Deployment set. For every inventory
@@ -46,7 +46,7 @@ The conceptual graph includes:
 - State → its single `var/`, `.etc-work/`, and Deployments;
 - Deployment → Commit and private `etc/` upper;
 - Deployment → per-Sysroot inventory record;
-- inventory record → BLS entry, Kernel UKI, and Initramfs PE Addon;
+- inventory record → BLS entry, Kernel Artifact, and Initramfs Artifact;
 - transaction/recovery record → staged and published resources;
 - BootStore set → copies required for each boot path.
 
