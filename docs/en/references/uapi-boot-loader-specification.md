@@ -2,7 +2,7 @@
 
 ## Review record
 
-- **Last reviewed:** 2026-12-16.
+- **Last reviewed:** 2026-12-18.
 - **Specification:** UAPI.1 Boot Loader Specification, version 1.0.
 - **Primary source:** [UAPI.1 current
   specification](https://uapi-group.org/specifications/specs/boot_loader_specification/).
@@ -49,7 +49,9 @@ treats case-insensitive collisions as conflicts.
 
 UAPI.1 defines `linux` as the path to the Linux kernel image and `initrd` as the
 path to an initrd image. These are the conventional Type #1 resource keys used
-by the current Ostrya baseline.
+by the current Ostrya baseline. UAPI.1 further states that on EFI systems all
+Linux kernel images should be EFI PE images. An EFI PE kernel referenced by
+`linux` is not necessarily a UKI; the separate `initrd` key remains available.
 
 Ostrya's project profile associates one logical Kernel Artifact and one logical
 Initramfs Artifact with each Deployment entry. The precise project rule for
