@@ -34,7 +34,7 @@ UEFI test must demonstrate:
 - loading the conventional kernel and initramfs formats from XBOOTLDR;
 - correct effective `options` command line;
 - architecture filtering and path resolution on XBOOTLDR;
-- Secure Boot validation of both PE artifacts;
+- the effective authentication/integrity path for the separately stored Kernel and Initramfs, once the project's trust policy is defined;
 - required next-boot and one-time selection integration without private
   configuration changes.
 
