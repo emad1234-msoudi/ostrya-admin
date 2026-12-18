@@ -79,11 +79,11 @@ Table: Standards traceability {#standards-requirements}
 | ID      | Requirement                                                                         | Evidence                      | Status  |
 | ------- | ----------------------------------------------------------------------------------- | ----------------------------- | ------- |
 | STD-001 | Type #1 entries live under $BOOT/loader/entries/ as .conf files                     | UAPI.1                        | Covered |
-| STD-002 | BLS Type #1 uki key refers to a UKI with Type #2 semantics (external standard reference; not current Ostrya baseline)                          | UAPI.1                        | Covered |
-| STD-003 | BLS extra accepts recognized .addon.efi PE Addon references when uki/uki-url is set | UAPI.1                        | Covered |
-| STD-004 | UKI requires .linux; PE Addon must not contain .linux                               | UAPI.5                        | Covered |
-| STD-005 | PE Addon contains a recognized resource section; project requires .initrd           | UAPI.5 and project profile    | Covered |
-| STD-006 | Ostrya Kernel/Initramfs profile excludes .uname; UAPI matching rule is not used            | Project profile and UAPI.5    | Covered |
+| STD-002 | UAPI.1 `uki` key applies UKI semantics (not used by current Ostrya baseline)           | UAPI.1                        | Covered |
+| STD-003 | UAPI.1 `extra` recognizes `.addon.efi` for entries using `uki`/`uki-url` (deferred)  | UAPI.1                        | Covered |
+| STD-004 | UAPI.5 defines the UKI `.linux` and PE Addon section requirements (deferred profile) | UAPI.5                        | Covered |
+| STD-005 | UAPI.5 defines recognized PE Addon resource sections, including `.initrd`             | UAPI.5                        | Covered |
+| STD-006 | Former UKI/Addon profile excluded `.uname`; no longer current baseline                 | ADR-004 historical record     | N/A     |
 | STD-007 | /run is runtime data; /var is persistent variable system data                       | UAPI.9                        | Covered |
 | STD-008 | OverlayFS workdir is on same filesystem as upperdir                                 | Linux OverlayFS documentation | Covered |
 | STD-009 | Selected Boot Manager supports the current conventional linux + initrd profile            | Conformance test              | Open    |
