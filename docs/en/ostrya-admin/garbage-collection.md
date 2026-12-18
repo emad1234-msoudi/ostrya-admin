@@ -16,7 +16,7 @@ GC must preserve every resource required by:
 - active or recoverable administrative transactions;
 - Bootup's active boot/resource-protection lease;
 - required BootStore copies in a multi-disk installation;
-- another Deployment sharing a Commit, Composefs image, UKI, or Addon.
+- another Deployment sharing a Commit, Composefs image, Kernel Artifact, or Initramfs Artifact.
 
 The Booted Deployment and next-boot Deployment are separate roots. Current
 Booted identity is runtime evidence under `/run/ostrya/`, not a mutable field in
