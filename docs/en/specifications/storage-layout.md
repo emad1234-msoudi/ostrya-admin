@@ -211,10 +211,10 @@ outcome. Its conceptual outcome distinguishes:
 
 The State registry's durable outcomes are an accepted architectural requirement,
 but the exact schema, reader/validation semantics, writer, and Admin/Bootup
-handoff are not yet specified.
-This document therefore does not assign registry updates to Bootup or Admin. An
-attempt that fails before State discovery cannot update a State registry and
-remains a boot diagnostic; the treatment of later failures is part of OQ-035.
+handoff are not yet specified. This document therefore does not assign registry
+updates to Bootup or Admin. An attempt that fails before State discovery cannot
+update a State registry and remains a boot diagnostic; the treatment of later
+failures is part of OQ-035.
 
 Current Booted identity is published under `/run/ostrya/` only after successful
 root transition. It is the authoritative runtime fact used to protect the
