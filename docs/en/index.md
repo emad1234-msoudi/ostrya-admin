@@ -94,6 +94,7 @@ or runtime-validated features.
 ## [ADR-001: Physical Storage Model](decisions/adr-001-physical-storage-model.md)
 ## [ADR-002: State and var Model](decisions/adr-002-state-and-var-model.md)
 ## [ADR-003: Deployment Identity](decisions/adr-003-deployment-identity.md)
+## [ADR-004: Superseded UKI and PE Addon Architecture](decisions/adr-004-boot-artifact-architecture.md)
 ## [ADR-005: External Bootloader Independence](decisions/adr-005-bootloader-independence.md)
 ## [ADR-006: Historical Deployment etc Management](decisions/adr-006-etc-management.md)
 ## [ADR-007: Mandatory Shared XBOOTLDR](decisions/adr-007-xbootldr-architecture.md)
