@@ -34,10 +34,13 @@ configuration or persistent user data.
 ### Durable Deployment outcomes
 
 Each State has a `deployments.toml` registry for Deployment membership and
-durable boot outcome. Its conceptual outcome distinguishes a prepared Deployment
-that has not completed a successful boot, a Deployment that has successfully
-crossed the Bootup success boundary, and a Deployment whose most recent
-identifiable boot attempt was incomplete.
+durable boot outcome. Its high-level outcome facts distinguish a prepared
+Deployment that has not completed a successful boot, a Deployment that has
+crossed the Bootup success boundary at least once, and an identifiable boot
+attempt that did not reach that boundary. These facts are not yet a complete
+mutually exclusive state machine: a prior successful boot and a later incomplete
+attempt may both be relevant. The precedence and history representation remain
+open under OQ-035.
 
 This durable record is historical lifecycle information. It is not the
 authoritative identity of the currently running Deployment. Bootup publishes
