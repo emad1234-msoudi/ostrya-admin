@@ -106,8 +106,9 @@ runtime evidence in the Ostrya design.
 
 OSTree's pinning and cleanup mechanisms are references for protecting
 Deployments from ordinary cleanup. Ostrya's GC has additional reference classes:
-Composefs image objects, UKI and PE Addon artifacts, BLS entries, and resources
-held by in-progress transactions.
+Composefs image objects, conventional Kernel and Initramfs artifacts, BLS
+entries, and resources held by in-progress transactions. The deferred UKI/PE
+Addon proposal is not part of the current artifact baseline.
 
 Primary source:
 [ostree-admin-cleanup](https://ostreedev.github.io/ostree/man/ostree-admin-cleanup.html).
