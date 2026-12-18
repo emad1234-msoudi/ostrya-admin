@@ -54,4 +54,3 @@ by scanning BLS files.
 Ostrya remains Boot Manager-independent. The bootc PR is implementation evidence
 for the systemd-boot path only; the chosen Boot Manager must pass Ostrya's own
 version-pinned conformance tests.
-
