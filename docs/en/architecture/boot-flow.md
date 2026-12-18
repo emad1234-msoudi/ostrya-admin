@@ -62,7 +62,7 @@ ready, and the root transition completes. Only then may Bootup publish the
 current Booted identity under `/run/ostrya/`.
 
 Durable Deployment outcomes belong to the owning State's `deployments.toml`. The
-exact writer and handoff protocol remain open under OQ-035; this overview does
+exact reader/validation semantics, writer, and handoff protocol remain open under OQ-035; this overview does
 not assign that write to Bootup or define a second XBOOTLDR success record. A
 failure to persist a durable outcome must be reported separately and must not
 undo an already completed root transition.
