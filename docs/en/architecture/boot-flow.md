@@ -59,12 +59,16 @@ create a private boot partition for every installation.
 Bootup succeeds only after the selected Deployment and required content are
 validated, Composefs and persistent data are assembled, required mounts are
 ready, and the root transition completes. Only then may Bootup publish the
-current Booted identity under `/run/ostrya/` and update durable last-success
-information.
+current Booted identity under `/run/ostrya/`.
+
+Durable Deployment outcomes belong to the owning State's `deployments.toml`.
+The exact writer and handoff protocol remain open under OQ-035; this overview
+does not assign that write to Bootup or define a second XBOOTLDR success record.
+A failure to persist a durable outcome must be reported separately and must not
+undo an already completed root transition.
 
 Later health of ordinary userspace services is outside this boot-success
-boundary. A failed write of the historical success record does not undo a
-successful root transition; it is reported separately.
+boundary.
 
 ## Failure behavior
 
