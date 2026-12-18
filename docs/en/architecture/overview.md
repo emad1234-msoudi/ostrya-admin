@@ -44,9 +44,10 @@ area and one persistent `etc/` upper shared by its Deployments, plus one
 State-level `.etc-work/` directory for the active `/etc` OverlayFS mount.
 
 A **Deployment** has an identity independent of its Commit. Multiple Deployments
-may reference the same Commit. Each Deployment owns its own configuration upper
-and metadata, while the final runtime root is assembled from the referenced
-Composefs image rather than an OSTree-style mutable checkout.
+may reference the same Commit. Each Deployment owns its `deploy.toml` metadata
+and immutable-content/boot associations, but no mutable `etc/` or `var/` data.
+The final runtime root is assembled from the referenced Composefs image rather
+than an OSTree-style mutable checkout.
 
 The full ownership and lifecycle rules are defined in [State and Deployment
 Model](state-and-deployment-model.md) and the component documents. This overview
