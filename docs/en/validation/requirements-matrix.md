@@ -40,7 +40,7 @@ Table: Storage and lifecycle traceability {#storage-requirements}
 
 | ID      | Requirement                                                                                     | Owner          | Primary documentation                                                   | Status  |
 | ------- | ----------------------------------------------------------------------------------------------- | -------------- | ----------------------------------------------------------------------- | ------- |
-| STO-001 | Physical Storage top-level model contains boot/, tmp/, state/, and ostrya/repo/                  | Admin          | architecture/physical-storage.md; specifications/storage-layout.md      | Covered |
+| STO-001 | Physical Storage top-level model contains boot/, tmp/, state/, and ostrya/repo/                 | Admin          | architecture/physical-storage.md; specifications/storage-layout.md      | Covered |
 | STO-002 | Physical Storage is distinct from the Composefs runtime root                                    | System         | architecture/physical-storage.md                                        | Covered |
 | STO-003 | Runtime /sysroot is not a literal top-level on-disk directory                                   | Bootup         | architecture/physical-storage.md; ostrya-bootup/storage-discovery.md    | Covered |
 | STO-004 | Each State owns one independent var/ and one persistent etc/ upper shared by its Deployments    | Admin / Bootup | architecture/state-and-deployment-model.md; ADR-002                     | Covered |
@@ -78,25 +78,25 @@ Table: Lifecycle and boot traceability {#lifecycle-requirements}
 
 Table: Standards traceability {#standards-requirements}
 
-| ID      | Requirement                                                                          | Evidence                      | Status  |
-| ------- | ------------------------------------------------------------------------------------ | ----------------------------- | ------- |
-| STD-001 | Type #1 entries live under $BOOT/loader/entries/ as .conf files                      | UAPI.1                        | Covered |
-| STD-002 | UAPI.1 `uki` key applies UKI semantics (not used by current Ostrya baseline)         | UAPI.1                        | Covered |
-| STD-003 | UAPI.1 `extra` recognizes `.addon.efi` for entries using `uki`/`uki-url` (deferred)  | UAPI.1                        | Covered |
-| STD-004 | UAPI.5 defines the UKI `.linux` and PE Addon section requirements (deferred profile) | UAPI.5                        | Covered |
-| STD-005 | UAPI.5 defines recognized PE Addon resource sections, including `.initrd`            | UAPI.5                        | Covered |
-| STD-006 | Former UKI/Addon profile excluded `.uname`; no longer current baseline               | ADR-004 historical record     | N/A     |
-| STD-007 | /run is runtime data; /var is persistent variable system data                        | UAPI.9                        | Covered |
-| STD-008 | OverlayFS workdir is on same filesystem as upperdir                                  | Linux OverlayFS documentation | Covered |
-| STD-009 | Selected Boot Manager supports the current conventional linux + initrd profile       | Conformance test              | Open    |
-| STD-010 | Visor supports required BLS fields and effective cmdline contract                    | Pinned source/version test    | Open    |
-| STD-011 | XBOOTLDR is mandatory in Ostrya and is the UAPI $BOOT filesystem                     | ADR-007; UAPI.1               | Covered |
-| STD-012 | ESP/XBOOTLDR are shared by all OS installations on one GPT disk                      | UAPI.1; UAPI.2                | Covered |
-| STD-013 | Each Sysroot owns a UUID-scoped namespace and per-Sysroot boot inventory             | ADR-007; Storage Layout       | Covered |
-| STD-014 | Current Booted identity is runtime evidence, not a persistent booted flag            | Bootup contract; GC model     | Covered |
-| STD-015 | Offline preparation stages artifacts outside the unmounted boot/ mount point         | Storage Layout                | Covered |
-| STD-016 | Boot artifacts and inventory publish before BLS; BLS is published last               | Storage Layout; Lock Protocol | Covered |
-| STD-017 | Multi-disk GC computes the union of references across all required BootStores        | GC Reference Model            | Covered |
+| ID      | Requirement                                                                                  | Evidence                         | Status  |
+| ------- | -------------------------------------------------------------------------------------------- | -------------------------------- | ------- |
+| STD-001 | Type #1 entries live under $BOOT/loader/entries/ as .conf files                              | UAPI.1                           | Covered |
+| STD-002 | UAPI.1 `uki` key applies UKI semantics (not used by current Ostrya baseline)                 | UAPI.1                           | Covered |
+| STD-003 | UAPI.1 `extra` recognizes `.addon.efi` for entries using `uki`/`uki-url` (deferred)          | UAPI.1                           | Covered |
+| STD-004 | UAPI.5 defines the UKI `.linux` and PE Addon section requirements (deferred profile)         | UAPI.5                           | Covered |
+| STD-005 | UAPI.5 defines recognized PE Addon resource sections, including `.initrd`                    | UAPI.5                           | Covered |
+| STD-006 | Former UKI/Addon profile excluded `.uname`; no longer current baseline                       | ADR-004 historical record        | N/A     |
+| STD-007 | /run is runtime data; /var is persistent variable system data                                | UAPI.9                           | Covered |
+| STD-008 | OverlayFS workdir is on same filesystem as upperdir                                          | Linux OverlayFS documentation    | Covered |
+| STD-009 | Selected Boot Manager supports the current conventional linux + initrd profile               | Conformance test                 | Open    |
+| STD-010 | Visor supports required BLS fields and effective cmdline contract                            | Pinned source/version test       | Open    |
+| STD-011 | XBOOTLDR is mandatory in Ostrya and is the UAPI $BOOT filesystem                             | ADR-007; UAPI.1                  | Covered |
+| STD-012 | ESP/XBOOTLDR are shared by all OS installations on one GPT disk                              | UAPI.1; UAPI.2                   | Covered |
+| STD-013 | Each Sysroot owns a UUID-scoped namespace and per-Sysroot boot inventory                     | ADR-007; Storage Layout          | Covered |
+| STD-014 | Current Booted identity is runtime evidence, not a persistent booted flag                    | Bootup contract; GC model        | Covered |
+| STD-015 | Offline preparation stages artifacts outside the unmounted boot/ mount point                 | Storage Layout                   | Covered |
+| STD-016 | Boot artifacts and inventory publish before BLS; BLS is published last                       | Storage Layout; Lock Protocol    | Covered |
+| STD-017 | Multi-disk GC computes the union of references across all required BootStores                | GC Reference Model               | Covered |
 | STD-018 | On UEFI, BLS `linux` references an EFI PE kernel image; separate `initrd` does not imply UKI | UAPI.1; BLS/Boot Artifact Format | Covered |
 
 ## Validation evidence policy
