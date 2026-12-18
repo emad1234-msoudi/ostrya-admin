@@ -82,9 +82,9 @@ Deployment ID. Choosing another entry is a separate attempt.
 
 Bootup resolves the selected identity; it does not decide these policies.
 Persistence and success/failure semantics belong to the State registry contract.
-The exact `deployments.toml` schema, writer, and Admin/Bootup handoff remain
-open under OQ-035; this document does not prescribe a registry read/write
-sequence.
+The exact `deployments.toml` schema, reader/validation semantics, writer, and
+Admin/Bootup handoff remain open under OQ-035; this document does not prescribe
+a registry read/write sequence.
 
 ## Security and failures
 
