@@ -47,7 +47,7 @@ OverlayFS upper, both shared by its Deployments. Each State also owns one
 does not own an `etc/` upper. The State's `etc/` upper and `.etc-work/` must
 reside on the same filesystem.
 
-## State var and FHS path mapping
+### State var and FHS path mapping
 
 The supported Ostrya OS profile uses the following persistent-path mapping. The
 Commit contains the root-level symlinks shown below and an empty `/var`
@@ -159,7 +159,7 @@ Deployment ID and must be unique under case-insensitive comparison. They must
 use the UAPI filename character set and length constraints.
 
 Each `ostrya/<sysroot-uuid>/` namespace is owned by exactly one Sysroot. Its
-`deployment.toml` is that Sysroot's authoritative boot inventory; its Durable
+`deployment.toml` is that Sysroot's authoritative boot inventory. Durable
 Deployment outcomes are stored in the owning State's `deployments.toml`;
 `artifacts/` contains the Kernel and Initramfs files referenced by its entries.
 
@@ -197,7 +197,7 @@ not assumed to be garbage and MUST be preserved for explicit reconciliation.
 Exact TOML key names, types, schema versioning, unknown-key policy, integrity
 protection, and migration behavior remain TBD.
 
-## 7. Durable Deployment outcomes and current runtime identity
+## 6. Durable Deployment outcomes and current runtime identity
 
 Each State's `deployments.toml` records Deployment membership and durable boot
 outcome. Its conceptual outcome distinguishes:
@@ -226,7 +226,7 @@ boot inventory. The State registry records Deployment membership and boot
 outcomes; the XBOOTLDR inventory maps Deployments to BLS entries and
 boot-artifact references for publication and GC.
 
-## 8. Attached and detached BootStore operation
+## 7. Attached and detached BootStore operation
 
 The Physical Storage `boot/` mount point exists in both modes.
 
@@ -245,7 +245,7 @@ then it copies and verifies staged resources and performs the publication
 transaction. An installer able to mount XBOOTLDR should use attached mode rather
 than staging unnecessarily.
 
-## 9. Boot publication transaction
+## 8. Boot publication transaction
 
 The transaction journal and offline cache live on Physical Storage so that
 preparation and recovery remain possible while XBOOTLDR is detached. XBOOTLDR
@@ -279,7 +279,7 @@ the journal and inventory must protect anything needed for recovery. A crash
 after BLS publication requires recovery to validate the BLS entry, inventory,
 and exact artifact bytes before deciding whether the transaction committed.
 
-## 10. Removal and GC ordering
+## 9. Removal and GC ordering
 
 For removal, Admin first records a recoverable removal transaction, then removes
 the owned BLS entry so it can no longer be selected. Only after BLS removal is
@@ -301,7 +301,7 @@ For multi-disk BootStore sets, GC uses the union of references across all
 required stores. If a required store cannot be inspected or its generation is
 stale, affected resources are retained and destructive collection is skipped.
 
-## 11. Locking and multi-Sysroot coordination
+## 10. Locking and multi-Sysroot coordination
 
 Admin requires a cross-process Sysroot lock for mutations, activation, recovery,
 and GC. Because several Sysroots share one XBOOTLDR and one BLS directory, boot
@@ -314,7 +314,7 @@ identity) and validate its behavior in online and offline management
 environments. The exact primitive and public Rust API remain implementation
 choices. Repository locking remains owned by Ostrya.
 
-## 12. Security requirements
+## 11. Security requirements
 
 - Validate XBOOTLDR GPT type, PARTUUID, filesystem UUID, same-disk relationship
   to ESP, and mount source before every mutation.
