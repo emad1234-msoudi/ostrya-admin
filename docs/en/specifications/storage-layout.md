@@ -38,10 +38,12 @@ The main Ostrya repository remains at `ostrya/repo/`. Ostrya owns its internal
 object layout and repository transactions. XBOOTLDR is not the primary
 repository.
 
-State owns exactly one independent `var/`, shared by its Deployments. Each State
-owns one `.etc-work/` for the active OverlayFS workdir. Each Deployment owns its
-`deploy.toml` and private `etc/` upper. The upper and work directories must be
-on the same filesystem.
+Each State owns exactly one `etc/` upper, one `var/`,
+one `.etc-work/`, and one `deployments.toml` registry. All Deployments in
+that State share the State-owned `etc/` and `var/`; no Deployment owns a
+private copy of either directory. The State `etc/` upper and `.etc-work/`
+must be on the same filesystem, and the work directory is reserved for the
+active OverlayFS mount. Each Deployment owns its `deploy.toml` metadata only.
 
 ## 2. Sysroot identity and locators
 

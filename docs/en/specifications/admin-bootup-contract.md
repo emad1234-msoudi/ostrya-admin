@@ -124,11 +124,14 @@ Bootup success occurs after root assembly and successful transition to the
 selected Composefs root. It does not require all userspace services to become
 healthy.
 
-The currently booted Deployment must be detected from runtime evidence, not from
-a mutable `booted=true` field in `deploy.toml`. The exact runtime evidence
-source and durable boot-success record are TBD.
+The State's `deployments.toml` records the durable outcome of each Deployment:
+ready but not yet successfully booted, successfully booted/used, or incomplete
+after a failed or incomplete boot attempt. Current Booted identity is a runtime
+fact published under `/run/ostrya/` after successful root transition; it must
+not be represented by a persistent `booted=true` field. The exact registry
+schema and boot-outcome writer/handoff are tracked separately.
 
-Default, Pending, and Booted are distinct states. Bootup consumes the selected
+Durable outcome, current Booted identity, and next-boot selection are distinct facts. Bootup consumes the selected
 ID; Ostrya-admin owns persistent selection and lifecycle policy.
 
 ## Failure contract

@@ -1,48 +1,39 @@
-# ADR-006: Deployment etc Management {#adr-006}
+# ADR-006: /etc Management {#adr-006}
 
-- **Status:** Accepted
-- **Date:** 2026-12-13
+- **Status:** Superseded by ADR-009
+- **Date:** 2026-12-13 (original decision); superseded 2026-12-18
 - **Decision owner:** Project owner
 
 ## Context
 
-Each Deployment needs independent local configuration while vendor configuration
-is supplied by the immutable image. A new Deployment needs a defined starting
-point for local configuration.
+The original design assigned a separate `etc/` OverlayFS upper to every
+Deployment and copied that upper when creating the next Deployment. Further
+architecture review identified that this duplicated configuration state and
+made rollback semantics more complicated than necessary.
 
-## Decision
+## Original decision (superseded)
 
-Each Deployment owns its own etc upper data. The lower layer is /usr/etc from
-the Composefs image. When a new Deployment is created, Admin copies the etc
-upper data from the selected source Deployment. The copy occurs during
-Deployment creation/preparation, not during boot.
+Each Deployment owned an `etc/` upper. A new Deployment copied the selected
+source Deployment's upper. Ostrya did not use OSTree's three-way merge.
 
-The project does not adopt OSTree's three-way /etc merge workflow.
+This section is retained to explain the historical decision only. It is not the
+current architecture and MUST NOT be used as an implementation requirement.
 
-The State owns a .etc-work directory used as the OverlayFS workdir for its
-active /etc overlay. It must be on the same filesystem as the Deployment etc
-upper and be exclusively owned by one active overlay at a time.
+## Superseding decision
 
-## Alternatives considered
-
-- Share one mutable /etc across all Deployments.
-- Run a three-way merge during upgrade.
-- Use a transient /run workdir with a persistent upper.
-- Copy ordinary file contents without preserving OverlayFS metadata.
-
-These were rejected because they undermine Deployment isolation, conflict with
-the chosen copy model, or fail OverlayFS constraints.
+[ADR-009](adr-009-state-scoped-etc.md) moves ownership of the mutable `etc/`
+upper to the State. All Deployments in one State share it. Rollback changes the
+immutable Root/Commit but leaves State-owned `etc/` unchanged.
 
 ## Consequences
 
-The copy implementation must preserve whiteouts, opaque directory markers,
-xattrs, ACLs, ownership, permissions, and relevant security labels. Atomic
-publication, crash recovery, and source Deployment selection remain to be
-specified and tested. Ordinary recursive copying is not sufficient evidence.
+The per-Deployment `etc/` directory and copy-on-deployment workflow are
+removed from the current storage model. State now owns `etc/`, `var/`, and
+`.etc-work/`. The selected Deployment's `/usr/etc` remains the OverlayFS
+lower layer.
 
 ## Related documents
 
-- [Deployment management](../ostrya-admin/deployment-management.md)
-- [etc and var boot preparation](../ostrya-bootup/etc-and-var.md)
-- [Storage Layout Specification](../specifications/storage-layout.md)
-- [OverlayFS reference](../references/overlayfs.md)
+- [State and Deployment Model](../architecture/state-and-deployment-model.md)
+- [ADR-009: State-scoped /etc](adr-009-state-scoped-etc.md)
+- [Bootup etc and var preparation](../ostrya-bootup/etc-and-var.md)

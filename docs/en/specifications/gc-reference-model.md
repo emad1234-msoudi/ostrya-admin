@@ -31,8 +31,9 @@ against its Sysroot UUID and schema version.
 
 The graph includes:
 - Sysroot → State;
-- State → its single `var/`, `.etc-work/`, and Deployments;
-- Deployment → Commit and private `etc/` upper;
+- State → its single `etc/`, `var/`, `.etc-work/`,
+  `deployments.toml`, and Deployments;
+- Deployment → Commit and per-Deployment `deploy.toml`;
 - Deployment → inventory record;
 - inventory record → BLS entry, Kernel Artifact, and Initramfs Artifact;
 - transaction/recovery record → staged and published resources;
@@ -92,10 +93,11 @@ was trusted as the full liveness set.
 
 ## State protection
 
-A State cannot be removed while it owns a protected Deployment. Its `var/`
-contains persistent data and is not removed merely because no Deployment is
-currently booted from that State. Its `.etc-work/` is protected while an
-OverlayFS mount or recovery transaction may use it.
+A State cannot be removed while it owns a protected Deployment. Its `etc/` and `var/`
+contain persistent configuration and data and are not removed merely because
+no Deployment is currently booted from that State. Its `.etc-work/` is
+protected while an OverlayFS mount or recovery transaction may use it.
+Deployment removal must never delete the shared State `etc/` or `var/`.
 
 ## Repository ownership
 

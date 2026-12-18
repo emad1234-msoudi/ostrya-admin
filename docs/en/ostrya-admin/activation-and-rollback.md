@@ -2,129 +2,96 @@
 
 ## Purpose
 
-Activation is the explicit operation that selects a prepared Deployment for a
-subsequent boot. Rollback is the same operation applied to a previously retained
-Deployment.
+Activation explicitly selects a prepared Deployment for a subsequent boot.
+Rollback is the same operation applied to a previously retained Deployment.
+Preparation never implicitly changes next-boot selection. Switching Deployments
+requires reboot; Ostrya-admin does not replace the running Composefs root in
+place.
 
-Creating or preparing a Deployment must not implicitly activate it. This
-separation is an owner-confirmed requirement.
+## Facts that must remain distinct
 
-Switching Deployments requires reboot. Ostrya-admin does not replace the running
-Composefs root in place.
+The architecture uses three independent kinds of information:
 
-## Selection concepts
+- **Durable Deployment outcome:** stored in the owning State's
+  `deployments.toml`. A Deployment is registered and ready but not yet
+  successfully booted, has completed a successful boot, or has an incomplete
+  outcome because a boot attempt failed or did not complete.
+- **Current Booted identity:** runtime evidence published by Bootup under
+  `/run/ostrya/` after successful root transition. It is not a persistent
+  `booted = true` field.
+- **Next-boot selection:** the Deployment the external Boot Manager integration
+  is configured to select on a subsequent boot.
 
-The library must distinguish:
+Retention and pinning are protection properties used by GC; they are not
+additional mutually exclusive Deployment lifecycle states. This model does not
+introduce a large internal state machine.
 
-- **Booted Deployment:** the Deployment currently backing the running system.
-- **Next-boot Deployment:** the Deployment the boot configuration is intended to
-  select on the next boot.
-- **Prepared Deployment:** a complete Deployment that is available but not
-  selected for the next boot.
-- **Retained Deployment:** a Deployment preserved for rollback or policy
-  reasons.
-- **Pinned Deployment:** a Deployment explicitly protected from ordinary garbage
-  collection.
+## Activation
 
-These concepts may overlap where appropriate. For example, a next-boot
-Deployment may also be retained. Their durable representation must be specified
-without relying on one ambiguous status field.
+Activation validates that the target Deployment is registered, complete, and
+eligible for boot. It verifies its Commit/Composefs relationship, metadata,
+conventional Kernel and Initramfs artifacts, BLS Type #1 entry data, and
+required boot-resource publication. It then applies the supported next-boot
+selection integration.
 
-## Activation workflow
+The previous valid selection must remain protected until the new selection is
+safely established. A selected entry must never reference incomplete or
+unpublished resources. Exact transaction mechanics remain implementation-defined
+within the publication and recovery contracts.
 
-Activation is a transaction over the Deployment's boot selection resources. The
-conceptual operation must:
+## Boot Manager boundary
 
-1. Open and validate the target Sysroot.
-2. Acquire the required Sysroot and boot-resource locks.
-3. Confirm that the target Deployment exists, is complete, and is eligible for
-   boot.
-4. Validate its Commit, Composefs image reference, `deploy.toml`, Kernel Artifact,
-   Initramfs Artifact, and BLS entry data.
-5. Ensure all resources required by the selected entry are durable and protected
-   from GC.
-6. Publish or update the Deployment's BLS Type #1 entry.
-7. Apply the supported next-boot selection integration.
-8. Record enough transaction state to recover from interruption.
-9. Reconcile old and new selection references only after the new selection is
-   safely published.
+Ostrya-admin manages Ostrya-owned BLS Type #1 entries and boot artifacts. It
+does not install, build, patch, replace, update, internally configure, or
+maintain the external Boot Manager, and it does not manage firmware NVRAM
+BootOrder.
 
-The exact order of BLS entry publication and next-boot selection depends on the
-bootloader-independent contract. The operation must never expose a selected
-entry whose required files are incomplete.
-
-## Bootloader independence
-
-Ostrya-admin manages the project's BLS Type #1 entries and associated boot
-artifacts. It does not install, build, patch, replace, or modify the external
-bootloader or its private configuration.
-
-BLS describes entries; it does not by itself guarantee one universal
-persistent-default-selection API across every bootloader. The activation design
-must define a supported integration contract for each bootloader target without
-crossing the project boundary into bootloader installation or private
-configuration management.
-
-A BLS entry being present is not, by itself, proof that it is the next-boot
-default. The library must report selection state only when it can establish it
-through the documented integration contract.
+BLS describes entries; it does not define one universal persistent-default or
+one-time selection interface for every Boot Manager. Admin may report next-boot
+selection only when it can establish that fact through a documented integration
+contract. The existence of a BLS entry alone is not proof that it is selected.
 
 ## Rollback
 
-Rollback selects a retained older Deployment for a subsequent boot. It does not
-reverse repository history, rewrite a Commit, or mutate the running root.
+Rollback selects a retained earlier Deployment for a subsequent boot. It does
+not reverse repository history, rewrite a Commit, or mutate the running root.
+Bootup resolves the selected Deployment through the same procedure used for
+ordinary activation.
 
-The rollback operation uses the same validation and activation safeguards as
-ordinary activation. It must verify that the target Deployment and all required
-repository, Composefs, configuration, Kernel Artifact, Initramfs Artifact, and BLS resources remain
-available.
+Because `etc/` and `var/` belong to the State, rollback changes the immutable
+Root/Commit and its `/usr/etc` lower layer but preserves the State's existing
+configuration upper and persistent data. It does not restore an older
+Deployment-specific `etc/`, because no such directory exists.
 
-The boot-time component does not need to know that the selected Deployment is a
-rollback. Ostrya-bootup resolves the Deployment identifier and assembles its
-root using the same procedure as any other Deployment.
+## Failure and cancellation
 
-## Cancellation and failure
+A failure before next-boot selection is published must leave the previous
+selection intact. If interruption occurs during publication, recovery must
+determine which selection is authoritative and preserve all resources required
+by either possible boot path until reconciliation completes.
 
-Before the selection publication point, a failed activation must leave the
-previous next-boot selection intact. After publication begins, recovery must
-determine whether the new or old selection is authoritative and reconcile
-references without deleting either required boot path.
+The API may permit cancellation during validation and staging. A critical
+publication sequence must either complete or leave enough durable information
+for safe recovery.
 
-Cancellation must not interrupt a critical sequence in a way that leaves a
-dangling selection. The API may support cancellation during validation and
-staging, but once an atomic publication sequence begins it must either complete
-or leave a recoverable transaction record.
+## libostree relationship
 
-## libostree comparison
-
-OSTree's deployment writer updates deployment ordering and bootloader
-configuration; its APIs include deployment-writing operations with retention
-flags and options to add a Deployment without making it default. The CLI
-deployment command describes creating a new default deployment for the next boot
-and offers retention controls.
-
-Ostrya adopts the separation between the currently booted Deployment and a
-pending Deployment, the ability to retain rollback candidates, and the fact that
-switching requires reboot. It defines a separate explicit activation operation
-and a BLS/Kernel/Initramfs model that does not grant Admin ownership of the bootloader
-itself.
+libostree distinguishes the currently Booted Deployment from the deployment
+configured for a later boot and supports adding Deployments without making them
+the default. Ostrya adopts these lifecycle distinctions while keeping
+preparation and activation explicit and keeping Boot Manager internals outside
+Admin's ownership.
 
 Primary references:
-- [OSTree deployment
-  API](https://ostreedev.github.io/ostree/reference/ostree-Root-partition-mount-point.html)
-- [OSTree deployment
-  command](https://ostreedev.github.io/ostree/man/ostree-admin-deploy.html)
-- [OSTree deployment
-  documentation](https://github.com/ostreedev/ostree/blob/main/docs/deployment.md)
+- [OSTree deployment API](https://ostreedev.github.io/ostree/reference/ostree-Root-partition-mount-point.html)
+- [ostree-admin-deploy](https://ostreedev.github.io/ostree/man/ostree-admin-deploy.html)
+- [OSTree deployment model](https://github.com/ostreedev/ostree/blob/main/docs/deployment.md)
 
 ## Open questions
 
-- What bootloader-independent mechanism identifies or sets the next-boot entry?
-- How is a user-requested one-time boot distinguished from persistent default
-  selection?
-- Does the system support boot counting or attempt tracking, and which component
-  owns it?
-- How is activation serialized against firmware/bootloader entry reads and
-  concurrent GC?
-- What is the exact policy for retaining the previous booted Deployment after
-  activation?
+- Which documented Boot Manager integration provides persistent next-boot
+  selection for the supported target?
+- Is one-time boot selection required in the initial supported profile?
+- Which component, if any, owns boot-attempt counting and automatic fallback?
+- What is the exact policy for retaining the previously Booted Deployment after
+  successful activation?

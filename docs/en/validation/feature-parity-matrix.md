@@ -20,7 +20,7 @@ Table: libostree concept mapping {#parity-matrix}
 | Sysroot initialization      | ensure/initialize APIs                         | Explicit initialization; opening does not silently initialize                    | Adapt         |
 | Online/offline management   | Sysroot APIs and mount-namespace support       | Adopt both contexts; define Composefs-native runtime evidence                    | Partial       |
 | Cross-process locking       | ostree_sysroot_lock() and concurrency warning  | Adopt requirement; lock primitive and hierarchy TBD                              | Adapt         |
-| State/stateroot             | Deployment guide describes stateroot           | Adapt as State with independent identity and State-owned var                     | Adapt         |
+| State/stateroot             | Deployment guide describes stateroot           | Adapt as State with independent identity and State-owned etc/ and var/              | Adapt         |
 | Shared /var                 | One var per stateroot                          | Adopt one independent var per State                                              | Adopt         |
 | Deployment identity         | Commit checksum plus deployment serial/path    | Independent Deployment ID; several Deployments may share one Commit              | Replace       |
 | Deployment filesystem       | OSTree checkout/hardlink deployment            | Composefs image root; no checkout assumption                                     | Exclude       |
@@ -33,7 +33,7 @@ Table: libostree concept mapping {#parity-matrix}
 | Rollback                    | Select older retained deployment               | Select retained Deployment for subsequent reboot                                 | Adopt concept |
 | Pinning                     | deployment_set_pinned()                        | Explicit pin/retention roots in Admin reference graph                            | Adapt         |
 | Cleanup                     | ostree_sysroot_cleanup() and repository prune  | Admin collects system graph; Ostrya collects repository graph                    | Adapt         |
-| Kernel/initramfs            | OSTree boot checksum and entry generation      | Separate UKI and PE Addon artifact layers                                        | Replace       |
+| Kernel/initramfs            | OSTree boot checksum and entry generation      | Conventional Kernel and Initramfs as independent artifacts referenced by linux/initrd | Adapt |
 | BLS entries                 | OSTree bootloader integration                  | Admin owns project Type #1 entries, not Boot Manager installation/private config | Adapt         |
 | Boot-time root setup        | ostree-prepare-root                            | Separate Ostrya-bootup assembles Composefs root                                  | Replace       |
 | Recovery                    | Sysroot transaction and boot metadata behavior | Explicit cross-resource journal/recovery contract                                | Extend        |

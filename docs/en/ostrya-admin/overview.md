@@ -129,7 +129,8 @@ special rollback path.
   other States.
 - A Deployment has its own stable identity and may reference a Commit also
   referenced by other Deployments.
-- Each Deployment owns its own `etc/` upper state.
+- The State owns one shared `etc/` upper and `var/`; Deployments own only
+  their identity/metadata and boot associations.
 - Creating a Deployment does not implicitly activate it for the next boot.
 - The booted Deployment and all resources it requires are protected from
   accidental deletion.
@@ -150,8 +151,8 @@ lifecycle, locking, deployment ordering, upgrade workflow, booted Deployment
 detection, pinning, cleanup, and recovery behavior.
 
 The mapping is selective. Ostrya uses a Composefs image as the runtime root,
-independent Deployment IDs, multiple Deployments per Commit, per-Deployment
-`etc/` upper data copied at creation, separate Kernel and Initramfs artifacts, and
+independent Deployment IDs, multiple Deployments per Commit, State-scoped
+`etc/` and `var/`, separate Kernel and Initramfs artifacts, and
 an independent Ostrya-bootup component. OSTree checkout and hardlink assumptions
 must not be imported into this architecture.
 

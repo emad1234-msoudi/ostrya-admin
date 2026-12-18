@@ -18,7 +18,7 @@ Table: Required boot and lifecycle scenarios {#boot-scenario-matrix}
 | BOOT-004 | Explicit activation                                | Prepared target and all referenced resources validate         | New selection is published safely; reboot is required to switch                                     |
 | BOOT-005 | Rollback activation                                | Retained older Deployment is valid                            | Older Deployment becomes next-boot target; current root remains unchanged until reboot              |
 | BOOT-006 | Two Deployments share one Commit                   | Distinct Deployment IDs reference same Commit                 | Both remain independently addressable; deleting one does not reclaim shared content                 |
-| BOOT-007 | Two States have independent var                    | Each State has one or more Deployments                        | Each boot sees only its own State var                                                               |
+| BOOT-007 | Two States have independent mutable data           | Each State has one or more Deployments                        | Each boot sees only its State etc and var; no cross-State sharing                                  |
 | BOOT-008 | State has no Deployment                            | Empty valid State                                             | Admin can inspect it; Bootup cannot select it as bootable                                           |
 | BOOT-009 | Offline Admin opens unbooted Sysroot               | Target is not current root                                    | Admin validates and manages without relying on runtime-only /run metadata                           |
 | BOOT-010 | Online Admin inspects current Sysroot              | Runtime boot identity evidence is available                   | Booted Deployment is reported from runtime evidence, not mutable metadata                           |
@@ -41,8 +41,9 @@ Table: Required boot and lifecycle scenarios {#boot-scenario-matrix}
 ### BOOT-001: First valid boot
 
 The fixture must include known State and Deployment IDs, metadata schema
-version, Commit checksum, resolvable Composefs image, etc upper, State var,
-State .etc-work, boot entry, conventional Kernel, and Initramfs artifacts. Record kernel, initramfs, Boot Manager, filesystem, and UEFI firmware versions.
+version, Commit checksum, resolvable Composefs image, State State etc upper, State
+var, State .etc-work, State registry, boot entry, conventional Kernel, and
+Initramfs artifacts. Record kernel, initramfs, Boot Manager, filesystem, and UEFI firmware versions.
 
 Assertions cover identity resolution, path containment, image integrity, mount
 ordering, OverlayFS same-filesystem requirements, final mount topology, and

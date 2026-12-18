@@ -1,117 +1,81 @@
-# etc and var Preparation {#ostrya-bootup-etc-and-var}
+# State Configuration and Persistent Data {#ostrya-bootup-etc-and-var}
 
-## Purpose and State var
+## State selection and ownership
 
-The model separates State-scoped persistent var from Deployment-scoped etc
-configuration.
+After resolving and validating a Deployment, Ostrya-bootup resolves its owning
+State. That State is the sole source of persistent `etc/` and `var/` for the
+boot. No data is selected from another State or copied from another Deployment.
 
-Each State owns exactly one persistent var area. Deployments in that State share
-it; different States never share it; no Deployment gets its own var. Bootup
-resolves it only after validating Deployment membership and attaches it at the
-mountpoint defined by the filesystem-layout specification.
+Every State owns one `etc/` upper, one `var/`, and one `.etc-work/`.
+Deployments in the same State share these directories. Different States remain
+isolated.
 
-The exact mapping of /var, /home, /root, /opt, and their subdirectories remains
-a specification topic.
+## /etc OverlayFS assembly
 
-## Deployment-specific etc
+The selected Commit's Composefs image supplies `/usr/etc` as the lower
+configuration tree. Bootup mounts the State's `etc/` upper over that lower
+using the State's `.etc-work/` as the OverlayFS work directory:
 
-Each Deployment owns its own etc upper. The lower configuration tree is usr/etc
-from the selected Composefs image. The merged etc view uses OverlayFS with:
+- **lowerdir:** `/usr/etc` from the selected Deployment's Composefs image;
+- **upperdir:** `etc/` owned by the Deployment's State;
+- **workdir:** `.etc-work/` owned by the same State.
 
-- **lowerdir** — usr/etc from the selected image;
-- **upperdir** — the selected Deployment's persistent etc directory;
-- **workdir** — the owning State's .etc-work directory.
+The upper is persistent across Deployments in that State. Bootup does not copy
+it, migrate it, or run an OSTree three-way merge. Deployment preparation also
+does not copy it. A rollback therefore changes the immutable image and its
+`/usr/etc` lower, but preserves the State's existing upper configuration.
 
-Ostrya-admin copies the selected source Deployment's etc upper when creating a
-new Deployment. Bootup only mounts the prepared upper; it does not copy it or
-perform a three-way merge.
+The upper and workdir must satisfy Linux OverlayFS requirements, including
+same-filesystem placement and exclusive use of the workdir by the active
+overlay. The workdir must be suitable and empty when mounting, and must not be
+modified while the overlay is active. Bootup must fail safely if the
+combination is invalid; it must not clear an unverified stale work directory.
 
-Copying must preserve OverlayFS semantics, including whiteouts, opaque
-directories, ownership, permissions, xattrs, ACLs, and relevant security labels.
-Plain recursive copying must not be assumed sufficient. Atomic publication and
-crash recovery belong to Ostrya-admin specifications.
+## /var attachment and FHS path mapping
 
-## Confirmed State-level .etc-work decision
+Bootup attaches the State's single persistent `var/` as runtime `/var`.
+The Commit's `/var` must be empty. OS image content must not rely on files
+shipped in `/var` being refreshed during later Deployment creation; services
+should initialize runtime data through mechanisms such as tmpfiles or
+systemd-managed state directories.
 
-**Confirmed project decision:** each State contains exactly one persistent
-`.etc-work/` directory. Ostrya-bootup uses it as the OverlayFS workdir for that
-State's active `/etc` overlay. The directory is State-scoped management storage
-on Physical Storage; it is not part of the runtime filesystem.
+The Ostrya filesystem profile uses these persistent mappings:
 
-Illustrative structure:
+| Image path | Target |
+| ----------- | ------ |
+| `/home` | `/var/home` |
+| `/opt` | `/var/opt` |
+| `/srv` | `/var/srv` |
+| `/root` | `/var/roothome` |
+| `/usr/local` | `/var/usrlocal` |
+| `/mnt` | `/var/mnt` |
+| `/tmp` | `/sysroot/tmp` |
 
-~~~text
-state/
-└── <state-id>/
-    ├── var/
-    ├── .etc-work/
-    └── deployments/
-        ├── <deployment-a>/
-        │   ├── deploy.toml
-        │   └── etc/
-        └── <deployment-b>/
-            ├── deploy.toml
-            └── etc/
-~~~
+The listed paths are symbolic links in the image to the specified targets.
+`/tmp` is the exception to State-var storage: its target is the Physical
+Storage `tmp/` directory exposed through runtime `/sysroot`. The other listed
+targets are within the State's `var/`. This is the adopted OSTree-style
+mapping, not a claim that FHS itself requires these links.
 
-This is an architectural illustration, not the final Storage Layout ABI. The
-exact nesting and names of State/Deployment directories remain TBD.
+## Runtime ordering
 
-## OverlayFS constraints
-
-The Linux kernel OverlayFS documentation requires workdir to be on the same
-filesystem as upperdir. Therefore, putting .etc-work under a State is not
-sufficient if a Deployment's etc upper resides on another filesystem. The
-Storage Layout contract must guarantee same-filesystem placement for every
-supported State/Deployment arrangement.
-
-The workdir must also be a real, empty directory when the OverlayFS mount is
-created, must be suitable for OverlayFS, and must not be concurrently assigned
-to multiple overlay mounts. The kernel may use it for internal working state
-while the overlay is mounted; bootup must not modify it then. The baseline model
-has one active Deployment root per running State, so that State's .etc-work is
-reserved for its active etc overlay. Offline tools must not mount a second
-overlay using the same workdir. A future requirement for concurrent mounts needs
-distinct workdirs and an explicit architecture change.
-
-Reference: [Linux kernel OverlayFS
-documentation](https://docs.kernel.org/filesystems/overlayfs.html).
-
-## Lifecycle and recovery
-
-.etc-work is OverlayFS internal working state, not a second copy of
-configuration and not user data. Bootup must not delete or recreate it while
-mounted. It must verify that it exists, is writable, is on the correct
-filesystem, and is not already in use.
-
-If interrupted boot leaves workdir state that OverlayFS rejects, bootup fails
-safely. It must not recursively clear the directory as an unverified recovery
-action. A safe stale-work recovery procedure and its owner remain to be
-specified.
-
-Ostrya-admin GC must protect .etc-work while referenced by a booted or
-in-progress overlay mount. State removal must coordinate with mount and
-transaction protection.
-
-## Runtime filesystem
-
-`/run` is reserved for runtime state such as sockets, logs, and other ephemeral
-data. It is separate from the persistent State-level OverlayFS workdir. The UAPI
-filesystem hierarchy describes the distinct roles of `/run` and `/var`.
-
-Reference: [UAPI Linux File System
-Hierarchy](https://uapi-group.org/specifications/specs/linux_file_system_hierarchy/).
+Bootup must establish the selected Deployment's Composefs root and the
+Physical Storage access path, resolve the owning State, attach State `var/`,
+and assemble merged `/etc` before completing the root transition. The exact
+mount namespace and propagation details are governed by the boot and storage
+contracts.
 
 ## Failure conditions
 
-Fail if State var cannot be attached, Deployment etc upper is missing or
-invalid, .etc-work is missing/unwritable/on another filesystem/already in use,
-OverlayFS rejects the combination, or merged etc validation fails. Never fall
-back to another State or Deployment.
+Bootup fails explicitly if the State binding is invalid, State `var/` or
+`etc/` is missing or unusable, `.etc-work/` is missing/unwritable/on a
+different filesystem/already in use, or OverlayFS rejects the mount. It must
+not fall back to another State or Deployment's mutable data.
 
-## Open questions
+## References
 
-Final State/Deployment paths; var mountpoint mapping; required OverlayFS
-features; enforcement of same-filesystem placement; when .etc-work is created;
-safe stale-work recovery; offline/runtime locking; and GC protection of the
-workdir.
+- [State and Deployment Model](../architecture/state-and-deployment-model.md)
+- [Storage Layout Specification](../specifications/storage-layout.md)
+- [Linux OverlayFS documentation](https://docs.kernel.org/filesystems/overlayfs.html)
+- [UAPI Linux File System Hierarchy](../references/uapi-filesystem-hierarchy.md)
+- [libostree filesystem mapping](../references/libostree.md)

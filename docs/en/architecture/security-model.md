@@ -34,7 +34,9 @@ configuration, but this must not be generalized into a claim that every BLS
 entry, option, or referenced mutable file is authenticated by the same
 mechanism.
 
-The current raw-artifact baseline does not provide a unified PE-signature envelope for the Kernel and Initramfs. Authenticating one artifact does not automatically authenticate the other. The design must establish how each artifact is authenticated before execution, how expected integrity metadata is anchored in a trusted source, and how the BLS Type #1 entry and its `options` are protected and bound to the selected Deployment. Structural validation and content digests alone do not prove authenticity. Repository and Composefs image verification, and rollback/downgrade policy, are separate trust concerns.
+The current baseline stores conventional Kernel and Initramfs artifacts separately. The project does not claim that Secure Boot authenticates both artifacts or the BLS entry and command line as one signed unit. Repository/Commit verification and content digests can detect invalid or corrupted content according to their respective trust models, but a digest stored only in mutable metadata is not an authenticity guarantee.
+
+The initial architecture should keep the trust model bounded: validate repository objects and Composefs image references through Ostrya's supported verification facilities; validate artifact type, identity, architecture, and recorded digest before publication/use; and make no blanket Secure Boot or complete boot-chain authenticity claim. Whether additional pre-execution authentication is required for the separate initramfs remains an explicit security question, not a reason to introduce UKI into the current baseline.
 
 The exact security guarantees depend on the chosen UEFI, bootloader, stub,
 signing, and storage configuration and must be documented with version-specific
@@ -66,10 +68,11 @@ metadata, and boot artifacts.
 
 - Threat model and attacker capabilities.
 - Pre-execution authentication of the separate Kernel and Initramfs artifacts.
-- Secure Boot trust configuration, key lifecycle, and revocation where applicable.
-- BLS entry and command-line integrity.
-- Deployment-to-artifact binding.
-- Repository and image verification requirements.
-- Downgrade, rollback, and recovery policy.
+- Whether separate Initramfs pre-execution authentication is required and how it can
+  be provided without expanding the current boot architecture.
+- BLS entry and command-line integrity assumptions for each supported Boot
+  Manager.
+- Deployment-to-artifact binding and repository/image verification evidence.
+- Downgrade and rollback authorization only if a concrete threat model requires it.
 - Authorization and privilege boundaries for library callers.
 - Protection against symlink, path traversal, and TOCTOU attacks.

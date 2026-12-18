@@ -40,7 +40,7 @@ Table: Storage and lifecycle traceability {#storage-requirements}
 
 | ID      | Requirement                                                                                     | Owner          | Primary documentation                                                   | Status  |
 | ------- | ----------------------------------------------------------------------------------------------- | -------------- | ----------------------------------------------------------------------- | ------- |
-| STO-001 | Physical Storage top-level model contains boot/, state/, and ostrya/repo/                       | Admin          | architecture/physical-storage.md; specifications/storage-layout.md      | Covered |
+| STO-001 | Physical Storage top-level model contains boot/, tmp/, state/, and ostrya/repo/                       | Admin          | architecture/physical-storage.md; specifications/storage-layout.md      | Covered |
 | STO-002 | Physical Storage is distinct from the Composefs runtime root                                    | System         | architecture/physical-storage.md                                        | Covered |
 | STO-003 | Runtime /sysroot is not a literal top-level on-disk directory                                   | Bootup         | architecture/physical-storage.md; ostrya-bootup/storage-discovery.md    | Covered |
 | STO-004 | Each State owns one independent var/ shared by its Deployments                                  | Admin / Bootup | architecture/state-and-deployment-model.md; ADR-002                     | Covered |
@@ -52,6 +52,7 @@ Table: Storage and lifecycle traceability {#storage-requirements}
 | STO-010 | OverlayFS upperdir and workdir are on the same filesystem                                       | Bootup / Admin | references/overlayfs.md                                                 | Covered |
 | STO-011 | Final mappings for /home, /root, /opt, and related FHS paths are explicit                       | Bootup         | specifications/storage-layout.md                                        | Open    |
 | STO-012 | Exact directory naming, ID grammar, and complete storage ABI are fixed                          | Admin          | specifications/storage-layout.md; specifications/deployment-identity.md | Open    |
+| STO-013 | State deployments.toml records durable Deployment outcomes separately from runtime Booted identity | Admin / Bootup | ostrya-admin/state-management.md; specifications/admin-bootup-contract.md | Covered |
 
 ## Deployment, boot, and safety requirements
 

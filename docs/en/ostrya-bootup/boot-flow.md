@@ -13,9 +13,11 @@ The external UEFI Boot Manager has already selected a BLS Type #1 entry and load
 3. **Discover Physical Storage.** Resolve exactly one installation and mount its Physical Storage at `/sysroot`.
 4. **Discover mandatory XBOOTLDR.** Validate the assigned partition and mount it at `/sysroot/boot`. Never use the underlying unmounted `boot/` directory or fall back to ESP.
 5. **Resolve Sysroot boot inventory.** Read and validate `/sysroot/boot/ostrya/<sysroot-uuid>/deployment.toml`; verify the selected Deployment has the expected BLS/Kernel/Initramfs association. The inventory is authoritative metadata, not runtime Booted status.
-6. **Resolve Deployment and State.** Locate and validate the Deployment's `deploy.toml`, confirm State ownership, and resolve its `var/`, `.etc-work/`, and private `etc/` upper.
+6. **Resolve Deployment and State.** Locate and validate the Deployment's `deploy.toml`, confirm State ownership, and resolve its State-owned `var/`, `etc/`, `.etc-work/`, and
+State `deployments.toml` registry.
 7. **Resolve repository content.** Open the local Ostrya repository through public Ostrya APIs, resolve the Commit and Composefs image, and verify required backing content. Baseline boot performs no remote update fetch.
-8. **Assemble root.** Mount the Composefs image, attach State `var/`, and construct the Deployment-specific `/etc` view using image `/usr/etc`, Deployment `etc/` upper, and State `.etc-work/`.
+8. **Assemble root.** Mount the Composefs image, attach State `var/`, and construct the State-scoped `/etc` view using image `/usr/etc`, State
+`etc/` upper, and State `.etc-work/`.
 9. **Prepare runtime filesystems.** Prepare `/run`, `/dev`, `/proc`, `/sys`, and other required runtime interfaces.
 10. **Preserve storage mounts.** Keep Physical Storage accessible at runtime `/sysroot` and the same XBOOTLDR visible at final `/boot`; preserve the ESP at `/efi` where required.
 11. **Transition root.** Make the assembled Composefs root the process root and execute its designated init.

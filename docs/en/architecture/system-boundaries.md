@@ -83,7 +83,7 @@ Its responsibilities include discovering and validating the required Physical
 Storage, resolving the Deployment selected for this boot, checking its metadata
 and references, resolving the associated Commit and Composefs image through
 Ostrya, preparing the final root mounts, attaching the State's persistent data,
-assembling the Deployment-specific `/etc` view, and performing the root
+assembling the State-scoped `/etc` view, and performing the root
 transition.
 
 Ostrya-bootup does not create or delete Deployments as an administrative

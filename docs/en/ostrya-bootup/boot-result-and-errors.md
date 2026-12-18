@@ -7,7 +7,7 @@ root-assembly operations have completed and the root transition to the selected
 Composefs root has succeeded.
 
 The boundary includes Deployment/State resolution, Commit/image resolution,
-Composefs mount and validation, State var attachment, Deployment etc overlay
+Composefs mount and validation, State var attachment, State etc overlay
 using State .etc-work, runtime/API mount preparation, Physical Storage
 visibility through the intended runtime path, and root transition.
 
@@ -20,11 +20,12 @@ connectivity, application health, and general post-boot system health.
 | ------------------ | --------------------------------------------------------------------------------------------- | ----------------------------------------- |
 | Booted Deployment  | Deployment from which the current system was assembled.                                       | Runtime detection / Ostrya-admin contract |
 | Default Deployment | Deployment selected by ordinary next-boot policy.                                             | Boot-selection integration / Ostrya-admin |
-| Pending Deployment | Deployment designated by a pending/test-activation policy; exact semantics remain unresolved. | Ostrya-admin lifecycle policy             |
+| Durable outcome | Ready/not-yet-booted, successfully booted/used, or incomplete after a failed boot attempt; stored in State `deployments.toml`. | State registry / Admin-Bootup contract |
 
-Bootup consumes the identity selected for this attempt. It does not decide
-Default or Pending policy or implement rollback. See the shared [Terminology and
-Status Model](../architecture/terminology.md#terminology-status).
+Bootup consumes the identity selected for this attempt. Current Booted identity
+is published at runtime under `/run/ostrya/`; durable outcomes are stored in
+the State registry. See the shared [Terminology and Status
+Model](../architecture/terminology.md#terminology-status).
 
 ## Error principles and domains
 

@@ -42,8 +42,10 @@ identifies immutable repository content. It is not a Deployment ID and does not
 identify a State.
 
 One Commit may be referenced by multiple Deployments. Such Deployments remain
-distinct and may have different State membership, etc upper data, lifecycle
-status, boot entries, and artifact associations.
+distinct and may belong to different States, have different durable boot
+outcomes, boot entries, and artifact associations. Deployments in the same
+State share that State's `etc/` and `var/`; no Deployment owns a private
+`etc/` upper.
 
 ## Identifier representation
 

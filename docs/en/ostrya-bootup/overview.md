@@ -27,9 +27,9 @@ References: [Visor reference](../references/visor.md), [UAPI Boot Loader Specifi
 
 ## Inputs and outputs
 
-Inputs include the kernel command line, selected Deployment ID, a deterministic Physical Storage locator, State and Deployment metadata, the local Ostrya repository, the referenced Commit and Composefs image, backing content, State var data, Deployment etc upper data, and required kernel/filesystem facilities.
+Inputs include the kernel command line, selected Deployment ID, a deterministic Physical Storage locator, State and Deployment metadata, the local Ostrya repository, the referenced Commit and Composefs image, backing content, State-owned etc and var data, and required kernel/filesystem facilities.
 
-Outputs include the mounted Composefs root, attached State data, merged Deployment-specific etc, required runtime/API mounts, runtime Physical Storage visibility through /sysroot, and a completed root transition.
+Outputs include the mounted Composefs root, attached State data, merged State-scoped etc, required runtime/API mounts, runtime Physical Storage visibility through /sysroot, and a completed root transition.
 
 The exact selector grammar, storage locator, metadata schema, and mount graph are not finalized here.
 
@@ -52,7 +52,7 @@ Ostrya-bootup is responsible for:
 
 ## Non-responsibilities
 
-Ostrya-bootup does not install or modify the Boot Manager, manage UEFI NVRAM BootOrder, create/delete/upgrade/activate/rollback Deployments, download remote Commits during normal boot, choose Default Deployment or Pending Deployment policy, or apply rollback policy, copy etc data between Deployments, perform GC, or redefine Ostrya's repository format.
+Ostrya-bootup does not install or modify the Boot Manager, manage UEFI NVRAM BootOrder, create/delete/upgrade/activate/rollback Deployments, download remote Commits during normal boot, choose next-boot selection policy, or apply rollback policy, copy etc data between Deployments, perform GC, or redefine Ostrya's repository format.
 
 ## Selection and identity
 
@@ -66,9 +66,13 @@ Its final grammar belongs to the Boot Contract specification. A Deployment ID is
 
 ## State, etc, and work directory
 
-Each State owns one persistent var area shared by its Deployments. Each Deployment owns its own etc upper; the lower tree is usr/etc from its Composefs image. Ostrya-admin copies etc upper data when preparing a new Deployment; bootup only mounts the prepared data.
-
-Each State contains one persistent .etc-work/ directory reserved for its active /etc OverlayFS mount. It is State-scoped management data on Physical Storage. It must reside on the same filesystem as the selected Deployment's etc upper and must not be shared by concurrent OverlayFS mounts. The full constraints and lifecycle are defined in [etc and var Preparation](etc-and-var.md).
+Each State owns one persistent `var/`, one shared `etc/` upper, and one
+`.etc-work/`. All Deployments in the State use the same State-owned mutable
+directories. The selected Commit's `/usr/etc` is the OverlayFS lower; the
+State's `etc/` is the upper. No `etc/` copy occurs during Deployment
+preparation. The `.etc-work/` must be on the same filesystem as the State
+upper and cannot be shared by concurrent overlays. See
+[State Configuration and Persistent Data](etc-and-var.md).
 
 ## Invariants
 
@@ -77,7 +81,7 @@ Each State contains one persistent .etc-work/ directory reserved for its active 
 - Baseline boot resolution is local-only.
 - The selected Deployment ID is authoritative for this boot attempt.
 - var is shared within one State, never across States or per Deployment.
-- etc upper data is Deployment-specific.
+- State etc and var are shared by Deployments in that State and isolated from other States.
 - .etc-work is State-scoped and reserved for the active etc overlay.
 - Bootup does not alter Boot Manager configuration or choose another entry.
 - Boot success occurs at successful completion of root transition.

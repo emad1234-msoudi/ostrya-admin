@@ -52,7 +52,7 @@ the shared Admin/Bootup contract and Package 3.
 When the current Sysroot is booted, Ostrya-admin must protect all resources
 required by the running system. At minimum, the protected set includes:
 
-- the booted Deployment metadata and private `etc/` upper;
+- the booted Deployment metadata and its owning State's shared `etc/` upper;
 - the Commit and all repository objects required to resolve its image;
 - the Composefs image and related repository attachments;
 - the State's persistent `var/` data;

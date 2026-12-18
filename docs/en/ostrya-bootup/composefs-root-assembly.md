@@ -7,8 +7,8 @@ base of the final operating-system root and attaches the mutable State and
 Deployment data required by that root. This is not an OSTree mutable checkout.
 
 Inputs are a validated Deployment and State, resolved Commit/image, required
-backing data, State var, Deployment etc upper, State .etc-work, and the
-mount/integrity policies defined by later specifications.
+backing data, State `var/`, State `etc/` upper, State `.etc-work/`, and
+the mount/integrity policies defined by later specifications.
 
 ## Composefs mount model
 
@@ -31,8 +31,8 @@ README](https://github.com/composefs/composefs/blob/main/README.md).
 3. Verify the mounted root and required image identity.
 4. Confirm required paths, including the selected init executable.
 5. Attach State var at the path defined by the filesystem-layout contract.
-6. Mount Deployment etc overlay: image usr/etc as lower, Deployment etc as
-   upper, and State .etc-work as workdir.
+6. Mount State etc overlay: image usr/etc as lower, State etc as upper, and
+   State .etc-work as workdir.
 7. Prepare required runtime and kernel API mounts.
 8. Preserve Physical Storage for runtime /sysroot.
 9. Validate the complete mount graph before root transition.
@@ -42,9 +42,9 @@ must remain explicit.
 
 ## Mutable boundaries and mount visibility
 
-Composefs supplies the immutable OS base. Deployment etc overlay supplies
-Deployment-specific configuration. State var supplies persistent variable data
-shared among Deployments in that State.
+Composefs supplies the immutable OS base. The State etc overlay supplies
+persistent configuration shared by its Deployments. State var supplies
+persistent variable data shared among Deployments in that State.
 
 Exact read-only status, mount flags, and other writable paths belong to
 storage/security specifications. All mounts required by the final system must be

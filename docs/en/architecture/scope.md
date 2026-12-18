@@ -49,7 +49,7 @@ root-preparation flow, including:
 - Validating the deployment metadata and required references.
 - Resolving the corresponding commit and Composefs image through Ostrya.
 - Mounting and assembling the final Composefs-based root.
-- Preparing the deployment-specific `/etc` view and State-level `/var`.
+- Assembling the State-scoped `/etc` view and attaching State-level `/var`.
 - Performing the root transition.
 - Reporting whether its defined boot and root-assembly procedure completed
   successfully.
