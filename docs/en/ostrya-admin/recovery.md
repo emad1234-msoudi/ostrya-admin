@@ -34,7 +34,7 @@ The recovery design must cover interruption during:
 - Commit acquisition and verification;
 - Deployment staging and metadata publication;
 - copying Deployment-specific `etc/` upper data;
-- Kernel UKI or Initramfs Addon generation and signing;
+- conventional Kernel and Initramfs artifact generation and validation;
 - BLS entry creation, replacement, or removal;
 - next-boot activation;
 - Deployment deletion;
@@ -98,7 +98,7 @@ files and atomic replacement for some boot metadata updates. Those techniques
 are useful references but are not a complete transaction protocol for Ostrya.
 
 Ostrya-admin must define recovery across its own Deployment metadata, etc upper
-data, BLS entries, UKI/Addon artifacts, Composefs references, and repository
+data, BLS entries, Kernel/Initramfs artifacts, Composefs references, and repository
 roots. The separate Bootup process introduces an additional handoff that
 OSTree's internal model does not define for this project.
 
