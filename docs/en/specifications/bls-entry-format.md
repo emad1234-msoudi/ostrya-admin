@@ -55,7 +55,9 @@ must be specified explicitly before implementation.
 
 UAPI.1 defines `linux` as the path to the Linux kernel image and `initrd` as a
 path to an initrd image. These are the conventional Type #1 resource keys used
-by the current Ostrya baseline.
+by the current Ostrya baseline. Because Ostrya is UEFI-only, the referenced
+Linux kernel image must be an EFI PE image; this does not make it a UKI. The
+separate initramfs remains referenced through `initrd`.
 
 The `uki` and `extra` keys remain valid UAPI facilities for UKI-based entries,
 including the recognized `.addon.efi` suffix for PE Addons when `uki` or
