@@ -87,9 +87,13 @@ of the Sysroot.
 
 The Physical Storage filesystem UUID and GPT PARTUUID identify storage
 locations. If Btrfs subvolumes are used, the subvolume locator is recorded as
-additional location information; it does not replace Sysroot UUID. Restoring or
-cloning a Sysroot must define explicit UUID regeneration/retention rules before
-implementation.
+additional location information; it does not replace Sysroot UUID.
+
+Sysroot UUID lifecycle is an accepted project rule: an independent clone is a
+new logical Sysroot and receives a new UUID; restoring a snapshot of the same
+logical Sysroot preserves its existing UUID. A restore that is intentionally
+converted into an independent clone must follow the clone rule and regenerate
+the UUID.
 
 ## 3. Mandatory XBOOTLDR and shared-disk policy
 
@@ -205,9 +209,11 @@ outcome. Its conceptual outcome distinguishes:
 - **Incomplete:** the most recent identifiable boot attempt did not reach the
   Bootup success boundary.
 
-Bootup updates the selected Deployment's durable outcome when the owning State
-and registry are safely available. A failure before State discovery cannot
-safely update a State registry and remains a boot diagnostic.
+The State registry's durable outcomes are an accepted architectural requirement,
+but the exact schema, writer, and Admin/Bootup handoff are not yet specified.
+This document therefore does not assign registry updates to Bootup or Admin.
+An attempt that fails before State discovery cannot update a State registry and
+remains a boot diagnostic; the treatment of later failures is part of OQ-035.
 
 Current Booted identity is published under `/run/ostrya/` only after successful
 root transition. It is the authoritative runtime fact used to protect the
@@ -342,9 +348,9 @@ must report degraded boot redundancy and require repair/synchronization.
 
 ## 13. Remaining specification work
 
-The following details are not settled by the architecture: exact Sysroot UUID
-generation and clone/restore rules; State/Deployment path grammar; exact
-`deployment.toml`, State `deployments.toml`, and transaction journal schemas;
+The following details are not settled by the architecture: State/Deployment
+path grammar; exact XBOOTLDR `deployment.toml`, State `deployments.toml`, and
+transaction journal schemas and update/handoff protocol (OQ-035);
 artifact IDs and canonical filenames; artifact-authentication/key lifecycle;
 kernel command-line grammar and BLS options integrity; exact lock primitive;
 VFAT fsync/rename/crash matrix; multi-disk discovery and synchronization
