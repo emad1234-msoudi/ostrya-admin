@@ -54,10 +54,10 @@ Table: Architecture acceptance criteria {#architecture-acceptance}
 | ACC-BOOT-002 | Bootup validates State/Deployment/Commit/image relationships                | Negative metadata and repository tests |
 | ACC-BOOT-003 | Composefs root mounts with expected backing store and integrity policy      | Mount integration tests                |
 | ACC-BOOT-004 | /etc OverlayFS mounts with valid upper/work topology                        | Kernel integration tests               |
-| ACC-BOOT-005 | BLS Type #1 profile conforms to UAPI.1, including uki and extra Addon paths | Independent parser/conformance tests   |
-| ACC-BOOT-006 | UKI and Addon PE sections conform to UAPI.5 and project profile             | PE inspection tests                    |
-| ACC-BOOT-007 | Boot Manager loads required Addon and effective command line                | Real firmware/VM integration test      |
-| ACC-BOOT-008 | Secure Boot behavior is demonstrated for UKI and Addon independently        | Secure Boot test matrix                |
+| ACC-BOOT-005 | BLS Type #1 profile conforms to UAPI.1, including conventional linux and initrd paths | Independent parser/conformance tests   |
+| ACC-BOOT-006 | Deferred UKI/PE Addon proposal conforms to UAPI.5 (not a current baseline acceptance item)             | PE inspection tests                    |
+| ACC-BOOT-007 | Boot Manager loads the conventional kernel/initramfs and passes the effective command line                | Real firmware/VM integration test      |
+| ACC-BOOT-008 | Authentication of separate kernel and initramfs is demonstrated under the approved trust policy        | Secure Boot test matrix                |
 | ACC-BOOT-009 | Boot success is reported only after final root transition                   | Boot instrumentation test              |
 | ACC-BOOT-010 | No automatic fallback occurs when selected Deployment is invalid            | Negative boot test                     |
 
