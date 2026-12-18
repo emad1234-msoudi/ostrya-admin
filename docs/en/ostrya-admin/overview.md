@@ -57,8 +57,7 @@ Ostrya-admin is responsible for:
    reboot.
 8. Detecting and protecting the Deployment backing the currently running system.
 9. Coordinating runtime-sensitive administrative operations.
-10. Managing BLS entries and deployment-associated Kernel Artifact and Initramfs PE
-    Addon artifacts.
+10. Managing BLS entries and deployment-associated conventional Kernel and Initramfs artifacts.
 11. Providing Sysroot-scoped locking, transaction coordination, and interruption
     recovery.
 12. Performing reference-aware Deployment and boot-artifact garbage collection.
