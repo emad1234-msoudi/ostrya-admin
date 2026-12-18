@@ -56,7 +56,7 @@ required by the running system. At minimum, the protected set includes:
 - the Commit and all repository objects required to resolve its image;
 - the Composefs image and related repository attachments;
 - the State's persistent `var/` data;
-- the Kernel UKI and Initramfs PE Addon used for the boot;
+- the Kernel and Initramfs used for the boot;
 - the BLS entry and any boot metadata needed to preserve the valid boot path;
 - resources referenced by active transactions or recovery records.
 
