@@ -14,7 +14,7 @@ repository's internal object graph and repository-level collection.
 Each Sysroot has a stable UUID namespace on XBOOTLDR:
 `$BOOT/ostrya/<sysroot-uuid>/`. Its `deployment.toml` is the authoritative
 per-Sysroot boot inventory. It maps Deployment IDs to exact BLS filenames,
-Kernel UKI IDs/paths, Initramfs PE Addon IDs/paths, and required identity and
+Kernel Artifact IDs/paths and Initramfs Artifact IDs/paths, and required identity and
 integrity metadata.
 
 GC MUST load and validate this inventory as its primary source of boot
@@ -34,7 +34,7 @@ The graph includes:
 - State → its single `var/`, `.etc-work/`, and Deployments;
 - Deployment → Commit and private `etc/` upper;
 - Deployment → inventory record;
-- inventory record → BLS entry, Kernel UKI, and Initramfs PE Addon;
+- inventory record → BLS entry, Kernel Artifact, and Initramfs Artifact;
 - transaction/recovery record → staged and published resources;
 - Booted runtime evidence → currently running Deployment;
 - BootStore set → all copies required for boot redundancy.
