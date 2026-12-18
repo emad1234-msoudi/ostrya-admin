@@ -32,7 +32,8 @@ Its intended capability areas include:
 - Runtime detection, including identification of the booted deployment.
 - Sysroot-level coordination, locking, and transaction safety.
 - BLS boot-entry lifecycle management.
-- Conventional Kernel and Initramfs artifact lifecycle management and reference tracking.
+- Conventional Kernel and Initramfs artifact lifecycle management and reference
+  tracking.
 - Deployment and boot-artifact garbage collection.
 - Recovery and reconciliation of incomplete administrative operations.
 
@@ -49,7 +50,7 @@ root-preparation flow, including:
 - Validating the deployment metadata and required references.
 - Resolving the corresponding commit and Composefs image through Ostrya.
 - Mounting and assembling the final Composefs-based root.
-- Preparing the deployment-specific `/etc` view and State-level `/var`.
+- Assembling the State-scoped `/etc` view and attaching State-level `/var`.
 - Performing the root transition.
 - Reporting whether its defined boot and root-assembly procedure completed
   successfully.

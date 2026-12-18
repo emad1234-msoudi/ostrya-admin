@@ -63,7 +63,7 @@ The normal lifecycle separates preparation from activation:
 4. Ostrya-admin performs the supported next-boot selection operation.
 5. After reboot, the external Boot Manager starts the selected boot artifacts.
 6. Ostrya-bootup resolves the Deployment and Commit, assembles the Composefs
-   root, attaches State data, constructs the Deployment-specific /etc view, and
+   root, attaches State data, assembles the State-scoped /etc view, and
    completes the root transition.
 7. Ostrya-admin uses runtime evidence to identify and protect the Booted
    Deployment and resources required by the running system.

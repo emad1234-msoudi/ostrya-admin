@@ -4,9 +4,7 @@
 
 Deployment resolution converts the identity selected by the external boot chain
 into validated metadata and storage references for root assembly. A Deployment
-is independently identified, belongs to one State, and references one Ostrya
-Commit. Its ID is not the Commit checksum; several Deployments may reference the
-same Commit.
+has an identity independent of its Commit and belongs to exactly one State.
 
 The illustrative kernel parameter is:
 
@@ -14,88 +12,74 @@ The illustrative kernel parameter is:
 rd.ostrya.deployment=<deployment-id>
 ~~~
 
-Its grammar, escaping, duplicate handling, length limit, and versioning belong
-to the Boot Contract specification. Bootup consumes the selected ID; it does not
-implement menu selection, Default policy, rollback ordering, or automatic
-fallback.
+Its grammar belongs to the Boot Contract specification. Bootup consumes the
+selected ID; it does not implement menu selection, next-boot policy, rollback,
+retention, or automatic fallback.
 
 ## Resolution procedure
 
-The resolver requires validated Physical Storage, selected Deployment ID,
-State/Deployment metadata roots, deploy.toml, and local repository context.
+The resolver requires validated Physical Storage, the selected Deployment ID,
+the State/Deployment metadata roots, the State registry, and local repository
+context.
 
 1. Validate exactly one usable Deployment ID.
-2. Locate metadata using the approved ID-to-path mapping.
-3. Read deploy.toml without modifying it.
-4. Parse the supported schema version.
-5. Verify metadata ID matches the requested ID.
-6. Resolve the owning State and verify membership.
-7. Read the referenced Commit identity.
-8. Resolve Deployment etc upper and State var/.etc-work locations.
-9. Pass validated references to image resolution and root assembly.
+2. Locate and read the Deployment's `deploy.toml`.
+3. Parse the supported schema and verify its embedded Deployment ID.
+4. Resolve the owning State and verify membership.
+5. Read the State's `deployments.toml` and validate that the Deployment is
+   registered and eligible for this boot attempt.
+6. Read the referenced Commit identity.
+7. Resolve the State-owned `etc/`, `var/`, and `.etc-work/`.
+8. Pass validated references to image resolution and root assembly.
 
-Directory name alone is not proof of identity. Metadata and path identity must
+Directory names alone are not proof of identity. Metadata and path identity must
 agree. Exact paths are owned by the Storage Layout specification.
 
-## Metadata validation
+## Durable outcome and runtime identity
 
-deploy.toml is the metadata source; its schema belongs to the deploy-toml
-specification. Bootup validates syntax/schema version, Deployment ID, State
-identity and membership, Commit identity/format, required OS identity fields,
-and any image/repository references needed by boot invariants. Informational
-fields must not become mandatory without reason. Bootup must not infer missing
-data from untrusted directory names.
+The State registry records the Deployment's durable outcome: ready but not yet
+successfully booted, successfully booted/used, or incomplete because a boot
+attempt failed or did not complete. Bootup reads and updates the relevant
+outcome according to the Admin/Bootup contract; it does not invent additional
+Deployment lifecycle states.
 
-## State and etc resolution
+Current Booted identity is published under `/run/ostrya/` only after successful
+root transition. A registry outcome or historical success record does not prove
+which Deployment is currently running. Next-boot selection is also separate and
+belongs to the external Boot Manager integration.
 
-Every Deployment belongs to exactly one State. The State owns one persistent var
-shared by its Deployments; var is not per Deployment and is not shared between
-States. After validating State membership, bootup resolves that State's var and
-.etc-work.
+## State-owned /etc and /var
 
-Each Deployment has independent etc upper data. The lower configuration tree
-comes from usr/etc in the selected Composefs image. Ostrya-admin copies the
-source Deployment's etc upper when creating a new Deployment. Bootup consumes
-the prepared upper; it performs neither the copy nor a three-way merge.
+Every Deployment belongs to exactly one State. That State owns the only
+persistent `var/` and `etc/` used by its Deployments. Bootup does not look for a
+Deployment-specific upper and does not copy configuration from a source
+Deployment.
 
-The State-level .etc-work is the OverlayFS workdir used with the selected
-Deployment's etc upper. It must satisfy the same-filesystem and
-single-active-mount constraints in [etc and var Preparation](etc-and-var.md).
+The selected image's `/usr/etc` is the OverlayFS lower; the State's `etc/` is
+the upper; the State's `.etc-work/` is the workdir. The same State's `var/` is
+attached as runtime `/var`. See [State Configuration and Persistent
+Data](etc-and-var.md).
 
 ## No implicit fallback
 
 If the selected Deployment cannot be resolved or validated, the attempt fails.
 Bootup must not select the newest/previous Deployment, another Deployment
 sharing the Commit, another State, or reinterpret a Commit checksum as a
-Deployment ID. Choosing another entry is a separate attempt.
-
-## Boot states
-
-- **Booted** — Deployment from which the current system was assembled.
-- **Default** — Deployment selected by ordinary next-boot policy.
-- **Pending Deployment** — a Deployment designated by a pending or
-  test-activation policy. Its exact semantics remain unresolved; Bootup consumes
-  the selected identity and does not implement that policy. See
-  [Terminology](../architecture/terminology.md#terminology-status).
-
-Bootup resolves the selected identity; it does not decide these policies.
-Persistence and success/failure semantics belong to Ostrya-admin and the Boot
-Contract specification.
+Deployment ID. Choosing another entry is a separate boot attempt.
 
 ## Security and failures
 
 Privileged early-boot metadata requires safe path construction, traversal
 rejection, explicit symlink policy, suitable ownership/permission checks,
-bounded parsing, schema compatibility rules, and a defined integrity policy. No
-signature format is prescribed here.
+bounded parsing, schema compatibility rules, and a defined integrity policy.
 
 Distinguish missing/duplicate selector, missing Deployment, unreadable or
 malformed metadata, unsupported schema, ID mismatch, invalid State reference,
-ownership mismatch, missing Commit, missing etc upper or .workdir, and unsafe
-paths.
+unregistered Deployment, ownership mismatch, missing Commit, missing State
+`etc/` or `var/`, unusable workdir, and unsafe paths.
 
 ## Open questions
 
-Deployment ID syntax; exact paths; deploy.toml schema and integrity; State
-ownership proof; explicit versus derived etc-upper path; and safe recovery from
-stale .etc-work state.
+Deployment ID syntax; exact paths; `deploy.toml` and `deployments.toml` schemas;
+State ownership proof; runtime status record and failure publication; and safe
+recovery from stale `.etc-work/` state.

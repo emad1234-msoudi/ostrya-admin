@@ -27,8 +27,9 @@ The conceptual workflow is divided into independently observable phases:
 4. **Resolve image:** verify that the Commit has a resolvable Composefs image
    using Ostrya's Composefs image interfaces.
 5. **Prepare Deployment:** create a new Deployment referencing the resolved
-   Commit, allocate its identity, copy the selected source Deployment's `etc/`
-   upper, and associate required boot artifacts.
+   Commit, allocate its identity, and associate required boot artifacts. The
+   Deployment uses the existing State-owned `etc/` and `var/`; no
+   Deployment-specific `etc/` copy or merge occurs.
 6. **Validate readiness:** ensure all resources required for the Deployment's
    boot path are present and consistent.
 7. **Publish:** expose the new Deployment as prepared and inactive.
@@ -117,10 +118,10 @@ owner-confirmed capability.
 
 Do not conflate this with libostree's specialized staged-deployment mechanism.
 In libostree, staging can defer finalization work such as configuration merge
-and bootloader update until shutdown/reboot. Ostrya's selected design copies the
-`etc/` upper during Deployment creation and separates preparation from
-activation. A separate deferred-finalization mode is not currently an accepted
-requirement.
+and bootloader update until shutdown/reboot. Ostrya's selected design uses one
+persistent `etc/` upper per State, shared by its Deployments, and separates
+preparation from activation. A separate deferred-finalization mode is not
+currently an accepted requirement.
 
 ## libostree comparison
 

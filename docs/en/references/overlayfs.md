@@ -20,8 +20,8 @@
 Primary source: [Linux kernel OverlayFS
 documentation](https://docs.kernel.org/filesystems/overlayfs.html).
 
-This reference records OverlayFS properties constraining Ostrya's
-Deployment-specific /etc design.
+This reference records OverlayFS properties constraining Ostrya's State-scoped
+`/etc` design.
 
 ## Upper and work directories
 
@@ -30,9 +30,9 @@ directory on the same filesystem as upperdir. This is a kernel requirement. A
 State-level workdir on a different filesystem from a Deployment's etc upper is
 invalid, regardless of userspace locking.
 
-Ostrya uses the Deployment's etc directory as upperdir and the owning State's
-.etc-work directory as workdir. The physical layout must keep these paths on the
-same filesystem.
+Ostrya uses the owning State's `etc/` directory as upperdir and the same State's
+`.etc-work/` directory as workdir. The physical layout must keep these paths on
+the same filesystem.
 
 ## Concurrency and lifecycle
 
@@ -40,10 +40,11 @@ The same State workdir must not be used by multiple active OverlayFS mounts
 concurrently. The Admin/Bootup lock and mount-lifetime contract must enforce
 exclusive use and prevent cleanup while the overlay is active.
 
-The exact behavior of OverlayFS whiteouts, opaque directories, xattrs, copy-up,
-metacopy, and kernel-version-specific features must be reviewed when defining
-the Deployment etc-copy algorithm. A normal recursive copy must not be assumed
-to preserve all upper-layer semantics.
+OverlayFS whiteouts, opaque directories, xattrs, copy-up, metacopy, and
+kernel-version-specific features must be reviewed when defining the supported
+mount and recovery behavior. Ostrya does not copy an upper directory during
+Deployment creation, so no Deployment-to-Deployment upper-copy algorithm is part
+of the current architecture.
 
 ## What this source does not decide
 

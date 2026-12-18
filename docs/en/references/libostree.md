@@ -62,7 +62,7 @@ Ostrya's confirmed model differs in important ways:
 - multiple Deployments may reference the same Ostrya Commit;
 - the runtime root is assembled from a Composefs image rather than an OSTree
   checkout tree;
-- each Deployment owns its own `etc/` upper state.
+- all Deployments in a State share one State-owned `etc/` upper;
 
 Primary sources:
 - [OSTree deployment
@@ -91,9 +91,10 @@ Primary sources:
 ## Booted deployment and status
 
 OSTree exposes information about the currently booted deployment and
-distinguishes it from the deployment configured for a later boot. Ostrya
-requires the same conceptual distinction, but its runtime identity protocol must
-be designed for the Composefs root and the Ostrya-bootup handoff.
+distinguishes it from the deployment configured for a later boot. Ostrya uses
+the same conceptual distinction: durable outcomes are recorded in the State
+registry, while current Booted identity is runtime evidence under
+`/run/ostrya/`; next-boot selection is a separate Boot Manager fact.
 
 Primary source:
 [ostree-admin-status](https://ostreedev.github.io/ostree/man/ostree-admin-status.html).
@@ -117,14 +118,15 @@ concept.
 
 ## /etc behavior
 
-OSTree's deployment workflow includes configuration migration/merge behavior.
-Ostrya deliberately does not adopt a three-way `/etc` merge. Instead, each
-Deployment has a private `etc/` upper copied from a selected source Deployment
-during creation.
+OSTree's deployment workflow uses a Deployment-specific `/etc` and performs a
+three-way merge when creating a new Deployment. Ostrya deliberately does not
+adopt that model. The Ostrya State owns one persistent `etc/` upper shared by
+all Deployments in that State. The selected Commit's `/usr/etc` is the OverlayFS
+lower layer; the State's `etc/` is the upper layer.
 
-The copy protocol must preserve OverlayFS-specific metadata and define
-atomicity, durability, and recovery. This is a project-specific design and must
-not be attributed to libostree.
+Consequently, rollback changes the immutable Root/Commit but does not roll back
+State-owned `/etc` or `/var`. This is an explicit Ostrya decision recorded in
+[ADR-009](../decisions/adr-009-state-scoped-etc.md).
 
 Primary source: [OSTree deployment
 documentation](https://github.com/ostreedev/ostree/blob/5e825f1304c727862642a518861d94306e6ab96d/docs/deployment.md).
@@ -154,6 +156,8 @@ Table: Initial libostree-to-Ostrya concept mapping {#libostree-feature-mapping}
 | Sysroot locking                       | Adopt safety requirement; define project lock protocol              |
 | Stateroot                             | Adapt as State                                                      |
 | Shared stateroot `/var`               | Adopt one independent `var/` per State                              |
+| OSTree persistent path mapping        | Adopt documented path targets, with `/tmp` mapped to `/sysroot/tmp` |
+| State-owned `/etc` upper              | Project-specific; share one upper across Deployments in a State     |
 | Deployment identity                   | Adapt to independent Deployment ID                                  |
 | Commit and deployment distinction     | Adopt; multiple Deployments may reference one Commit                |
 | Deploy for later boot                 | Adopt lifecycle concept; separate preparation and activation        |
@@ -161,7 +165,7 @@ Table: Initial libostree-to-Ostrya concept mapping {#libostree-feature-mapping}
 | Booted Deployment status              | Adopt conceptual distinction; define Composefs-native evidence      |
 | Rollback                              | Select a retained Deployment for a subsequent reboot                |
 | Pinning and retention                 | Research and adapt to Ostrya GC reference graph                     |
-| Three-way `/etc` merge                | Do not adopt; copy Deployment upper at creation                     |
+| Three-way `/etc` merge                | Do not adopt; State owns a shared upper; no copy or merge           |
 | OSTree checkout/hardlink runtime root | Do not adopt                                                        |
 | OSTree repository layout              | Do not adopt                                                        |
 | prepare-root                          | Behavioral reference only; implement Composefs-native root assembly |

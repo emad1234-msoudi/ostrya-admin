@@ -15,9 +15,9 @@ Installing, building, updating, replacing, patching, or internally configuring
 the external Boot Manager is outside Ostrya-admin and Ostrya-bootup scope.
 
 Ostrya-admin owns management of project BLS Type #1 entries and associated
-Kernel/Initramfs artifact lifecycle. This does not grant authority over Boot Manager
-binaries, private configuration, or firmware NVRAM BootOrder. A compatible
-external Boot Manager consumes the published project contract.
+Kernel/Initramfs artifact lifecycle. This does not grant authority over Boot
+Manager binaries, private configuration, or firmware NVRAM BootOrder. A
+compatible external Boot Manager consumes the published project contract.
 
 Visor is a possible future candidate, not a currently selected or mandatory
 dependency. A candidate is compatible only after its actual behavior passes

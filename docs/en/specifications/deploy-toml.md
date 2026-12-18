@@ -43,8 +43,8 @@ to the same Commit.
 
 OS information is descriptive metadata. It must not override the repository
 Commit identity or substitute for validating content. Kernel metadata is not
-proof that a Kernel or Initramfs artifact is valid; artifact validation is performed against
-the actual artifact.
+proof that a Kernel or Initramfs artifact is valid; artifact validation is
+performed against the actual artifact.
 
 ## Required validation
 
@@ -73,7 +73,11 @@ reads and validates it during boot and must not rewrite it as part of normal
 root assembly.
 
 The file is not mutable runtime status storage. A field such as `booted = true`
-cannot be authoritative evidence of the currently booted Deployment.
+cannot be authoritative evidence of the currently booted Deployment. The owning
+State's separate `deployments.toml` records durable Deployment outcomes; current
+Booted identity is runtime evidence under `/run/ostrya/`. The XBOOTLDR
+per-Sysroot `deployment.toml` is a distinct boot-resource inventory and must not
+be confused with either file.
 
 Metadata updates must be published atomically according to the storage and
 transaction contract. Readers must observe either the prior complete version or

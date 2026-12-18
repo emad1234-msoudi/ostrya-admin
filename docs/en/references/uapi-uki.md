@@ -44,12 +44,13 @@ Addon to be accepted under the specified behavior.
 
 ## Historical Ostrya design (deferred)
 
-The former Ostrya profile used a minimal Kernel UKI containing the `.linux`
-UAPI payload section and a separate PE Addon containing the `.initrd` resource
+The former Ostrya profile used a minimal Kernel UKI containing the `.linux` UAPI
+payload section and a separate PE Addon containing the `.initrd` resource
 section. It kept the BLS command line outside the UKI and proposed independent
 signing of both PE files. This profile was superseded by ADR-008 and is not the
 current boot-artifact baseline. Its complete architecture is preserved in the
-[deferred UKI and PE Addon proposal](../proposals/uki-addon-boot-architecture.md).
+[deferred UKI and PE Addon
+proposal](../proposals/uki-addon-boot-architecture.md).
 
 The former profile was project-specific. UAPI.5 alone does not prove that every
 Boot Manager passes a Type #1 `extra` PE Addon to the EFI stub; that exact

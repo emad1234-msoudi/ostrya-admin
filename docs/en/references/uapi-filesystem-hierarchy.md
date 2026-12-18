@@ -39,10 +39,27 @@ The State-level `.etc-work` is persistent management storage for an OverlayFS
 workdir, not a replacement for `/run`. OverlayFS independently constrains the
 workdir's relationship to the upper directory.
 
-The independent State `var/` model must define how the final root exposes
-`/var`. Placement of `/home`, `/root`, `/opt`, and other persistent paths
-requires explicit project policy; they must not be guessed by placing all of
-them below State `var/`.
+Ostrya's project-specific persistent path profile is informed by the official
+[OSTree adapting-existing
+guidance](https://ostreedev.github.io/ostree/adapting-existing/), not mandated
+by UAPI.9:
+
+| Image path   | Persistent target |
+| ------------ | ----------------- |
+| `/home`      | `/var/home`       |
+| `/opt`       | `/var/opt`        |
+| `/srv`       | `/var/srv`        |
+| `/root`      | `/var/roothome`   |
+| `/usr/local` | `/var/usrlocal`   |
+| `/mnt`       | `/var/mnt`        |
+| `/tmp`       | `/sysroot/tmp`    |
+
+The first six targets are inside the State's shared `var/`; `/tmp` is backed by
+Physical Storage `tmp/` exposed through `/sysroot`. The Commit must contain an
+empty `/var`, and the listed image paths are symlinks to their targets. This is
+an Ostrya profile decision, not an FHS or UAPI.9 requirement. The complete
+ownership and mount contract is in the [State and Deployment
+Model](../architecture/state-and-deployment-model.md).
 
 ## What this source does not decide
 
