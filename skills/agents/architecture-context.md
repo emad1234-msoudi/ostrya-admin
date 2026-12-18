@@ -43,7 +43,7 @@ Each Sysroot has its own Physical Storage filesystem:
 ~~~text
 Physical Storage/
 ├── boot/                         # required XBOOTLDR mount point
-├── tmp/                          # persistent Sysroot-backed /tmp target
+├── tmp/                          # transient /tmp backing, outside State var
 ├── state/
 │   └── <state-id>/
 │       ├── var/
