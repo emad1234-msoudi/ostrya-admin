@@ -44,11 +44,11 @@ specification item.
     at `/efi` where required.
 11. **Transition root.** Make the assembled Composefs root the process root and
     execute its designated init.
-12. **Publish boot outcome and runtime identity.** Record the Deployment's
-    durable boot outcome in the owning State's `deployments.toml` when the State
-    registry is safely available. Publish current Booted identity under
-    `/run/ostrya/` only after successful root transition. The persistent outcome
-    is historical and is not the current Booted marker.
+12. **Publish runtime identity.** After successful root transition, publish
+    current Booted identity under `/run/ostrya/`. Durable Deployment outcomes
+    belong to the owning State's `deployments.toml`, but the exact schema,
+    writer, and Admin/Bootup handoff remain open under OQ-035. This boot flow
+    does not assign that write to Bootup.
 
 ## Runtime identity and GC protection
 
