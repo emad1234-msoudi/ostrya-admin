@@ -24,8 +24,8 @@ connectivity, application health, and general post-boot system health.
 
 Bootup consumes the identity selected for this attempt. Current Booted identity
 is published at runtime under `/run/ostrya/`; durable outcomes belong to the
-State registry. The exact registry schema, writer, and Admin/Bootup handoff
-remain open under OQ-035. See the shared [Terminology and Status
+State registry. The exact registry schema, reader/validation semantics, writer,
+and Admin/Bootup handoff remain open under OQ-035. See the shared [Terminology and Status
 Model](../architecture/terminology.md#terminology-status).
 
 ## Error principles and domains
