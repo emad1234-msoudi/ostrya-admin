@@ -121,7 +121,7 @@ Bootup must:
 Bootup may create runtime mount state and diagnostics required by the boot
 process. The owning State's `deployments.toml` is the architectural location for
 durable Deployment outcomes; current Booted identity remains runtime evidence
-under `/run/ostrya/`. The exact registry schema, writer, and Admin/Bootup
+under `/run/ostrya/`. The exact registry schema, reader/validation semantics, writer, and Admin/Bootup
 handoff are intentionally unresolved under OQ-035. Until that contract is
 ratified, this document does not assign registry writes to either component.
 
